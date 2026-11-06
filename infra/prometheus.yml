@@ -1,0 +1,9 @@
+global:
+  scrape_interval: 15s
+scrape_configs:
+  - job_name: syncteam-api
+    static_configs:
+      - targets: [api:4000]
+  - job_name: syncteam-sync
+    static_configs:
+      - targets: [sync:4001]

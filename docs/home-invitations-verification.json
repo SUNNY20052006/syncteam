@@ -1,0 +1,10 @@
+{
+  "passed": true,
+  "results": [
+    "Public homepage, desktop/mobile layout, sign-in/signup routes and create-canvas intent through registration",
+    "Pre-signup email invitation persists across reload; accepting grants access and joins the real collaborative canvas",
+    "New invitations pop up automatically while editing another canvas, and decline removes them without granting access",
+    "Owner cancellation clears the recipient badge; no uncaught browser errors"
+  ],
+  "errors": []
+}

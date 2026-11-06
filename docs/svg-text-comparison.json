@@ -1,0 +1,25 @@
+{
+  "textOffsets": {
+    "minX": 0,
+    "minY": 0,
+    "maxX": -1,
+    "maxY": 0
+  },
+  "details": {
+    "errors": 0,
+    "edgeOpacity": "0.45",
+    "penOpacity": "0.35",
+    "penPath": "M0 10 Q32.97762825259378 -1.7022371747406218 50 0 C67.97762825259377 1.797762825259378 85.05247471035901 9.12907251662473 100 20 Q123.55247471035901 37.12907251662473 160 80",
+    "curve": "M330 174 C480 174 480 284 630 284",
+    "edgeText": "Label",
+    "bold": "bold",
+    "italic": "italic",
+    "wrapped": [
+      "A deliberately long",
+      "label",
+      "with a second",
+      "paragraph."
+    ],
+    "paths": 5
+  }
+}

@@ -1,0 +1,158 @@
+{
+  "date": "2026-11-06T11:39:33.286Z",
+  "base": "http://localhost:5173",
+  "board": "http://localhost:5173/board/05d42bfc-43aa-4919-9888-724931c2dd81",
+  "results": [
+    {
+      "name": "Rectangle preset/custom fill and stroke visibly render",
+      "status": "passed"
+    },
+    {
+      "name": "Color undo/redo restores just the color change",
+      "status": "passed"
+    },
+    {
+      "name": "Shape label color is independent of fill",
+      "status": "passed"
+    },
+    {
+      "name": "Text color changes visibly, during editing, and in SVG",
+      "status": "passed"
+    },
+    {
+      "name": "Sticky note uses chosen fill when created and recolored",
+      "status": "passed"
+    },
+    {
+      "name": "Pen palette changes the visible stroke, not an unused fill",
+      "status": "passed"
+    },
+    {
+      "name": "Multi-selection applies the visible color to each kind",
+      "status": "passed"
+    },
+    {
+      "name": "Colors synchronize to another user and survive reload",
+      "status": "passed"
+    },
+    {
+      "name": "Offline color edits reconnect and persist",
+      "status": "passed"
+    },
+    {
+      "name": "Mobile style controls change the selected color",
+      "status": "passed"
+    },
+    {
+      "name": "Draw Rectangle",
+      "status": "passed"
+    },
+    {
+      "name": "Draw Ellipse",
+      "status": "passed"
+    },
+    {
+      "name": "Draw Decision",
+      "status": "passed"
+    },
+    {
+      "name": "Draw Rounded",
+      "status": "passed"
+    },
+    {
+      "name": "Draw Start / end",
+      "status": "passed"
+    },
+    {
+      "name": "Draw Input / output",
+      "status": "passed"
+    },
+    {
+      "name": "Draw Database",
+      "status": "passed"
+    },
+    {
+      "name": "Draw Document",
+      "status": "passed"
+    },
+    {
+      "name": "Draw Triangle",
+      "status": "passed"
+    },
+    {
+      "name": "Draw Line",
+      "status": "passed"
+    },
+    {
+      "name": "Object eraser removes a shape",
+      "status": "passed"
+    },
+    {
+      "name": "Move, resize, and rotate a shape",
+      "status": "passed"
+    },
+    {
+      "name": "Shift multi-select and move",
+      "status": "passed"
+    },
+    {
+      "name": "Marquee selection",
+      "status": "passed"
+    },
+    {
+      "name": "Duplicate, copy/paste, and delete shortcuts",
+      "status": "passed"
+    },
+    {
+      "name": "Bring to front and send to back",
+      "status": "passed"
+    },
+    {
+      "name": "Thickness and opacity",
+      "status": "passed"
+    },
+    {
+      "name": "Text label editing, size, bold, italic, and alignment",
+      "status": "passed"
+    },
+    {
+      "name": "Snap to grid when creating and moving shapes",
+      "status": "passed"
+    },
+    {
+      "name": "Zoom buttons, wheel zoom, hand pan, space pan, fit",
+      "status": "passed"
+    },
+    {
+      "name": "Connect nodes, routing, anchors, and connector stroke color",
+      "status": "passed"
+    },
+    {
+      "name": "Connectors follow moved nodes and detach when deleted",
+      "status": "passed"
+    },
+    {
+      "name": "Line can be moved by dragging",
+      "status": "passed"
+    },
+    {
+      "name": "Pen resizing scales the visible stroke",
+      "status": "passed"
+    },
+    {
+      "name": "SVG preserves database silhouettes",
+      "status": "passed"
+    },
+    {
+      "name": "SVG includes connector labels and opacity",
+      "status": "passed"
+    },
+    {
+      "name": "PNG and JSON export produce usable files",
+      "status": "passed"
+    }
+  ],
+  "errors": [],
+  "passed": 37,
+  "failed": 0
+}

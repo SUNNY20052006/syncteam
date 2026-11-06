@@ -1,0 +1,14 @@
+{
+  "passed": true,
+  "results": [
+    "Account registration and dashboard",
+    "Invite acceptance and two-user presence",
+    "Canvas edit delivered to another browser",
+    "Offline refresh restores the app shell and unsynced IndexedDB edits",
+    "Offline editing and automatic reconnect convergence",
+    "Reload restores durable board",
+    "Revoked offline access rejects upload and preserves an exportable local copy",
+    "Mobile canvas layout and zero uncaught browser errors"
+  ],
+  "errors": []
+}

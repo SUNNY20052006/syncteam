@@ -1,0 +1,427 @@
+.invitations {
+  position: relative;
+  flex-shrink: 0;
+  z-index: 20;
+}
+.invitations-button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  border: 1px solid #e7dfed;
+  background: #fdfbf8;
+  border-radius: 7px;
+  padding: 9px 11px;
+  font-size: 10px;
+  color: #7f6c91;
+  min-height: 34px;
+  white-space: nowrap;
+}
+.invitations-button svg {
+  stroke-width: 1.6;
+}
+.invitations-button:hover,
+.invitations-button.is-open {
+  background: #f1eaf8;
+  border-color: #d9cbe6;
+}
+.invitation-count {
+  background: #8162b8;
+  color: #fff;
+  font-size: 9px;
+  min-width: 18px;
+  height: 18px;
+  display: grid;
+  place-items: center;
+  border-radius: 9px;
+  padding: 0 5px;
+}
+.invitation-popover {
+  position: absolute;
+  top: calc(100% + 15px);
+  right: 0;
+  width: 385px;
+  max-width: calc(100vw - 30px);
+  background: #fffdfa;
+  border: 1px solid #e5dce9;
+  border-radius: 13px;
+  box-shadow: 0 12px 50px #48305221;
+  overflow: hidden;
+  z-index: 60;
+  text-align: left;
+}
+.invitation-popover > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 22px 20px 18px;
+  border-bottom: 1px solid #eee6f0;
+  gap: 15px;
+}
+.invitation-popover .mini-label {
+  font-size: 7px;
+  letter-spacing: 1.25px;
+  color: #9b87aa;
+}
+.invitation-popover h2 {
+  font-size: 19px;
+  font-weight: 500;
+  letter-spacing: -0.5px;
+  margin: 8px 0 0;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.invitation-popover h2 > span {
+  font-size: 10px;
+  color: #8f75a5;
+  border: 1px solid #e7dced;
+  border-radius: 5px;
+  background: #f4edf9;
+  padding: 2px 6px;
+  font-weight: 400;
+}
+.invitation-list {
+  max-height: 440px;
+  max-height: min(440px, 55dvh);
+  overflow: auto;
+  padding: 5px 18px;
+}
+.invitation-card {
+  padding: 18px 0;
+  border-bottom: 1px solid #eee6f0;
+}
+.invitation-card:last-child {
+  border: 0;
+}
+.invitation-sender {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.invitation-sender > .avatar {
+  height: 29px;
+  width: 29px;
+  font-size: 10px;
+}
+.invitation-sender > div {
+  flex: 1;
+  min-width: 0;
+}
+.invitation-sender strong {
+  display: block;
+  font-size: 10px;
+  font-weight: 550;
+  color: #776584;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.invitation-sender > div > span {
+  display: block;
+  font-size: 9px;
+  color: #9c8ba7;
+  margin-top: 4px;
+}
+.invitation-role {
+  font-size: 8px;
+  color: #9981aa;
+  background: #f3ecf8;
+  padding: 4px 6px;
+  border-radius: 4px;
+  flex-shrink: 0;
+}
+.invitation-card h3 {
+  font-size: 14px;
+  font-weight: 550;
+  margin: 17px 0 7px;
+  overflow-wrap: anywhere;
+  color: #63526e;
+}
+.invitation-card > p {
+  font-size: 9px;
+  color: #a491ae;
+  margin: 0;
+}
+.invitation-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 18px;
+}
+.invitation-actions .button {
+  padding: 9px 12px;
+  font-size: 10px;
+  gap: 6px;
+}
+.invitation-actions .secondary {
+  color: #93829f;
+}
+.invitation-popover > footer {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 14px 20px;
+  background: #faf6fc;
+  border-top: 1px solid #eee6f0;
+  font-size: 8px;
+  color: #9d8aa9;
+}
+.invitations-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  text-align: center;
+  padding: 34px 20px 38px;
+  color: #aa94b9;
+}
+.invitations-empty > span {
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: #f2ebf8;
+  color: #b09bc2;
+  display: grid;
+  place-items: center;
+}
+.invitations-empty h3 {
+  font-size: 14px;
+  font-weight: 500;
+  margin: 17px 0 0;
+  color: #877292;
+}
+.invitations-empty p {
+  font-size: 11px;
+  line-height: 1.8;
+  color: #a08caa;
+  margin: 10px 0 0;
+}
+.invitation-error {
+  background: #fff1ed;
+  border: 1px solid #f0d6d0;
+  margin: 14px;
+  border-radius: 7px;
+  padding: 10px 12px;
+  color: #a16a60;
+  font-size: 10px;
+}
+.invitation-error p {
+  margin: 0 0 7px;
+  line-height: 1.6;
+}
+.invitation-error button {
+  padding: 0;
+  text-decoration: underline;
+  color: inherit;
+  font-size: 10px;
+}
+.invitation-notification {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 15px);
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  width: 350px;
+  max-width: calc(100vw - 30px);
+  background: #fffdfa;
+  border: 1px solid #ded0e8;
+  border-radius: 11px;
+  padding: 17px 13px 17px 17px;
+  box-shadow: 0 10px 35px #4830521c;
+  z-index: 50;
+}
+.notification-icon {
+  background: #f0e8f8;
+  display: grid;
+  place-items: center;
+  color: #a084ba;
+  width: 33px;
+  height: 33px;
+  border-radius: 9px;
+  flex-shrink: 0;
+}
+.invitation-notification > div {
+  flex: 1;
+  min-width: 0;
+}
+.invitation-notification strong {
+  font-size: 11px;
+  font-weight: 550;
+  color: #7d618e;
+  display: block;
+  margin-top: 1px;
+}
+.invitation-notification p {
+  font-size: 10px;
+  line-height: 1.7;
+  color: #94809f;
+  margin: 6px 0 9px;
+  overflow-wrap: anywhere;
+}
+.invitation-notification > div > button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #8b67a9;
+  font-size: 10px;
+  padding: 0;
+  font-weight: 550;
+}
+.invitation-notification > .icon-button {
+  height: 20px;
+  width: 20px;
+  margin-top: -3px;
+  color: #b19ebd;
+}
+.invite-success {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  font-size: 10px;
+  line-height: 1.7;
+  color: #598d77;
+  background: #edf6ef;
+  border: 1px solid #d9e9dd;
+  padding: 10px 12px;
+  border-radius: 7px;
+  margin: 15px 0;
+}
+.invite-success svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+.pending-invitations {
+  margin: 25px 0 0;
+  padding-top: 18px;
+  border-top: 1px solid #eee6f0;
+}
+.pending-invitations > h3 {
+  font-size: 10px;
+  font-weight: 550;
+  color: #9e89aa;
+  margin: 0 0 15px;
+}
+.pending-invitation {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 14px 0;
+}
+.pending-invitation > .pending-invitation-icon {
+  height: 29px;
+  width: 29px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #f1eaf7;
+  color: #b19bc1;
+  flex-shrink: 0;
+}
+.pending-invitation > div {
+  flex: 1;
+  min-width: 0;
+}
+.pending-invitation strong {
+  display: block;
+  font-size: 10px;
+  font-weight: 500;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: #9981a7;
+}
+.pending-invitation small {
+  font-size: 8px;
+  color: #b09ab9;
+  display: block;
+  margin-top: 4px;
+}
+.pending-invitation > span:not(.pending-invitation-icon) {
+  font-size: 9px;
+  color: #ab94b6;
+  flex-shrink: 0;
+}
+.editor-actions .invitations-button {
+  font-size: 9px;
+  padding: 7px 8px;
+  gap: 5px;
+  min-height: 32px;
+}
+.editor-actions .invitations-button > svg {
+  width: 15px;
+  height: 15px;
+}
+.editor-actions .invitation-count {
+  min-width: 15px;
+  height: 15px;
+  font-size: 8px;
+}
+.editor-breadcrumb .title-button {
+  max-width: 275px;
+}
+@media (max-width: 1250px) {
+  .editor-actions .invitations-button > span:not(.invitation-count) {
+    display: none;
+  }
+  .editor-actions .invitations-button {
+    padding: 8px;
+  }
+  .editor-actions .sync-status {
+    max-width: 135px;
+    overflow: hidden;
+  }
+}
+@media (max-width: 850px) {
+  .editor-breadcrumb .title-button {
+    max-width: 180px;
+  }
+}
+@media (max-width: 600px) {
+  .invitations-button {
+    padding: 8px 9px;
+    font-size: 9px;
+  }
+  .invitation-popover,
+  .invitation-notification {
+    position: fixed;
+    right: 12px;
+    top: 72px;
+    width: calc(100vw - 24px);
+    max-width: 385px;
+  }
+  .invitation-popover > header {
+    padding: 19px 17px 16px;
+  }
+  .invitation-popover .mini-label {
+    font-size: 6px !important;
+  }
+  .invitation-list {
+    padding: 3px 16px;
+  }
+  .invitation-card h3 {
+    font-size: 13px;
+  }
+  .editor-actions .invitations-button > svg {
+    width: 16px;
+    height: 16px;
+  }
+  .editor-actions .invitations-button {
+    height: 32px;
+  }
+  .editor-breadcrumb .title-button {
+    max-width: 160px;
+  }
+  .home-account-actions .invitations-button > span:not(.invitation-count) {
+    display: none;
+  }
+  .home-account-actions .invitations-button {
+    min-height: 31px;
+  }
+  .invitation-notification {
+    max-width: 350px;
+  }
+  .invitations .icon-button {
+    flex-shrink: 0;
+  }
+}

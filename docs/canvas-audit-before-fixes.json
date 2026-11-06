@@ -1,0 +1,162 @@
+{
+  "date": "2026-11-06T10:21:31.629Z",
+  "base": "http://localhost:5173",
+  "board": "http://localhost:5173/board/890bd9f0-9824-4d20-a3c1-668915f006d5",
+  "results": [
+    {
+      "name": "Rectangle preset/custom fill and stroke visibly render",
+      "status": "passed"
+    },
+    {
+      "name": "Color undo/redo restores just the color change",
+      "status": "passed"
+    },
+    {
+      "name": "Shape label color is independent of fill",
+      "status": "passed"
+    },
+    {
+      "name": "Text color changes visibly, during editing, and in SVG",
+      "status": "passed"
+    },
+    {
+      "name": "Sticky note uses chosen fill when created and recolored",
+      "status": "passed"
+    },
+    {
+      "name": "Pen palette changes the visible stroke, not an unused fill",
+      "status": "passed"
+    },
+    {
+      "name": "Multi-selection applies the visible color to each kind",
+      "status": "passed"
+    },
+    {
+      "name": "Colors synchronize to another user and survive reload",
+      "status": "passed"
+    },
+    {
+      "name": "Offline color edits reconnect and persist",
+      "status": "passed"
+    },
+    {
+      "name": "Mobile style controls change the selected color",
+      "status": "passed"
+    },
+    {
+      "name": "Draw Rectangle",
+      "status": "passed"
+    },
+    {
+      "name": "Draw Ellipse",
+      "status": "passed"
+    },
+    {
+      "name": "Draw Decision",
+      "status": "passed"
+    },
+    {
+      "name": "Draw Rounded",
+      "status": "passed"
+    },
+    {
+      "name": "Draw Start / end",
+      "status": "passed"
+    },
+    {
+      "name": "Draw Input / output",
+      "status": "passed"
+    },
+    {
+      "name": "Draw Database",
+      "status": "passed"
+    },
+    {
+      "name": "Draw Document",
+      "status": "passed"
+    },
+    {
+      "name": "Draw Triangle",
+      "status": "passed"
+    },
+    {
+      "name": "Draw Line",
+      "status": "passed"
+    },
+    {
+      "name": "Object eraser removes a shape",
+      "status": "passed"
+    },
+    {
+      "name": "Move, resize, and rotate a shape",
+      "status": "passed"
+    },
+    {
+      "name": "Shift multi-select and move",
+      "status": "passed"
+    },
+    {
+      "name": "Marquee selection",
+      "status": "passed"
+    },
+    {
+      "name": "Duplicate, copy/paste, and delete shortcuts",
+      "status": "passed"
+    },
+    {
+      "name": "Bring to front and send to back",
+      "status": "passed"
+    },
+    {
+      "name": "Thickness and opacity",
+      "status": "passed"
+    },
+    {
+      "name": "Text label editing, size, bold, italic, and alignment",
+      "status": "passed"
+    },
+    {
+      "name": "Snap to grid when creating and moving shapes",
+      "status": "passed"
+    },
+    {
+      "name": "Zoom buttons, wheel zoom, hand pan, space pan, fit",
+      "status": "passed"
+    },
+    {
+      "name": "Connect nodes, routing, anchors, and connector stroke color",
+      "status": "passed"
+    },
+    {
+      "name": "Connectors follow moved nodes and detach when deleted",
+      "status": "passed"
+    },
+    {
+      "name": "Line can be moved by dragging",
+      "status": "failed",
+      "details": "expect(received).toBeCloseTo(expected)\n\nExpected: 310\nReceived: 250\n\nExpected precision:    2\nExpected difference: < 0.005\nReceived difference:   60"
+    },
+    {
+      "name": "Pen resizing scales the visible stroke",
+      "status": "failed",
+      "details": "expect(received).toBeGreaterThan(expected)\n\nExpected: > 250\nReceived:   200"
+    },
+    {
+      "name": "SVG preserves database silhouettes",
+      "status": "failed",
+      "details": "expect(received).toMatch(expected)\n\nExpected pattern: /<path[^>]*d=\"[^\"]*[CcQq]/\nReceived string:  \"<svg xmlns=\\\"http://www.w3.org/2000/svg\\\" viewBox=\\\"-40 -40 880 680\\\"><defs><marker id=\\\"arrow\\\" markerWidth=\\\"8\\\" markerHeight=\\\"8\\\" refX=\\\"7\\\" refY=\\\"4\\\" orient=\\\"auto-start-reverse\\\"><path d=\\\"M0 0L8 4L0 8z\\\" fill=\\\"context-stroke\\\"/></marker></defs><rect x=\\\"-40\\\" y=\\\"-40\\\" width=\\\"880\\\" height=\\\"680\\\" fill=\\\"#faf9f6\\\"/><g transform=\\\"translate(250 134) rotate(0 100 60)\\\"><rect width=\\\"200\\\" height=\\\"120\\\" rx=\\\"8\\\" fill=\\\"#ede9fe\\\" stroke=\\\"#dd2288\\\" stroke-width=\\\"2\\\" opacity=\\\"1\\\"/><text x=\\\"100\\\" y=\\\"30\\\" text-anchor=\\\"middle\\\" font-family=\\\"Arial,sans-serif\\\" font-size=\\\"18\\\" font-weight=\\\"normal\\\" font-style=\\\"normal\\\" fill=\\\"#393642\\\"></text></g></svg>\""
+    },
+    {
+      "name": "SVG includes connector labels and opacity",
+      "status": "failed",
+      "details": "expect(received).toContain(expected) // indexOf\n\nExpected substring: \"Connection label\"\nReceived string:    \"<svg xmlns=\\\"http://www.w3.org/2000/svg\\\" viewBox=\\\"-40 -40 880 680\\\"><defs><marker id=\\\"arrow\\\" markerWidth=\\\"8\\\" markerHeight=\\\"8\\\" refX=\\\"7\\\" refY=\\\"4\\\" orient=\\\"auto-start-reverse\\\"><path d=\\\"M0 0L8 4L0 8z\\\" fill=\\\"context-stroke\\\"/></marker></defs><rect x=\\\"-40\\\" y=\\\"-40\\\" width=\\\"880\\\" height=\\\"680\\\" fill=\\\"#faf9f6\\\"/><g transform=\\\"translate(180 124) rotate(0 80 50)\\\"><rect width=\\\"160\\\" height=\\\"100\\\" rx=\\\"8\\\" fill=\\\"#ede9fe\\\" stroke=\\\"#dd2288\\\" stroke-width=\\\"2\\\" opacity=\\\"1\\\"/><text x=\\\"80\\\" y=\\\"30\\\" text-anchor=\\\"middle\\\" font-family=\\\"Arial,sans-serif\\\" font-size=\\\"18\\\" font-weight=\\\"normal\\\" font-style=\\\"normal\\\" fill=\\\"#393642\\\"></text></g><g transform=\\\"translate(580 184) rotate(0 80 50)\\\"><ellipse cx=\\\"80\\\" cy=\\\"50\\\" rx=\\\"80\\\" ry=\\\"50\\\" fill=\\\"#ede9fe\\\" stroke=\\\"#dd2288\\\" stroke-width=\\\"2\\\" opacity=\\\"1\\\"/><text x=\\\"80\\\" y=\\\"30\\\" text-anchor=\\\"middle\\\" font-family=\\\"Arial,sans-serif\\\" font-size=\\\"18\\\" font-weight=\\\"normal\\\" font-style=\\\"normal\\\" fill=\\\"#393642\\\"></text></g><polyline points=\\\"340,174 460,174 460,234 580,234\\\" fill=\\\"none\\\" stroke=\\\"#dd2288\\\" stroke-width=\\\"2\\\" marker-end=\\\"url(#arrow)\\\"/></svg>\""
+    },
+    {
+      "name": "PNG and JSON export produce usable files",
+      "status": "passed"
+    }
+  ],
+  "errors": [],
+  "passed": 33,
+  "failed": 4
+}

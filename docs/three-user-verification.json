@@ -1,0 +1,277 @@
+{
+  "date": "2026-11-06T11:39:55.196Z",
+  "passed": true,
+  "environment": "Built app; one local API/sync node and workspace MongoDB; three isolated Chromium sessions, not separate physical devices",
+  "base": "http://localhost:5173",
+  "boardUrl": "http://localhost:5173/board/03b00c16-5a46-4d27-8b85-61377ac78929",
+  "users": [
+    {
+      "name": "Live Alice",
+      "connections": 2,
+      "receivedBinary": 239,
+      "presenceMessages": 201
+    },
+    {
+      "name": "Live Ben",
+      "connections": 2,
+      "receivedBinary": 239,
+      "presenceMessages": 201
+    },
+    {
+      "name": "Live Cara",
+      "connections": 3,
+      "receivedBinary": 210,
+      "presenceMessages": 170
+    }
+  ],
+  "results": [
+    {
+      "name": "Three separate accounts and isolated browser stores",
+      "passed": true,
+      "durationMs": 3046
+    },
+    {
+      "name": "Three editors join one real board and see three-person presence",
+      "passed": true,
+      "durationMs": 2052
+    },
+    {
+      "name": "Three rounds of overlapping rectangle, ellipse and pen drawing converge",
+      "passed": true,
+      "durationMs": 17613
+    },
+    {
+      "name": "Three simultaneous color changes reach every canvas",
+      "passed": true,
+      "durationMs": 1498
+    },
+    {
+      "name": "Three simultaneous object drags propagate to all users",
+      "passed": true,
+      "durationMs": 7650
+    },
+    {
+      "name": "Three people edit the same object in parallel without losing fields",
+      "passed": true,
+      "durationMs": 1768
+    },
+    {
+      "name": "Three users type concurrently into the same Y.Text label",
+      "passed": true,
+      "durationMs": 5748
+    },
+    {
+      "name": "All three cursors and selections are relayed live",
+      "passed": true,
+      "durationMs": 551
+    },
+    {
+      "name": "One offline user reloads while two teammates keep editing, then all three merge",
+      "passed": true,
+      "durationMs": 9479
+    },
+    {
+      "name": "All three reload and recover identical saved canvases",
+      "passed": true,
+      "durationMs": 2258
+    }
+  ],
+  "overlaps": [
+    {
+      "name": "draw-round-1",
+      "overlapMs": 2605,
+      "windows": [
+        {
+          "user": "Live Alice",
+          "start": 1793965148273,
+          "end": 1793965151120
+        },
+        {
+          "user": "Live Ben",
+          "start": 1793965148274,
+          "end": 1793965151147
+        },
+        {
+          "user": "Live Cara",
+          "start": 1793965148275,
+          "end": 1793965150880
+        }
+      ]
+    },
+    {
+      "name": "draw-round-2",
+      "overlapMs": 3722,
+      "windows": [
+        {
+          "user": "Live Alice",
+          "start": 1793965152567,
+          "end": 1793965156841
+        },
+        {
+          "user": "Live Ben",
+          "start": 1793965152568,
+          "end": 1793965157035
+        },
+        {
+          "user": "Live Cara",
+          "start": 1793965152568,
+          "end": 1793965156290
+        }
+      ]
+    },
+    {
+      "name": "draw-round-3",
+      "overlapMs": 6166,
+      "windows": [
+        {
+          "user": "Live Alice",
+          "start": 1793965157964,
+          "end": 1793965164131
+        },
+        {
+          "user": "Live Ben",
+          "start": 1793965157964,
+          "end": 1793965164726
+        },
+        {
+          "user": "Live Cara",
+          "start": 1793965157965,
+          "end": 1793965164137
+        }
+      ]
+    },
+    {
+      "name": "colors",
+      "overlapMs": 43,
+      "windows": [
+        {
+          "user": "Live Alice",
+          "start": 1793965165887,
+          "end": 1793965165934
+        },
+        {
+          "user": "Live Ben",
+          "start": 1793965165888,
+          "end": 1793965165932
+        },
+        {
+          "user": "Live Cara",
+          "start": 1793965165889,
+          "end": 1793965165935
+        }
+      ]
+    },
+    {
+      "name": "move-three-objects",
+      "overlapMs": 4259,
+      "windows": [
+        {
+          "user": "Live Alice",
+          "start": 1793965168150,
+          "end": 1793965172410
+        },
+        {
+          "user": "Live Ben",
+          "start": 1793965168151,
+          "end": 1793965173323
+        },
+        {
+          "user": "Live Cara",
+          "start": 1793965168151,
+          "end": 1793965174144
+        }
+      ]
+    },
+    {
+      "name": "same-object-fields",
+      "overlapMs": 218,
+      "windows": [
+        {
+          "user": "Live Alice",
+          "start": 1793965175559,
+          "end": 1793965175785
+        },
+        {
+          "user": "Live Ben",
+          "start": 1793965175560,
+          "end": 1793965175779
+        },
+        {
+          "user": "Live Cara",
+          "start": 1793965175561,
+          "end": 1793965175782
+        }
+      ]
+    },
+    {
+      "name": "same-text-round-1",
+      "overlapMs": 17,
+      "windows": [
+        {
+          "user": "Live Alice",
+          "start": 1793965178262,
+          "end": 1793965178280
+        },
+        {
+          "user": "Live Ben",
+          "start": 1793965178262,
+          "end": 1793965178280
+        },
+        {
+          "user": "Live Cara",
+          "start": 1793965178263,
+          "end": 1793965178280
+        }
+      ]
+    },
+    {
+      "name": "same-text-round-2",
+      "overlapMs": 12,
+      "windows": [
+        {
+          "user": "Live Alice",
+          "start": 1793965180053,
+          "end": 1793965180066
+        },
+        {
+          "user": "Live Ben",
+          "start": 1793965180053,
+          "end": 1793965180071
+        },
+        {
+          "user": "Live Cara",
+          "start": 1793965180054,
+          "end": 1793965180066
+        }
+      ]
+    },
+    {
+      "name": "same-text-round-3",
+      "overlapMs": 12,
+      "windows": [
+        {
+          "user": "Live Alice",
+          "start": 1793965181793,
+          "end": 1793965181806
+        },
+        {
+          "user": "Live Ben",
+          "start": 1793965181793,
+          "end": 1793965181806
+        },
+        {
+          "user": "Live Cara",
+          "start": 1793965181794,
+          "end": 1793965181811
+        }
+      ]
+    }
+  ],
+  "finalObjectCount": 12,
+  "finalStateHashes": [
+    "afc27d3e6436dcb0a67278c65aa7781feee602ddb1533c338059094ca275090c",
+    "afc27d3e6436dcb0a67278c65aa7781feee602ddb1533c338059094ca275090c",
+    "afc27d3e6436dcb0a67278c65aa7781feee602ddb1533c338059094ca275090c"
+  ],
+  "errors": []
+}

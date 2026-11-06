@@ -1,0 +1,23 @@
+name: Quality
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    env:
+      MONGOMS_DOWNLOAD_DIR: ${{ github.workspace }}/.cache/mongodb
+      MONGOMS_DISABLE_POSTINSTALL: '1'
+      npm_config_cache: ${{ github.workspace }}/.cache/npm
+      TMPDIR: ${{ github.workspace }}/.tmp
+    steps:
+      - uses: actions/checkout@v4
+      - run: mkdir -p .tmp .cache/mongodb
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.23.4'
+      - run: npm ci
+      - run: npm run check
+      - run: npm audit --omit=dev --audit-level=high
+      - run: docker build --target service .
+      - run: docker build --target web .

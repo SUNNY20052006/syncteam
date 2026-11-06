@@ -1,0 +1,94 @@
+name: syncteam
+services:
+  mongo:
+    image: mongo:7.0.24
+    restart: unless-stopped
+    volumes:
+      - ./.data/docker/mongo:/data/db
+      - ./.data/docker/mongo-config:/data/configdb
+    healthcheck:
+      test: [CMD, mongosh, --quiet, --eval, "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+  redis:
+    image: redis:7.4.2-alpine
+    restart: unless-stopped
+    command: [redis-server, --appendonly, 'yes']
+    volumes:
+      - ./.data/docker/redis:/data
+    healthcheck:
+      test: [CMD, redis-cli, ping]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+  api:
+    build: { context: ., target: service }
+    restart: unless-stopped
+    init: true
+    environment:
+      NODE_ENV: production
+      HOST: 0.0.0.0
+      JWT_SECRET: ${JWT_SECRET:?Run scripts/setup.ps1 or set JWT_SECRET}
+      MONGODB_URI: mongodb://mongo:27017/syncteam
+      REDIS_URL: redis://redis:6379
+      WEB_ORIGIN: ${PUBLIC_ORIGIN:-http://localhost:8080}
+    depends_on:
+      mongo: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    healthcheck:
+      test:
+        [
+          CMD,
+          node,
+          -e,
+          "fetch('http://127.0.0.1:4000/readyz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    read_only: true
+    tmpfs: [/tmp]
+  sync:
+    build: { context: ., target: service }
+    command: [node, apps/sync/dist/index.js]
+    restart: unless-stopped
+    init: true
+    environment:
+      NODE_ENV: production
+      HOST: 0.0.0.0
+      JWT_SECRET: ${JWT_SECRET:?Run scripts/setup.ps1 or set JWT_SECRET}
+      MONGODB_URI: mongodb://mongo:27017/syncteam
+      REDIS_URL: redis://redis:6379
+      WEB_ORIGIN: ${PUBLIC_ORIGIN:-http://localhost:8080}
+    depends_on:
+      mongo: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    healthcheck:
+      test:
+        [
+          CMD,
+          node,
+          -e,
+          "fetch('http://127.0.0.1:4001/readyz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    read_only: true
+    tmpfs: [/tmp]
+  web:
+    build: { context: ., target: web }
+    restart: unless-stopped
+    ports: ['127.0.0.1:8080:8080']
+    depends_on: [api, sync]
+    volumes:
+      - ./.data/docker/nginx-cache:/var/cache/nginx
+      - ./.data/docker/nginx-run:/var/run
+  prometheus:
+    image: prom/prometheus:v3.2.1
+    profiles: [observability]
+    volumes:
+      - ./infra/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./.data/docker/prometheus:/prometheus
+    ports: ['127.0.0.1:9090:9090']

@@ -1,0 +1,14 @@
+# Native Windows development is scripts/dev.ps1. This override enables API/sync source watching in Docker.
+services:
+  api:
+    read_only: false
+    command: [./node_modules/.bin/tsx, watch, apps/api/src/index.ts]
+    volumes:
+      - ./apps/api/src:/app/apps/api/src
+      - ./packages:/app/packages
+  sync:
+    read_only: false
+    command: [./node_modules/.bin/tsx, watch, apps/sync/src/index.ts]
+    volumes:
+      - ./apps/sync/src:/app/apps/sync/src
+      - ./packages:/app/packages

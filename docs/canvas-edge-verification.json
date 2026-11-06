@@ -1,0 +1,49 @@
+{
+  "date": "2026-11-06T11:40:07.413Z",
+  "base": "http://localhost:5173",
+  "results": [
+    {
+      "name": "Choosing a drawing tool edits its default color without recoloring the old selection",
+      "status": "passed"
+    },
+    {
+      "name": "Multiple selected shapes resize and rotate",
+      "status": "passed"
+    },
+    {
+      "name": "Larger standalone text remains visible after changing font size",
+      "status": "passed"
+    },
+    {
+      "name": "Line resize changes saved endpoints",
+      "status": "passed"
+    },
+    {
+      "name": "Fit to content includes lines drawn backwards",
+      "status": "passed"
+    },
+    {
+      "name": "Connector label bold/italic changes rendered text",
+      "status": "passed"
+    },
+    {
+      "name": "Connector label editing opens over the label",
+      "status": "passed"
+    },
+    {
+      "name": "Copy and paste across canvases in one tab",
+      "status": "passed"
+    },
+    {
+      "name": "Viewer cannot change canvas colors",
+      "status": "passed"
+    },
+    {
+      "name": "Keyboard shortcut help opens and closes",
+      "status": "passed"
+    }
+  ],
+  "errors": [],
+  "passed": 10,
+  "failed": 0
+}

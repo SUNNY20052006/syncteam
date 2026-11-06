@@ -1,0 +1,36 @@
+{
+  "date": "2026-11-06T11:42:03.458Z",
+  "base": "http://localhost:5173",
+  "passed": true,
+  "results": [
+    {
+      "name": "Line drag, resize, undo/redo and reload persist and synchronize",
+      "passed": true
+    },
+    {
+      "name": "Line rotation is saved as actual endpoints and survives reload",
+      "passed": true
+    },
+    {
+      "name": "Horizontal, vertical, and backward lines can resize and move",
+      "passed": true
+    },
+    {
+      "name": "Pen resizing scales every point, matches rendered pixels, and persists",
+      "passed": true
+    },
+    {
+      "name": "Connector bold/italic and left/right alignment visibly render and sync",
+      "passed": true
+    },
+    {
+      "name": "SVG preserves specialized paths, curves, labels, opacity and measured wrapping",
+      "passed": true
+    },
+    {
+      "name": "Fit includes actual backward-line and rotated-shape pixels",
+      "passed": true
+    }
+  ],
+  "errors": []
+}
