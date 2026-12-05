@@ -1,0 +1,42 @@
+{
+  "date": "2026-11-07T11:50:39.485Z",
+  "base": "http://localhost:5173",
+  "boardUrl": "http://localhost:5173/board/150a86ac-2317-4d49-b4a6-dff01f1c5997",
+  "passed": true,
+  "results": [
+    {
+      "name": "Standalone backwards arrow renders its head, transforms, exports, syncs and reloads",
+      "passed": true
+    },
+    {
+      "name": "Offscreen shapes, lines, arrows, connectors and selected objects unmount during pan",
+      "passed": true
+    },
+    {
+      "name": "Touch pinch zooms around its midpoint without drawing and single-finger pen still works",
+      "passed": true,
+      "evidence": {
+        "pinchScale": 1.8,
+        "objectsAfterPinch": 5,
+        "objectsAfterSingleTouch": 6
+      }
+    },
+    {
+      "name": "Owner changes an existing member to viewer and back while both stay on the board",
+      "passed": true
+    },
+    {
+      "name": "Offline and online edits to the same stroke retain both choices and resolve for both clients",
+      "passed": true
+    },
+    {
+      "name": "Cached board reopens during outage or throttling while the browser reports online",
+      "passed": true
+    },
+    {
+      "name": "An explicit board denial does not restore stale cached edit access",
+      "passed": true
+    }
+  ],
+  "errors": []
+}

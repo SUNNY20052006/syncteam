@@ -30,7 +30,7 @@ export const openapi = {
   },
   paths: {
     '/auth/register': {
-      post: op('Create account and session', {
+      post: op('Create account and queue an email verification code', {
         security: [],
         requestBody: json({ ...credentials, displayName: { type: 'string', maxLength: 60 } }, [
           'email',
@@ -38,14 +38,66 @@ export const openapi = {
           'displayName',
         ]),
         responses: {
-          201: { description: 'User, access token and httpOnly refresh cookie' },
+          201: {
+            description:
+              'Verification pending; no access token or refresh cookie until verified sign-in',
+          },
           400: error,
           409: error,
+          503: error,
         },
       }),
     },
     '/auth/login': {
-      post: op('Sign in', { security: [], requestBody: json(credentials, ['email', 'password']) }),
+      post: op(
+        'Validate credentials; return verificationRequired for unverified accounts or a session for verified accounts',
+        { security: [], requestBody: json(credentials, ['email', 'password']) },
+      ),
+    },
+    '/auth/verification/request': {
+      post: op('Queue a new verification code; 60-second resend cooldown', {
+        security: [],
+        requestBody: json({ email: credentials.email }, ['email']),
+      }),
+    },
+    '/auth/verification/confirm': {
+      post: op(
+        'Verify a single-use six-digit code; signIn completes a password-bound pending login or requires the account password',
+        {
+          security: [],
+          requestBody: json(
+            {
+              email: credentials.email,
+              code: { type: 'string', pattern: '^[0-9]{6}$' },
+              signIn: { type: 'boolean' },
+              password: credentials.password,
+            },
+            ['email', 'code'],
+          ),
+        },
+      ),
+    },
+    '/auth/password/forgot': {
+      post: op('Request a ten-minute six-digit password-reset code with a generic response', {
+        security: [],
+        requestBody: json({ email: credentials.email }, ['email']),
+      }),
+    },
+    '/auth/password/reset': {
+      post: op(
+        'Consume a six-digit reset code, change password, revoke old sessions and sign in; legacy links require a separate login',
+        {
+          security: [],
+          requestBody: json(
+            {
+              email: credentials.email,
+              code: { type: 'string', pattern: '^[0-9]{6}$' },
+              password: credentials.password,
+            },
+            ['email', 'code', 'password'],
+          ),
+        },
+      ),
     },
     '/auth/refresh': {
       post: op('Rotate refresh cookie; return user and access token', { security: [] }),
@@ -86,6 +138,10 @@ export const openapi = {
     },
     '/boards/{id}/members/{userId}': {
       parameters: [id, { name: 'userId', in: 'path', required: true, schema: text }],
+      patch: op('Change an existing member between editor and viewer (owner only)', {
+        requestBody: json({ role }, ['role']),
+        responses: { 200: { description: 'Role updated' }, 400: error, 403: error, 404: error },
+      }),
       delete: op('Revoke a member (owner only)', {
         responses: { 204: { description: 'Access revoked' }, 403: error },
       }),
@@ -101,7 +157,7 @@ export const openapi = {
       parameters: [id],
       get: op('List pending email invitations (owner only)'),
       post: op(
-        'Send an in-app invitation by email, including before signup; grants no access until accepted',
+        'Save an email-addressed invitation and send SMTP mail when configured; access starts after acceptance',
         {
           requestBody: json({ email: { type: 'string', format: 'email' }, role }, [
             'email',
@@ -144,6 +200,38 @@ export const openapi = {
     '/boards/{id}/ticket': {
       parameters: [id],
       post: op('Issue a single-use WebSocket ticket, valid 30 seconds'),
+    },
+    '/boards/{id}/preview': {
+      parameters: [id],
+      get: op('Read the latest journaled objects for an authorized board preview'),
+    },
+    '/boards/{id}/images': {
+      parameters: [id],
+      post: op('Store a normalized PNG as a board image. Requires edit access.', {
+        requestBody: {
+          required: true,
+          content: { 'image/png': { schema: { type: 'string', format: 'binary' } } },
+        },
+        responses: {
+          201: { description: 'Stored image ID, width, and height' },
+          400: error,
+          403: error,
+          413: error,
+        },
+      }),
+    },
+    '/boards/{id}/images/{imageId}': {
+      parameters: [id, { name: 'imageId', in: 'path', required: true, schema: text }],
+      get: op('Download an image from a board the caller can view', {
+        responses: {
+          200: {
+            description: 'Image bytes',
+            content: { 'image/png': { schema: { type: 'string', format: 'binary' } } },
+          },
+          403: error,
+          404: error,
+        },
+      }),
     },
     '/boards/{id}/versions': {
       parameters: [id],

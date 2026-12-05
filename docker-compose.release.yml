@@ -1,0 +1,16 @@
+services:
+  api:
+    image: ${SERVICE_IMAGE:?Set the published service image digest}
+    build: null
+  sync:
+    image: ${SERVICE_IMAGE:?Set the published service image digest}
+    build: null
+  backup:
+    image: ${SERVICE_IMAGE:?Set the published service image digest}
+    build: null
+  restore:
+    image: ${SERVICE_IMAGE:?Set the published service image digest}
+    build: null
+  web:
+    image: ${WEB_IMAGE:?Set the published web image digest}
+    build: null

@@ -18,6 +18,42 @@ jobs:
           node-version: '22.23.4'
       - run: npm ci
       - run: npm run check
+      - run: npm run test:coverage
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: backend-coverage
+          path: .cache/coverage/backend
       - run: npm audit --omit=dev --audit-level=high
       - run: docker build --target service .
       - run: docker build --target web .
+  https-regression:
+    runs-on: windows-latest
+    env:
+      MONGOMS_DISABLE_POSTINSTALL: '1'
+      npm_config_cache: ${{ github.workspace }}/.cache/npm
+      PLAYWRIGHT_BROWSERS_PATH: ${{ github.workspace }}/.cache/playwright
+      MONGOMS_DOWNLOAD_DIR: ${{ github.workspace }}/.cache/mongodb
+      TEMP: ${{ github.workspace }}/.tmp
+      TMP: ${{ github.workspace }}/.tmp
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22.23.4' }
+      - shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force .tmp,.cache/npm | Out-Null
+          ./scripts/setup-production-tests.ps1
+          npm ci
+          npx playwright install chromium firefox webkit
+          npm run build
+      - run: node --import tsx scripts/production-verification.mjs
+        env: { TEST_PRODUCTION_LOAD: '1' }
+      - run: node scripts/production-regression.mjs
+      - run: node --import tsx scripts/browser-compatibility.mjs
+      - run: node --import tsx scripts/browser-account.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: https-verification
+          path: .cache/*verification/*.json

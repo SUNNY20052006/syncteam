@@ -1,9 +1,14 @@
+import { browserArgs } from './browser-options.mjs';
 import { chromium, expect } from '@playwright/test';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
-const dir = resolve('.cache/canvas-audit');
+const dir = resolve(process.env.BROWSER_ARTIFACTS ?? '.cache/canvas-audit');
 await mkdir(dir, { recursive: true });
-const browser = await chromium.launch({ headless: true, downloadsPath: resolve('.tmp') });
+const browser = await chromium.launch({
+  headless: true,
+  downloadsPath: resolve('.tmp'),
+  args: browserArgs(),
+});
 const context = await browser.newContext({
   viewport: { width: 1440, height: 1000 },
   permissions: ['clipboard-read', 'clipboard-write'],
@@ -63,7 +68,6 @@ async function draw(name, x = 350, y = 320, w = 160, h = 100, library = false) {
   if (library) {
     await button('Flowchart shapes').click();
     await page.locator('.shape-library').getByRole('button', { name, exact: true }).click();
-    await button('Flowchart shapes').click();
   } else await button(name).click();
   await drag(x, y, w, h);
   return (await objects()).at(-1);
@@ -177,21 +181,34 @@ try {
   await clear();
   await draw('Rectangle');
   await draw('Ellipse', 750, 320);
-  await button('Connect two nodes').click();
-  await page.mouse.click(420, 360);
-  await page.mouse.click(820, 360);
-  await page.mouse.dblclick(630, 370);
+  await button('Arrow').click();
+  await drag(420, 360, 400, 0);
+  const edge = (await objects()).find((object) => object.type === 'arrow');
+  const edgePoint = () =>
+    page.evaluate((id) => {
+      const stage = window.Konva.stages[0];
+      const arrow = stage.findOne(`#${id}`)?.findOne('Arrow');
+      if (!arrow) return null;
+      const [x1, y1, x2, y2] = arrow.points();
+      const point = arrow.getAbsoluteTransform().point({ x: (x1 + x2) / 2, y: (y1 + y2) / 2 });
+      if (stage.getIntersection(point) !== arrow) return null;
+      const rect = stage.getContent().getBoundingClientRect();
+      return { x: rect.left + point.x, y: rect.top + point.y };
+    }, edge.id);
+  await expect.poll(edgePoint).not.toBeNull();
+  const point = await edgePoint();
+  await page.mouse.dblclick(point.x, point.y);
   await page.getByLabel('Edit object text').fill('Connector label');
   await page.getByLabel('Edit object text').press('Control+Enter');
-  await check('Connector label bold/italic changes rendered text', async () => {
+  await check('Arrow label bold/italic changes rendered text', async () => {
     const before = await content();
     await button('Bold').click();
     await button('Italic').click();
-    const data = (await objects()).find((o) => o.type === 'connector');
+    const data = (await objects()).find((o) => o.type === 'arrow');
     expect(data.bold && data.italic).toBe(true);
     expect(await content()).not.toBe(before);
   });
-  await check('Connector label editing opens over the label', async () => {
+  await check('Arrow label editing opens over the label', async () => {
     await page.mouse.dblclick(630, 353);
     const area = page.getByLabel('Edit object text');
     await expect(area).toBeVisible();

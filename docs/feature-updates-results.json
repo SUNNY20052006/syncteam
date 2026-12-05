@@ -1,0 +1,1379 @@
+{
+  "verifiedAt": "2026-12-05T11:10:50.089Z",
+  "scope": "Implementation and local production HTTPS verification inside D:\\SyncTeam. Real MongoDB and isolated browsers/mail/OAuth providers. No public deployment or live provider registration/login.",
+  "automated": {
+    "passed": true,
+    "tests": 137,
+    "files": 17,
+    "typecheck": true,
+    "lint": true,
+    "builds": true,
+    "clientSecretScan": true,
+    "fullLog": ".cache/feature-work/release-check.log",
+    "postHitTestBuildLog": ".cache/feature-work/culling-build.log"
+  },
+  "browser": {
+    "passed": true,
+    "suites": [
+      {
+        "name": "p0",
+        "exitCode": 0,
+        "durationMs": 42310.7388,
+        "checks": [
+          {
+            "name": "Standalone backwards arrow renders its head, transforms, exports, syncs and reloads",
+            "passed": true
+          },
+          {
+            "name": "Offscreen shapes, lines, free and attached arrows, and selected objects unmount during pan",
+            "passed": true
+          },
+          {
+            "name": "Touch pinch zooms around its midpoint without drawing and single-finger pen still works",
+            "passed": true,
+            "evidence": {
+              "pinchScale": 1.8,
+              "objectsAfterPinch": 5,
+              "objectsAfterSingleTouch": 6
+            }
+          },
+          {
+            "name": "Owner changes an existing member to viewer and back while both stay on the board",
+            "passed": true
+          },
+          {
+            "name": "Offline and online edits to the same stroke retain both choices and resolve for both clients",
+            "passed": true
+          },
+          {
+            "name": "Cached board reopens during outage or throttling while the browser reports online",
+            "passed": true
+          },
+          {
+            "name": "An explicit board denial does not restore stale cached edit access",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "name": "canvas-tools",
+        "exitCode": 0,
+        "durationMs": 44990.0659,
+        "checks": [
+          "Grid visibility and snapping work independently for drawing, moving, and resizing",
+          "The Connect two nodes tool and its shortcut are removed",
+          "Every flowchart icon selects and draws its matching shape or edge",
+          "Text is immediately editable over a shape, on empty space, and by touch",
+          "Arrow previews both anchors, honors them over the grid, and follows either shape",
+          "A line snaps just outside anchor points and exports without an arrowhead",
+          "An attached arrow can be extended, detached, reattached and undone",
+          "A single-finger drag can connect two shapes"
+        ]
+      },
+      {
+        "name": "canvas-assets",
+        "exitCode": 0,
+        "durationMs": 32223.005600000004,
+        "checks": [
+          "New arrows and lines support elbow and curved routing before and after drawing",
+          "Image picker places a real image that moves, syncs, and embeds in SVG",
+          "An offline image reload works and a newly drawn edge detaches from a deleted shape on reconnect",
+          "Dashboard thumbnail renders saved shapes and images from the current canvas",
+          "Pasting an image to another board creates its own stored asset",
+          "PNG and WebP uploads keep transparent pixels on the canvas"
+        ]
+      },
+      {
+        "name": "p2",
+        "exitCode": 0,
+        "durationMs": 50253.7117,
+        "checks": [
+          "A workspace groups multiple boards without granting access to unshared boards",
+          "An accountless guest joins by name, reloads, and receives live read-only edits",
+          "Layered auto-layout moves connected shapes as one undoable synced change",
+          "Highlighter and laser appear for teammates, expire, and leave no canvas objects",
+          "Minimap pans the canvas and follow mode tracks a teammate until stopped",
+          "Comment pins persist, appear for a guest, and can be deleted by the author",
+          "A teammate sees a temporary highlight when an offline edit arrives",
+          "PDF exports a full-board page and JSON imports geometry and embedded images",
+          "Board search, rename, archive, restore, and delete work across account sign-out and sign-in"
+        ]
+      },
+      {
+        "name": "canvas-audit",
+        "exitCode": 0,
+        "durationMs": 63778.266199999984,
+        "checks": [
+          {
+            "name": "Rectangle preset/custom fill and stroke visibly render",
+            "status": "passed"
+          },
+          {
+            "name": "Color undo/redo restores just the color change",
+            "status": "passed"
+          },
+          {
+            "name": "Shape label color is independent of fill",
+            "status": "passed"
+          },
+          {
+            "name": "Text color changes visibly, during editing, and in SVG",
+            "status": "passed"
+          },
+          {
+            "name": "Sticky note uses chosen fill when created and recolored",
+            "status": "passed"
+          },
+          {
+            "name": "Pen palette changes the visible stroke, not an unused fill",
+            "status": "passed"
+          },
+          {
+            "name": "Multi-selection applies the visible color to each kind",
+            "status": "passed"
+          },
+          {
+            "name": "Colors synchronize to another user and survive reload",
+            "status": "passed"
+          },
+          {
+            "name": "Offline color edits reconnect and persist",
+            "status": "passed"
+          },
+          {
+            "name": "Mobile style controls change the selected color",
+            "status": "passed"
+          },
+          {
+            "name": "Draw Rectangle",
+            "status": "passed"
+          },
+          {
+            "name": "Draw Ellipse",
+            "status": "passed"
+          },
+          {
+            "name": "Draw Decision",
+            "status": "passed"
+          },
+          {
+            "name": "Draw Rounded",
+            "status": "passed"
+          },
+          {
+            "name": "Draw Start / end",
+            "status": "passed"
+          },
+          {
+            "name": "Draw Input / output",
+            "status": "passed"
+          },
+          {
+            "name": "Draw Database",
+            "status": "passed"
+          },
+          {
+            "name": "Draw Document",
+            "status": "passed"
+          },
+          {
+            "name": "Draw Triangle",
+            "status": "passed"
+          },
+          {
+            "name": "Draw Line",
+            "status": "passed"
+          },
+          {
+            "name": "Object eraser removes a shape",
+            "status": "passed"
+          },
+          {
+            "name": "Move, resize, and rotate a shape",
+            "status": "passed"
+          },
+          {
+            "name": "Shift multi-select and move",
+            "status": "passed"
+          },
+          {
+            "name": "Marquee selection",
+            "status": "passed"
+          },
+          {
+            "name": "Duplicate, copy/paste, and delete shortcuts",
+            "status": "passed"
+          },
+          {
+            "name": "Bring to front and send to back",
+            "status": "passed"
+          },
+          {
+            "name": "Thickness and opacity",
+            "status": "passed"
+          },
+          {
+            "name": "Text label editing, size, bold, italic, and alignment",
+            "status": "passed"
+          },
+          {
+            "name": "Snap to grid when creating and moving shapes",
+            "status": "passed"
+          },
+          {
+            "name": "Zoom buttons, wheel zoom, hand pan, space pan, fit",
+            "status": "passed"
+          },
+          {
+            "name": "Arrow attachment, anchors, and stroke color",
+            "status": "passed"
+          },
+          {
+            "name": "Connectors follow moved nodes and detach when deleted",
+            "status": "passed"
+          },
+          {
+            "name": "Line can be moved by dragging",
+            "status": "passed"
+          },
+          {
+            "name": "Pen resizing scales the visible stroke",
+            "status": "passed"
+          },
+          {
+            "name": "SVG preserves database silhouettes",
+            "status": "passed"
+          },
+          {
+            "name": "SVG includes arrow labels and opacity",
+            "status": "passed"
+          },
+          {
+            "name": "PNG and JSON export produce usable files",
+            "status": "passed"
+          }
+        ]
+      },
+      {
+        "name": "followup",
+        "exitCode": 0,
+        "durationMs": 41020.104400000004,
+        "checks": [
+          "Native structured clipboard transfers objects between independent tabs with fresh IDs",
+          "Native clipboard text and PNG images paste directly onto the canvas",
+          "Character-range bold, size and color sync, undo, reload and export as rich text",
+          "Alignment and distribution affect actual shared geometry and remain undoable",
+          "Whole-board PNG includes offscreen content and stays within its raster budget",
+          "Camera cache preserves live edits and exports, and refuses oversized raster allocations",
+          "Offline images and comments survive reload, then upload once and appear for a teammate",
+          "Offline comment deletion survives reload and does not resurrect after replay"
+        ]
+      },
+      {
+        "name": "smoke",
+        "exitCode": 0,
+        "durationMs": 20592.8647,
+        "checks": [
+          "Account registration and dashboard",
+          "Invite acceptance and two-user presence",
+          "Canvas edit delivered to another browser",
+          "Offline refresh restores the app shell and unsynced IndexedDB edits",
+          "Offline editing and automatic reconnect convergence",
+          "Reload restores durable board",
+          "Revoked offline access rejects upload and preserves an exportable local copy",
+          "Mobile canvas layout and zero uncaught browser errors"
+        ]
+      },
+      {
+        "name": "home-invites",
+        "exitCode": 0,
+        "durationMs": 30373.3787,
+        "checks": [
+          "Public homepage, desktop/mobile layout, sign-in/signup routes and create-canvas intent through registration",
+          "Pre-signup email invitation persists across reload; accepting grants access and joins the real collaborative canvas",
+          "New invitations pop up automatically while editing another canvas, and decline removes them without granting access",
+          "Owner cancellation clears the recipient badge; no uncaught browser errors"
+        ]
+      },
+      {
+        "name": "admin",
+        "exitCode": 0,
+        "durationMs": 41055.00190000002,
+        "checks": [
+          "Owner enrolls once and regular browsers cannot see a dashboard",
+          "A second browser cannot use the correct password, while the approved browser can sign back in",
+          "An invited email can enroll another browser as a view-only admin",
+          "Online counts come from signed-in users and duplicate canvas tabs count once",
+          "Two users on different canvases become collaborators only when they share a canvas"
+        ]
+      },
+      {
+        "name": "three-users",
+        "exitCode": 0,
+        "durationMs": 38893.019100000005,
+        "checks": [
+          {
+            "name": "Three separate accounts and isolated browser stores",
+            "passed": true,
+            "durationMs": 3182
+          },
+          {
+            "name": "Three editors join one real board and see three-person presence",
+            "passed": true,
+            "durationMs": 4737
+          },
+          {
+            "name": "Three rounds of overlapping rectangle, ellipse and pen drawing converge",
+            "passed": true,
+            "durationMs": 8596
+          },
+          {
+            "name": "Three simultaneous color changes reach every canvas",
+            "passed": true,
+            "durationMs": 1078
+          },
+          {
+            "name": "Three simultaneous object drags propagate to all users",
+            "passed": true,
+            "durationMs": 2858
+          },
+          {
+            "name": "Three people edit the same object in parallel without losing fields",
+            "passed": true,
+            "durationMs": 1757
+          },
+          {
+            "name": "Three users type concurrently into the same Y.Text label",
+            "passed": true,
+            "durationMs": 4210
+          },
+          {
+            "name": "All three cursors and selections are relayed live",
+            "passed": true,
+            "durationMs": 377
+          },
+          {
+            "name": "One offline user reloads while two teammates keep editing, then all three merge",
+            "passed": true,
+            "durationMs": 3143
+          },
+          {
+            "name": "All three reload and recover identical saved canvases",
+            "passed": true,
+            "durationMs": 2084
+          }
+        ]
+      },
+      {
+        "name": "p1-canvas",
+        "exitCode": 0,
+        "durationMs": 71245.40060000002,
+        "checks": [
+          "The shape library auto-closes, and panels hide and return around a move or resize",
+          "Groups sync and reload, move as a unit, duplicate independently, and ungroup",
+          "Smart guides appear during a near alignment and snap the saved geometry",
+          "Teammates see editing separately from selection, and the label clears on finish",
+          "An automatic checkpoint previews and restores across two editors, with local undo"
+        ]
+      },
+      {
+        "name": "canvas-fixes",
+        "exitCode": 0,
+        "durationMs": 46323.96039999998,
+        "checks": [
+          {
+            "name": "Line drag, resize, undo/redo and reload persist and synchronize",
+            "passed": true
+          },
+          {
+            "name": "Line rotation is saved as actual endpoints and survives reload",
+            "passed": true
+          },
+          {
+            "name": "Horizontal, vertical, and backward lines can resize and move",
+            "passed": true
+          },
+          {
+            "name": "Pen resizing scales every point, matches rendered pixels, and persists",
+            "passed": true
+          },
+          {
+            "name": "Saved connector bold/italic and left/right alignment visibly render and sync",
+            "passed": true
+          },
+          {
+            "name": "SVG preserves specialized paths, curves, labels, opacity and measured wrapping",
+            "passed": true
+          },
+          {
+            "name": "Fit includes actual backward-line and rotated-shape pixels",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "name": "canvas-edge-audit",
+        "exitCode": 0,
+        "durationMs": 28667.69140000001,
+        "checks": [
+          {
+            "name": "Choosing a drawing tool edits its default color without recoloring the old selection",
+            "status": "passed"
+          },
+          {
+            "name": "Multiple selected shapes resize and rotate",
+            "status": "passed"
+          },
+          {
+            "name": "Larger standalone text remains visible after changing font size",
+            "status": "passed"
+          },
+          {
+            "name": "Line resize changes saved endpoints",
+            "status": "passed"
+          },
+          {
+            "name": "Fit to content includes lines drawn backwards",
+            "status": "passed"
+          },
+          {
+            "name": "Arrow label bold/italic changes rendered text",
+            "status": "passed"
+          },
+          {
+            "name": "Arrow label editing opens over the label",
+            "status": "passed"
+          },
+          {
+            "name": "Copy and paste across canvases in one tab",
+            "status": "passed"
+          },
+          {
+            "name": "Viewer cannot change canvas colors",
+            "status": "passed"
+          },
+          {
+            "name": "Keyboard shortcut help opens and closes",
+            "status": "passed"
+          }
+        ]
+      }
+    ],
+    "scenarios": 124
+  },
+  "account": {
+    "passed": true,
+    "checks": [
+      "Required verification creates no authenticated session",
+      "Reload and direct dashboard navigation cannot bypass pending verification",
+      "Warm offline shell reload retains the visible code-entry form",
+      "Correct password still requires a code for an unverified account",
+      "Wrong codes fail and a real cooldown-protected resend replaces the previous code",
+      "Emailed code completes unverified sign-in and opens the dashboard automatically",
+      "Verified account signs in using secure HttpOnly cookies",
+      "Forgot password opens a code box; wrong codes fail and a valid reset signs in automatically",
+      "Password recovery revokes old sessions and rejects the old password",
+      "Password reset proof cannot be replayed",
+      "Verification preserves the requested create-canvas destination",
+      "Standalone resend page accepts the emailed code and password in another browser"
+    ],
+    "errors": [],
+    "deployment": "compact",
+    "scope": "Real browser + one compact production host + secure loopback SMTP. No external email provider or OAuth provider account used."
+  },
+  "compatibility": {
+    "startedAt": "2026-12-05T11:02:44.446Z",
+    "scope": "Windows headless engines, isolated HTTPS; Firefox/WebKit trust the fixture certificate per test context only. Not physical Safari/Edge/mobile certification.",
+    "engines": [
+      {
+        "engine": "chromium",
+        "checks": [
+          "Signup, secure cookie session and dashboard",
+          "Canvas pointer drawing and durable sync",
+          "Text placed directly over a shape",
+          "Local undo and redo",
+          "Session and document reload",
+          "SVG download"
+        ],
+        "errors": [],
+        "passed": true
+      },
+      {
+        "engine": "firefox",
+        "checks": [
+          "Signup, secure cookie session and dashboard",
+          "Canvas pointer drawing and durable sync",
+          "Text placed directly over a shape",
+          "Local undo and redo",
+          "Session and document reload",
+          "SVG download"
+        ],
+        "errors": [],
+        "passed": true
+      },
+      {
+        "engine": "webkit",
+        "checks": [
+          "Signup, secure cookie session and dashboard",
+          "Canvas pointer drawing and durable sync",
+          "Text placed directly over a shape",
+          "Local undo and redo",
+          "Session and document reload",
+          "SVG download"
+        ],
+        "errors": [],
+        "passed": true
+      }
+    ],
+    "passed": true,
+    "finishedAt": "2026-12-05T11:03:29.463Z"
+  },
+  "oauth": {
+    "passed": true,
+    "checks": [
+      "Google: PKCE callback opens the requested canvas with a verified account and no session token in the URL",
+      "Google: secure HttpOnly session survives reload",
+      "Google: explicit authenticated account linking returns to account settings",
+      "Google: provider cancellation returns a usable sign-in error",
+      "GitHub: PKCE callback opens the requested canvas with a verified account and no session token in the URL",
+      "GitHub: secure HttpOnly session survives reload",
+      "GitHub: explicit authenticated account linking returns to account settings",
+      "GitHub: provider cancellation returns a usable sign-in error"
+    ],
+    "errors": [],
+    "scope": "Real browser, HTTPS compact host, cookie sessions and MongoDB. Provider authorization pages and token/profile responses are isolated mocks; no real Google/GitHub account or email is contacted."
+  },
+  "comments": {
+    "passed": true,
+    "checks": [
+      "Six additions and six deletions appeared for both editor and viewer in under one second through WebSocket invalidation",
+      "A viewer receives live comments but cannot create them",
+      "An idle eight-second interval caused no periodic comment REST requests",
+      "A reconnecting viewer refreshes comments missed during disconnection"
+    ],
+    "errors": [],
+    "observations": [
+      {
+        "kind": "add",
+        "recipient": "Comment 1",
+        "ms": 194
+      },
+      {
+        "kind": "add",
+        "recipient": "Comment 2",
+        "ms": 200
+      },
+      {
+        "kind": "delete",
+        "recipient": "Comment 1",
+        "ms": 190
+      },
+      {
+        "kind": "delete",
+        "recipient": "Comment 2",
+        "ms": 178
+      },
+      {
+        "kind": "add",
+        "recipient": "Comment 1",
+        "ms": 145
+      },
+      {
+        "kind": "add",
+        "recipient": "Comment 2",
+        "ms": 157
+      },
+      {
+        "kind": "delete",
+        "recipient": "Comment 1",
+        "ms": 157
+      },
+      {
+        "kind": "delete",
+        "recipient": "Comment 2",
+        "ms": 139
+      },
+      {
+        "kind": "add",
+        "recipient": "Comment 1",
+        "ms": 150
+      },
+      {
+        "kind": "add",
+        "recipient": "Comment 2",
+        "ms": 162
+      },
+      {
+        "kind": "delete",
+        "recipient": "Comment 1",
+        "ms": 148
+      },
+      {
+        "kind": "delete",
+        "recipient": "Comment 2",
+        "ms": 167
+      },
+      {
+        "kind": "add",
+        "recipient": "Comment 1",
+        "ms": 167
+      },
+      {
+        "kind": "add",
+        "recipient": "Comment 2",
+        "ms": 154
+      },
+      {
+        "kind": "delete",
+        "recipient": "Comment 1",
+        "ms": 170
+      },
+      {
+        "kind": "delete",
+        "recipient": "Comment 2",
+        "ms": 167
+      },
+      {
+        "kind": "add",
+        "recipient": "Comment 1",
+        "ms": 169
+      },
+      {
+        "kind": "add",
+        "recipient": "Comment 2",
+        "ms": 155
+      },
+      {
+        "kind": "delete",
+        "recipient": "Comment 1",
+        "ms": 152
+      },
+      {
+        "kind": "delete",
+        "recipient": "Comment 2",
+        "ms": 164
+      },
+      {
+        "kind": "add",
+        "recipient": "Comment 1",
+        "ms": 173
+      },
+      {
+        "kind": "add",
+        "recipient": "Comment 2",
+        "ms": 158
+      },
+      {
+        "kind": "delete",
+        "recipient": "Comment 1",
+        "ms": 181
+      },
+      {
+        "kind": "delete",
+        "recipient": "Comment 2",
+        "ms": 180
+      }
+    ],
+    "scope": "Three real browser sessions on local production HTTPS: owner, editor and viewer. Measures REST-request start to receiving Konva scene draw on the same workstation clock; 60-second server recovery polling excludes it from the immediate-delivery checks.",
+    "latency": {
+      "samples": 24,
+      "meanMs": 165.70833333333334,
+      "p95Ms": 194,
+      "maxMs": 200
+    }
+  },
+  "images": {
+    "passed": true,
+    "checks": [
+      "The automatic maintenance job collected a 40-day abandoned upload transactionally and reclaimed its payload quota",
+      "A collected image ID still rejects different content",
+      "The original cached bytes remain usable for placement while offline",
+      "Reconnect restores the exact cached payload through the immutable upload outbox and charges it once",
+      "The recovered image and canvas survive a fresh reload"
+    ],
+    "errors": [],
+    "scope": "Real production HTTPS browser and MongoDB. An abandoned, never-published upload is aged 40 days in an isolated database; the original browser later places its cached image offline and recovers it on reconnect."
+  },
+  "configure": {
+    "passed": true,
+    "checks": [
+      "google: hidden-stdin setup preserves other settings and does not print credentials",
+      "github: hidden-stdin setup preserves other settings and does not print credentials",
+      "Malformed JSON, unsupported providers and newline injection cannot modify the environment or print input",
+      "Status prints availability and the exact callbacks without secrets",
+      "The real .env remained byte-identical throughout fixture setup tests"
+    ]
+  },
+  "rendering": {
+    "baseline": {
+      "startedAt": "2026-12-05T09:14:41.514Z",
+      "scope": "Headless Chromium on this Windows workstation. 120 real input events targeted at 60 Hz; overloaded processing can overrun two seconds, so actual duration and input count are reported. Measures Konva scene draws, not idle animation frames or physical display scanout. Rectangle/text workload, not all complex shapes.",
+      "boards": [
+        {
+          "objects": 2000,
+          "initialReadyMs": 4597.260699999999,
+          "pan": {
+            "kind": "pan",
+            "preparationMs": 310.6027000000031,
+            "gestureExitMs": 462.1594000000041,
+            "emissionMs": 1992.463300000003,
+            "requestedInputEvents": 120,
+            "actualInputEvents": 115,
+            "elapsedMs": 2049.2999999523163,
+            "draws": 107,
+            "cachedDraws": 107,
+            "minimumScale": 0.44592623463221503,
+            "maximumScale": 0.44592623463221503,
+            "activeSceneDrawsPerSecond": 52.2129507648903,
+            "drawIntervalMs": {
+              "count": 106,
+              "mean": 18.83584905570408,
+              "p50": 16.799999952316284,
+              "p95": 33.59999990463257,
+              "max": 36.60000014305115
+            },
+            "inputToSceneDrawMs": {
+              "count": 107,
+              "mean": 1.0495326964654654,
+              "p50": 0.7999999523162842,
+              "p95": 1.3000001907348633,
+              "max": 8.200000047683716
+            },
+            "mountedObjects": 2000
+          },
+          "zoom": {
+            "kind": "zoom",
+            "preparationMs": 265.08490000000165,
+            "gestureExitMs": 472.1603999999934,
+            "emissionMs": 1987.4478999999992,
+            "requestedInputEvents": 120,
+            "actualInputEvents": 107,
+            "elapsedMs": 2050.5,
+            "draws": 99,
+            "cachedDraws": 98,
+            "minimumScale": 0.4459273494492468,
+            "maximumScale": 0.6993532959845866,
+            "activeSceneDrawsPerSecond": 48.28090709583029,
+            "drawIntervalMs": {
+              "count": 98,
+              "mean": 19.840816325070907,
+              "p50": 16.799999952316284,
+              "p95": 19.299999952316284,
+              "max": 292.59999990463257
+            },
+            "inputToSceneDrawMs": {
+              "count": 88,
+              "mean": 1.2386363717642697,
+              "p50": 0.6000001430511475,
+              "p95": 0.8999998569488525,
+              "max": 55
+            },
+            "mountedObjects": 2000
+          }
+        },
+        {
+          "objects": 10000,
+          "initialReadyMs": 4446.834100000007,
+          "pan": {
+            "kind": "pan",
+            "preparationMs": 894.524900000004,
+            "gestureExitMs": 968.090200000006,
+            "emissionMs": 1982.9532000000036,
+            "requestedInputEvents": 120,
+            "actualInputEvents": 111,
+            "elapsedMs": 2033.7999999523163,
+            "draws": 107,
+            "cachedDraws": 107,
+            "minimumScale": 0.4301194776326757,
+            "maximumScale": 0.4301194776326757,
+            "activeSceneDrawsPerSecond": 52.6108761935828,
+            "drawIntervalMs": {
+              "count": 106,
+              "mean": 18.55566037600895,
+              "p50": 16.799999952316284,
+              "p95": 34.39999985694885,
+              "max": 38.09999990463257
+            },
+            "inputToSceneDrawMs": {
+              "count": 107,
+              "mean": 1.3691588651354067,
+              "p50": 0.5999999046325684,
+              "p95": 8.799999952316284,
+              "max": 13.200000047683716
+            },
+            "mountedObjects": 10000
+          },
+          "zoom": {
+            "kind": "zoom",
+            "preparationMs": 937.3961000000127,
+            "gestureExitMs": 898.3146999999881,
+            "emissionMs": 1983.6572999999917,
+            "requestedInputEvents": 120,
+            "actualInputEvents": 100,
+            "elapsedMs": 2069.7000000476837,
+            "draws": 87,
+            "cachedDraws": 87,
+            "minimumScale": 0.4301205529327636,
+            "maximumScale": 0.6745633043942231,
+            "activeSceneDrawsPerSecond": 42.0350775465022,
+            "drawIntervalMs": {
+              "count": 86,
+              "mean": 18.03488372093023,
+              "p50": 16.5,
+              "p95": 20.700000047683716,
+              "max": 104.59999990463257
+            },
+            "inputToSceneDrawMs": {
+              "count": 84,
+              "mean": 0.4130952415012178,
+              "p50": 0.40000009536743164,
+              "p95": 0.5,
+              "max": 1
+            },
+            "mountedObjects": 10000
+          }
+        }
+      ],
+      "errors": [],
+      "passed": true,
+      "graphics": {
+        "devices": [
+          {
+            "vendorId": 32902,
+            "deviceId": 18088,
+            "subSysId": 678236227,
+            "revision": 12,
+            "vendorString": "",
+            "deviceString": "Intel(R) Iris(R) Xe Graphics",
+            "driverVendor": "Intel",
+            "driverVersion": "31.0.101.4255"
+          },
+          {
+            "vendorId": 5140,
+            "deviceId": 140,
+            "subSysId": 0,
+            "revision": 0,
+            "vendorString": "",
+            "deviceString": "Microsoft Basic Render Driver",
+            "driverVendor": "",
+            "driverVersion": "10.0.26100.9818"
+          }
+        ],
+        "featureStatus": {
+          "2d_canvas": "enabled",
+          "direct_rendering_display_compositor": "disabled_off_ok",
+          "gpu_compositing": "enabled",
+          "multiple_raster_threads": "enabled_on",
+          "opengl": "enabled_on",
+          "rasterization": "enabled",
+          "raw_draw": "disabled_off_ok",
+          "skia_graphite": "disabled_off",
+          "trees_in_viz": "disabled_off",
+          "video_decode": "enabled",
+          "video_encode": "enabled",
+          "webgl": "enabled",
+          "webgpu": "enabled",
+          "webnn": "disabled_off"
+        },
+        "renderer": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x000046A8) Direct3D11 vs_5_0 ps_5_0, D3D11-31.0.101.4255)"
+      },
+      "finishedAt": "2026-12-05T09:15:14.098Z"
+    },
+    "final60Hz": {
+      "startedAt": "2026-12-05T11:05:59.221Z",
+      "scope": "Headless Chromium on this Windows workstation. Native input targets 60 Hz; overloaded processing can overrun its planned duration. Actual duration, received input and Konva scene draws are reported. No idle animation-frame counter or physical display scanout. Rectangle/text workload, not all complex shapes.",
+      "boards": [
+        {
+          "objects": 2000,
+          "initialReadyMs": 5060.693300000001,
+          "pan": {
+            "kind": "pan",
+            "preparationMs": 298.22839999999997,
+            "gestureExitMs": 63.08380000000034,
+            "emissionMs": 1985.2916999999998,
+            "requestedInputEvents": 120,
+            "actualInputEvents": 116,
+            "elapsedMs": 2030.7999999523163,
+            "draws": 106,
+            "cachedDraws": 106,
+            "minimumScale": 0.44592623463221503,
+            "maximumScale": 0.44592623463221503,
+            "activeSceneDrawsPerSecond": 52.19617884700065,
+            "drawIntervalMs": {
+              "count": 105,
+              "mean": 18.695238095238096,
+              "p50": 16.799999952316284,
+              "p95": 33.59999990463257,
+              "max": 34.799999952316284
+            },
+            "inputToSceneDrawMs": {
+              "count": 106,
+              "mean": 0.9943396167935066,
+              "p50": 0.7999999523162842,
+              "p95": 2.0999999046325684,
+              "max": 5.8999998569488525
+            },
+            "mountedObjects": 2000
+          },
+          "zoom": {
+            "kind": "zoom",
+            "preparationMs": 70.1890999999996,
+            "gestureExitMs": 240.1961999999985,
+            "emissionMs": 1991.6277999999984,
+            "requestedInputEvents": 120,
+            "actualInputEvents": 118,
+            "elapsedMs": 2068.4000000953674,
+            "draws": 101,
+            "cachedDraws": 101,
+            "minimumScale": 0.4459273494492456,
+            "maximumScale": 0.6941277664949337,
+            "activeSceneDrawsPerSecond": 48.83001353478206,
+            "drawIntervalMs": {
+              "count": 100,
+              "mean": 19.662000000476837,
+              "p50": 16.90000009536743,
+              "p95": 34.09999990463257,
+              "max": 49.90000009536743
+            },
+            "inputToSceneDrawMs": {
+              "count": 101,
+              "mean": 0.9257425553727858,
+              "p50": 0.7999999523162842,
+              "p95": 1.5999999046325684,
+              "max": 3
+            },
+            "mountedObjects": 2000
+          }
+        },
+        {
+          "objects": 10000,
+          "initialReadyMs": 5647.693299999999,
+          "pan": {
+            "kind": "pan",
+            "preparationMs": 674.5439000000006,
+            "gestureExitMs": 107.27379999999903,
+            "emissionMs": 1990.2078999999976,
+            "requestedInputEvents": 120,
+            "actualInputEvents": 114,
+            "elapsedMs": 2053.0999999046326,
+            "draws": 100,
+            "cachedDraws": 100,
+            "minimumScale": 0.4301194776326757,
+            "maximumScale": 0.4301194776326757,
+            "activeSceneDrawsPerSecond": 48.706833571012154,
+            "drawIntervalMs": {
+              "count": 99,
+              "mean": 19.981818182299836,
+              "p50": 17,
+              "p95": 35.299999952316284,
+              "max": 48.30000019073486
+            },
+            "inputToSceneDrawMs": {
+              "count": 100,
+              "mean": 0.8880000042915345,
+              "p50": 0.7999999523162842,
+              "p95": 1.5,
+              "max": 5.299999952316284
+            },
+            "mountedObjects": 10000
+          },
+          "zoom": {
+            "kind": "zoom",
+            "preparationMs": 76.9894000000022,
+            "gestureExitMs": 221.50960000000487,
+            "emissionMs": 1982.2619999999988,
+            "requestedInputEvents": 120,
+            "actualInputEvents": 120,
+            "elapsedMs": 2047.7999999523163,
+            "draws": 106,
+            "cachedDraws": 106,
+            "minimumScale": 0.43012055293276324,
+            "maximumScale": 0.6745633043942219,
+            "activeSceneDrawsPerSecond": 51.762867468731436,
+            "drawIntervalMs": {
+              "count": 105,
+              "mean": 18.72190476145063,
+              "p50": 16.799999952316284,
+              "p95": 33.5,
+              "max": 37
+            },
+            "inputToSceneDrawMs": {
+              "count": 106,
+              "mean": 0.9905660489820084,
+              "p50": 1,
+              "p95": 1.5,
+              "max": 2
+            },
+            "mountedObjects": 10000
+          }
+        }
+      ],
+      "errors": [],
+      "passed": true,
+      "inputHz": 60,
+      "graphics": {
+        "devices": [
+          {
+            "vendorId": 32902,
+            "deviceId": 18088,
+            "subSysId": 678236227,
+            "revision": 12,
+            "vendorString": "",
+            "deviceString": "Intel(R) Iris(R) Xe Graphics",
+            "driverVendor": "Intel",
+            "driverVersion": "31.0.101.4255"
+          },
+          {
+            "vendorId": 5140,
+            "deviceId": 140,
+            "subSysId": 0,
+            "revision": 0,
+            "vendorString": "",
+            "deviceString": "Microsoft Basic Render Driver",
+            "driverVendor": "",
+            "driverVersion": "10.0.26100.9818"
+          }
+        ],
+        "featureStatus": {
+          "2d_canvas": "enabled",
+          "direct_rendering_display_compositor": "disabled_off_ok",
+          "gpu_compositing": "enabled",
+          "multiple_raster_threads": "enabled_on",
+          "opengl": "enabled_on",
+          "rasterization": "enabled",
+          "raw_draw": "disabled_off_ok",
+          "skia_graphite": "disabled_off",
+          "trees_in_viz": "disabled_off",
+          "video_decode": "enabled",
+          "video_encode": "enabled",
+          "webgl": "enabled",
+          "webgpu": "enabled",
+          "webnn": "disabled_off"
+        },
+        "renderer": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x000046A8) Direct3D11 vs_5_0 ps_5_0, D3D11-31.0.101.4255)"
+      },
+      "finishedAt": "2026-12-05T11:06:26.444Z"
+    },
+    "final120HzWithSmallBoardControl": {
+      "startedAt": "2026-12-05T11:06:40.470Z",
+      "scope": "Headless Chromium on this Windows workstation. Native input targets 120 Hz; overloaded processing can overrun its planned duration. Actual duration, received input and Konva scene draws are reported. No idle animation-frame counter or physical display scanout. Rectangle/text workload, not all complex shapes.",
+      "boards": [
+        {
+          "objects": 100,
+          "initialReadyMs": 2645.770200000001,
+          "pan": {
+            "kind": "pan",
+            "preparationMs": 88.72290000000066,
+            "gestureExitMs": 100.13080000000264,
+            "emissionMs": 2602.3284999999996,
+            "requestedInputEvents": 240,
+            "actualInputEvents": 188,
+            "elapsedMs": 2715.7999999523163,
+            "draws": 126,
+            "cachedDraws": 0,
+            "minimumScale": 0.44592623463221503,
+            "maximumScale": 0.44592623463221503,
+            "activeSceneDrawsPerSecond": 46.39516901178743,
+            "drawIntervalMs": {
+              "count": 125,
+              "mean": 20.76240000152588,
+              "p50": 16.899999856948853,
+              "p95": 46.799999952316284,
+              "max": 130.60000014305115
+            },
+            "inputToSceneDrawMs": {
+              "count": 126,
+              "mean": 4.265079369620671,
+              "p50": 3.0999999046325684,
+              "p95": 11.900000095367432,
+              "max": 14.200000047683716
+            },
+            "mountedObjects": 100
+          },
+          "zoom": {
+            "kind": "zoom",
+            "preparationMs": 64.8927999999978,
+            "gestureExitMs": 233.29720000000088,
+            "emissionMs": 1991.5380000000005,
+            "requestedInputEvents": 240,
+            "actualInputEvents": 209,
+            "elapsedMs": 2070.100000143051,
+            "draws": 115,
+            "cachedDraws": 0,
+            "minimumScale": 0.4459273494492434,
+            "maximumScale": 0.6993532959845841,
+            "activeSceneDrawsPerSecond": 55.55287183810111,
+            "drawIntervalMs": {
+              "count": 114,
+              "mean": 17.236842105263158,
+              "p50": 17,
+              "p95": 21.40000009536743,
+              "max": 44.5
+            },
+            "inputToSceneDrawMs": {
+              "count": 115,
+              "mean": 3.8930434662362803,
+              "p50": 3.200000047683716,
+              "p95": 7.400000095367432,
+              "max": 11.300000190734863
+            },
+            "mountedObjects": 100
+          }
+        },
+        {
+          "objects": 2000,
+          "initialReadyMs": 3810.2494000000006,
+          "pan": {
+            "kind": "pan",
+            "preparationMs": 251.78000000000247,
+            "gestureExitMs": 57.329900000000634,
+            "emissionMs": 1995.2847000000002,
+            "requestedInputEvents": 240,
+            "actualInputEvents": 204,
+            "elapsedMs": 2047.5,
+            "draws": 120,
+            "cachedDraws": 120,
+            "minimumScale": 0.44592623463221503,
+            "maximumScale": 0.44592623463221503,
+            "activeSceneDrawsPerSecond": 58.60805860805861,
+            "drawIntervalMs": {
+              "count": 119,
+              "mean": 16.67563025290225,
+              "p50": 16.600000143051147,
+              "p95": 19.40000009536743,
+              "max": 26
+            },
+            "inputToSceneDrawMs": {
+              "count": 120,
+              "mean": 1.6825000087420146,
+              "p50": 0.7999999523162842,
+              "p95": 7.900000095367432,
+              "max": 12.299999952316284
+            },
+            "mountedObjects": 2000
+          },
+          "zoom": {
+            "kind": "zoom",
+            "preparationMs": 67.98540000000139,
+            "gestureExitMs": 239.3840999999993,
+            "emissionMs": 1992.2216999999982,
+            "requestedInputEvents": 240,
+            "actualInputEvents": 215,
+            "elapsedMs": 2047.7000000476837,
+            "draws": 117,
+            "cachedDraws": 117,
+            "minimumScale": 0.44592734944924345,
+            "maximumScale": 0.6967356323116026,
+            "activeSceneDrawsPerSecond": 57.13727596682887,
+            "drawIntervalMs": {
+              "count": 116,
+              "mean": 16.963793103037208,
+              "p50": 16.700000047683716,
+              "p95": 18.40000009536743,
+              "max": 35.700000047683716
+            },
+            "inputToSceneDrawMs": {
+              "count": 117,
+              "mean": 0.7675213630382831,
+              "p50": 0.7000000476837158,
+              "p95": 1.2000000476837158,
+              "max": 1.5999999046325684
+            },
+            "mountedObjects": 2000
+          }
+        },
+        {
+          "objects": 10000,
+          "initialReadyMs": 10137.614200000004,
+          "pan": {
+            "kind": "pan",
+            "preparationMs": 829.6361000000034,
+            "gestureExitMs": 83.62739999999758,
+            "emissionMs": 1991.5527999999977,
+            "requestedInputEvents": 240,
+            "actualInputEvents": 190,
+            "elapsedMs": 2016.7000000476837,
+            "draws": 120,
+            "cachedDraws": 120,
+            "minimumScale": 0.4301194776326757,
+            "maximumScale": 0.4301194776326757,
+            "activeSceneDrawsPerSecond": 59.503148706878896,
+            "drawIntervalMs": {
+              "count": 119,
+              "mean": 16.636974789515264,
+              "p50": 16.799999952316284,
+              "p95": 20.800000190734863,
+              "max": 24.90000009536743
+            },
+            "inputToSceneDrawMs": {
+              "count": 120,
+              "mean": 1.8016666650772095,
+              "p50": 0.8999998569488525,
+              "p95": 9.799999952316284,
+              "max": 13.600000143051147
+            },
+            "mountedObjects": 10000
+          },
+          "zoom": {
+            "kind": "zoom",
+            "preparationMs": 89.532100000004,
+            "gestureExitMs": 208.01310000000376,
+            "emissionMs": 1994.4619999999995,
+            "requestedInputEvents": 240,
+            "actualInputEvents": 128,
+            "elapsedMs": 2115,
+            "draws": 121,
+            "cachedDraws": 121,
+            "minimumScale": 0.4301205529327629,
+            "maximumScale": 0.6745633043942217,
+            "activeSceneDrawsPerSecond": 57.21040189125295,
+            "drawIntervalMs": {
+              "count": 120,
+              "mean": 16.80333333214124,
+              "p50": 16.700000047683716,
+              "p95": 22.799999952316284,
+              "max": 31.799999952316284
+            },
+            "inputToSceneDrawMs": {
+              "count": 121,
+              "mean": 1.0206611412615816,
+              "p50": 1,
+              "p95": 1.7000000476837158,
+              "max": 2.200000047683716
+            },
+            "mountedObjects": 10000
+          }
+        }
+      ],
+      "errors": [],
+      "passed": true,
+      "inputHz": 120,
+      "graphics": {
+        "devices": [
+          {
+            "vendorId": 32902,
+            "deviceId": 18088,
+            "subSysId": 678236227,
+            "revision": 12,
+            "vendorString": "",
+            "deviceString": "Intel(R) Iris(R) Xe Graphics",
+            "driverVendor": "Intel",
+            "driverVersion": "31.0.101.4255"
+          },
+          {
+            "vendorId": 5140,
+            "deviceId": 140,
+            "subSysId": 0,
+            "revision": 0,
+            "vendorString": "",
+            "deviceString": "Microsoft Basic Render Driver",
+            "driverVendor": "",
+            "driverVersion": "10.0.26100.9818"
+          }
+        ],
+        "featureStatus": {
+          "2d_canvas": "enabled",
+          "direct_rendering_display_compositor": "disabled_off_ok",
+          "gpu_compositing": "enabled",
+          "multiple_raster_threads": "enabled_on",
+          "opengl": "enabled_on",
+          "rasterization": "enabled",
+          "raw_draw": "disabled_off_ok",
+          "skia_graphite": "disabled_off",
+          "trees_in_viz": "disabled_off",
+          "video_decode": "enabled",
+          "video_encode": "enabled",
+          "webgl": "enabled",
+          "webgpu": "enabled",
+          "webnn": "disabled_off"
+        },
+        "renderer": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x000046A8) Direct3D11 vs_5_0 ps_5_0, D3D11-31.0.101.4255)"
+      },
+      "finishedAt": "2026-12-05T11:07:18.488Z"
+    },
+    "strictSixtyDrawsPerSecond": false,
+    "note": "Default 60-Hz input results are compared with the original 60-Hz baseline. The 120-Hz input check uses the same motion/delta per second and includes a small-board control; it is a separate calibration, not a like-for-like improvement claim. Scene draws are not physical display frames. Sequential local runs do not establish hosted performance, all board types or sustained capacity."
+  },
+  "defaultCollaborationRegression": {
+    "passed": true,
+    "durationSeconds": 60,
+    "editors": 3,
+    "objects": 200,
+    "offered": 360,
+    "latency": {
+      "samples": 720,
+      "meanMs": 337.7991607666016,
+      "p50Ms": 346.0419921875,
+      "p95Ms": 501.20947265625,
+      "p99Ms": 803.157958984375,
+      "maxMs": 1048.509521484375
+    },
+    "missing": 0,
+    "averageCpuCores": 0.17605810972860983,
+    "peakApplicationRssMiB": 133.8671875,
+    "databaseUnitsPerSecond": 33.73441646865103,
+    "gates": {
+      "subsecond": true,
+      "engineeringTarget": true,
+      "cpu": false,
+      "memory": true,
+      "database": true,
+      "complete": true
+    },
+    "durableReplayAndRestart": true,
+    "errors": [],
+    "scope": "One local compact production HTTPS host and authenticated MongoDB 7.0.24 replica set. No public deployment, Atlas, Internet delay, physical display scanout or CPU cgroup. Host CPU/RSS include all its worker threads and exclude databases, browsers, proxy and generator."
+  },
+  "cleanupPolicy": {
+    "store": "mongodb",
+    "graceDays": 30,
+    "batchLimit": 20,
+    "initialDelayMs": 60000,
+    "intervalMs": 3600000,
+    "payloadQuotaBytes": 67108864,
+    "identitiesPerBoard": 10000,
+    "publishedReferencesPinned": true,
+    "legacyAndOtherStoresRetained": true,
+    "realDatabaseCleaned": false
+  },
+  "preservedFailedOrExploratoryEvidence": [
+    {
+      "path": ".cache/feature-work/rendering-after-first",
+      "note": "Initial rendering prototype was slower in some cases; excluded from final speed claims."
+    },
+    {
+      "path": ".cache/feature-work/rendering-after-layer",
+      "note": "Intermediate layer optimization before the final hit-test/culling fixes; retained separately."
+    },
+    {
+      "path": ".cache/feature-work/final-https",
+      "note": "Regression run caught missing hit tests during text/arrow drawing and overly broad small-board overscan. Corrected; the final split thirteen-suite run is authoritative."
+    },
+    {
+      "path": ".cache/feature-work/oauth-browser-rerun.log",
+      "note": "Test-only route.fetch could not resolve the synthetic HTTPS hostname; corrected to use the fixture CA and loopback resolver."
+    },
+    {
+      "path": ".cache/feature-work/oauth-browser-final.log",
+      "note": "Cookie assertion queried the root URL instead of the refresh-cookie path; corrected test query."
+    }
+  ],
+  "limitations": [
+    "Real Google/GitHub apps and secrets must be registered/configured by the operator; live provider testing remains.",
+    "The strict 60-fps goal is not implied by passing functional rendering tests. Exact measured rates and any failed goal remain visible above.",
+    "Published/offline/undo image data is retained; deleting a shape alone does not free it. Automatic cleanup is intentionally limited to eligible MongoDB payloads.",
+    "64 MiB remains the default total payload quota; filesystem/S3 and unknown legacy assets are not automatically deleted.",
+    "Hosting CPU budget, public Internet performance, physical devices and real crowd capacity remain separate acceptance gates."
+  ],
+  "finalChecks": {
+    "checkedAt": "2026-12-05T11:12:31.103Z",
+    "localMarkdownLinks": 68,
+    "jsonValidation": true,
+    "scriptSyntax": true,
+    "powershellSyntax": true,
+    "formatting": true,
+    "gitDiffCheck": true,
+    "prdUnchanged": true,
+    "testProcessesStopped": true
+  }
+}

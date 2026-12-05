@@ -1,5 +1,5 @@
 /* Only the application shell and static assets are cached. API responses and credentials never are. */
-const CACHE = 'syncteam-shell-v2';
+const CACHE = 'syncteam-shell-v3-__BUILD__';
 self.addEventListener('install', (event) => {
   event.waitUntil(
     (async () => {

@@ -1,0 +1,16 @@
+{
+  "name": "@syncteam/host",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsup",
+    "start": "node --max-old-space-size=192 dist/index.js"
+  },
+  "dependencies": {
+    "@syncteam/api": "*",
+    "@syncteam/sync": "*",
+    "@syncteam/server": "*",
+    "@syncteam/shared": "*"
+  }
+}

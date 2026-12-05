@@ -1,0 +1,308 @@
+{
+  "assessmentDate": "2026-11-27",
+  "timezone": "Asia/Calcutta",
+  "evidence": "Local Windows tests and current provider documentation; no hosting accounts, cloud deployment, Linux cgroup, Atlas benchmark or real HTTPS-email delivery.",
+  "machine": {
+    "cpu": "12th Gen Intel(R) Core(TM) i5-1235U",
+    "memory": 16850198528,
+    "node": "v22.23.4"
+  },
+  "resourceScope": "Application processes including worker threads. Excludes database, Redis, proxies, browsers and generator. CPU cores are process CPU-seconds per elapsed second on this laptop.",
+  "protocolLatencyScope": "Send to durable ACK; does not include remote browser drawing. Baseline database operation counter was unavailable and is represented by null.",
+  "runs": [
+    {
+      "mode": "baseline",
+      "source": ".cache/free-tier-baseline/results.json",
+      "date": "2026-11-27T05:04:05.411Z",
+      "passed": true,
+      "peakApplicationRssMiB": 512.5078125,
+      "phases": [
+        {
+          "name": "Sustained protocol edits",
+          "editors": 3,
+          "objects": 500,
+          "durationSeconds": 180,
+          "rate": 6,
+          "offered": 1080,
+          "acknowledged": 1080,
+          "pendingAtEnd": 1,
+          "maximumGeneratorLatenessMs": 21.34550000001036,
+          "ackMeanMs": 33.33275481481495,
+          "ackP95Ms": 44.87279999998282,
+          "ackP99Ms": 56.93170000001555,
+          "averageCpuCores": 0.2778856717974897,
+          "databaseOperationUnitsPerSecond": null
+        }
+      ],
+      "errors": []
+    },
+    {
+      "mode": "compact",
+      "source": ".cache/free-tier-compact/results.json",
+      "date": "2026-11-27T05:10:24.091Z",
+      "passed": true,
+      "peakApplicationRssMiB": 198.13671875,
+      "phases": [
+        {
+          "name": "Sustained protocol edits",
+          "editors": 3,
+          "objects": 500,
+          "durationSeconds": 180,
+          "rate": 6,
+          "offered": 1080,
+          "acknowledged": 1080,
+          "pendingAtEnd": 1,
+          "maximumGeneratorLatenessMs": 16.135699999984354,
+          "ackMeanMs": 111.44374203703671,
+          "ackP95Ms": 125.5989000000045,
+          "ackP99Ms": 136.37779999998747,
+          "averageCpuCores": 0.24623218713424344,
+          "databaseOperationUnitsPerSecond": 56.63506714666874
+        }
+      ],
+      "errors": []
+    },
+    {
+      "mode": "compact-batched",
+      "source": ".cache/free-tier-compact-batched/results.json",
+      "date": "2026-11-27T09:39:50.634Z",
+      "passed": false,
+      "peakApplicationRssMiB": 198.97265625,
+      "phases": [
+        {
+          "name": "Sustained protocol edits",
+          "editors": 3,
+          "objects": 500,
+          "durationSeconds": 180,
+          "rate": 6,
+          "offered": 1080,
+          "acknowledged": 1080,
+          "pendingAtEnd": 2,
+          "maximumGeneratorLatenessMs": 15.886366666672984,
+          "ackMeanMs": 213.8140316666668,
+          "ackP95Ms": 307.2462999999989,
+          "ackP99Ms": 321.70550000000367,
+          "averageCpuCores": 0.152985488595012,
+          "databaseOperationUnitsPerSecond": 29.638546196858083
+        }
+      ],
+      "errors": [
+        "fetch failed",
+        "AssertionError [ERR_ASSERTION]: GET /boards/96426c5d-8f8c-40dd-9f69-49c01ca86f2f/objects: 404"
+      ]
+    },
+    {
+      "mode": "compact-final",
+      "source": ".cache/free-tier-compact-final/results.json",
+      "date": "2026-11-27T09:45:06.177Z",
+      "passed": true,
+      "peakApplicationRssMiB": 188.1640625,
+      "phases": [
+        {
+          "name": "Sustained protocol edits",
+          "editors": 3,
+          "objects": 500,
+          "durationSeconds": 180,
+          "rate": 6,
+          "offered": 1080,
+          "acknowledged": 1080,
+          "pendingAtEnd": 2,
+          "maximumGeneratorLatenessMs": 28.980166666668083,
+          "ackMeanMs": 209.10746148148152,
+          "ackP95Ms": 300.62140000000363,
+          "ackP99Ms": 313.47910000002594,
+          "averageCpuCores": 0.11898964463401246,
+          "databaseOperationUnitsPerSecond": 29.690559256321652
+        }
+      ],
+      "errors": []
+    },
+    {
+      "mode": "compact-small",
+      "source": ".cache/free-tier-compact-small/results.json",
+      "date": "2026-11-27T09:53:28.386Z",
+      "passed": true,
+      "peakApplicationRssMiB": 175.33984375,
+      "phases": [
+        {
+          "name": "Sustained protocol edits",
+          "editors": 3,
+          "objects": 200,
+          "durationSeconds": 180,
+          "rate": 6,
+          "offered": 1080,
+          "acknowledged": 1080,
+          "pendingAtEnd": 2,
+          "maximumGeneratorLatenessMs": 16.25633333333826,
+          "ackMeanMs": 203.6600176851852,
+          "ackP95Ms": 293.55180000001565,
+          "ackP99Ms": 306.2456999999995,
+          "averageCpuCores": 0.07539226942212016,
+          "databaseOperationUnitsPerSecond": 29.66216853303161
+        }
+      ],
+      "errors": []
+    }
+  ],
+  "remoteBrowserLatency": {
+    "source": ".cache/free-tier-browser-latency/results.json",
+    "deployment": "compact",
+    "metric": "Source DOM input event to remote Konva scene draw containing the expected pixels",
+    "summary": [
+      {
+        "condition": "light",
+        "completedTrials": 1,
+        "observations": 240,
+        "missing": 0,
+        "all": {
+          "samples": 240,
+          "meanMs": 340.425824991862,
+          "p50Ms": 303.39990234375,
+          "p95Ms": 566.39990234375,
+          "p99Ms": 633.199951171875,
+          "minMs": 284.300048828125,
+          "maxMs": 634.800048828125
+        },
+        "allLatencyLowerBound": {
+          "samples": 240,
+          "meanMs": 340.425824991862,
+          "p50Ms": 303.39990234375,
+          "p95Ms": 566.39990234375,
+          "p99Ms": 633.199951171875,
+          "minMs": 284.300048828125,
+          "maxMs": 634.800048828125
+        },
+        "timeoutDeadlineMs": 20000,
+        "color": {
+          "samples": 120,
+          "meanMs": 306.90833536783856,
+          "p50Ms": 307,
+          "p95Ms": 320.199951171875,
+          "p99Ms": 320.400146484375,
+          "minMs": 288.69970703125,
+          "maxMs": 320.400146484375
+        },
+        "drawing": {
+          "samples": 120,
+          "meanMs": 373.9433146158854,
+          "p50Ms": 301.5,
+          "p95Ms": 585.2001953125,
+          "p99Ms": 634.699951171875,
+          "minMs": 284.300048828125,
+          "maxMs": 634.800048828125
+        },
+        "sameNode": {
+          "samples": 240,
+          "meanMs": 340.425824991862,
+          "p50Ms": 303.39990234375,
+          "p95Ms": 566.39990234375,
+          "p99Ms": 633.199951171875,
+          "minMs": 284.300048828125,
+          "maxMs": 634.800048828125
+        },
+        "crossNode": null,
+        "errors": []
+      }
+    ],
+    "trialDetails": [
+      {
+        "condition": {
+          "name": "light",
+          "boards": 1,
+          "users": 4,
+          "offeredUpdatesPerSecond": 2,
+          "burstEveryRounds": 0
+        },
+        "maximumInflightByBrowser": [
+          1,
+          1,
+          1
+        ],
+        "background": {
+          "users": 4,
+          "measurementSeconds": 25.4746859,
+          "steadyOffered": 50,
+          "burstOffered": 0,
+          "actualOfferedPerSecond": 1.9627327377567392,
+          "maximumGeneratorLatenessMs": 500,
+          "pendingAtEnd": 0,
+          "connectedAtEnd": 4,
+          "acknowledgedTotal": 60,
+          "offeredTotal": 60,
+          "convergedBoards": 1,
+          "ownerDistribution": {
+            "a9002bf6-97fd-41c8-980e-e60dacd1f617": 4
+          }
+        }
+      }
+    ],
+    "limits": "One short local light-load trial with 3 foreground browsers and 4 background clients, 3 MongoDB replica members, no provider CPU quota or public Internet. Not sustained heavy-load acceptance."
+  },
+  "verification": {
+    "automated": {
+      "passed": true,
+      "tests": 102,
+      "files": 13,
+      "seconds": 121.05,
+      "source": ".cache/free-tier-all-tests.log"
+    },
+    "typecheck": ".cache/free-tier-typecheck-final.log",
+    "lint": ".cache/free-tier-lint-final.log",
+    "buildAndSecretScan": ".cache/free-tier-build-final.log",
+    "threeBrowserWorkflow": {
+      "passed": true,
+      "checks": 10,
+      "drawingSteps": 120,
+      "source": ".cache/free-tier-compact-small/browser/results.json"
+    },
+    "requiredVerificationBrowser": {
+      "passed": true,
+      "checks": [
+        "Required verification creates no authenticated session",
+        "Reload and direct dashboard navigation cannot bypass pending verification",
+        "Warm offline shell reload retains the visible code-entry form",
+        "Correct password still requires a code for an unverified account",
+        "Wrong codes fail and a real cooldown-protected resend replaces the previous code",
+        "Emailed code completes unverified sign-in and opens the dashboard automatically",
+        "Verified account signs in using secure HttpOnly cookies",
+        "Forgot password opens a code box; wrong codes fail and a valid reset signs in automatically",
+        "Password recovery revokes old sessions and rejects the old password",
+        "Password reset proof cannot be replayed",
+        "Verification preserves the requested create-canvas destination",
+        "Standalone resend page accepts the emailed code and password in another browser"
+      ],
+      "errors": [],
+      "deployment": "compact",
+      "scope": "Real browser + one compact production host + secure loopback SMTP. No external email provider or OAuth provider account used.",
+      "source": ".cache/free-tier-account-confirmed/results.json"
+    },
+    "preservedFailures": [
+      "compact-batched: successful protocol phase, but sampler queried a deliberately restarting host and replay check called nonexistent /objects endpoint; both harness issues corrected before later passing audits.",
+      "free-tier-account-final: code entered during resend was cleared by the later HTTP response; clearing now occurs at request start, with a delayed-response regression in the passing account rerun.",
+      "free-tier-account-verified: the first delay-injection harness used a Node HTTP lookup that could not resolve the browser-only test hostname. The final regression delays the browser response instead, preserving the real HTTPS path."
+    ]
+  },
+  "recommendedStartingEnvelope": {
+    "activeCanvases": 1,
+    "concurrentEditors": 3,
+    "approximateObjects": 200,
+    "notes": "An estimate based on local CPU/RSS; admission caps of 4 editors per board / 16 sockets per process are not tested cloud capacity guarantees."
+  },
+  "hostedEstimate": {
+    "metric": "Warm input-to-remote-visible update",
+    "p95Milliseconds": [
+      700,
+      1300
+    ],
+    "p99Milliseconds": [
+      1000,
+      2500
+    ],
+    "assumptions": "Small board, same-region Atlas, lightly contended 0.1-CPU host, no quota throttling or cold start. Heuristic, not measured or guaranteed."
+  },
+  "historicalHeavyGate": {
+    "p95Milliseconds": 1565,
+    "p99Milliseconds": 2222,
+    "status": "Unmet; not retested or replaced by this small-workload assessment."
+  }
+}

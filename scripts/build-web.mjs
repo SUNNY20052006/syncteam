@@ -1,0 +1,10 @@
+process.env.NODE_ENV = 'production';
+const { build } = await import('vite');
+await build();
+const { readFile, writeFile } = await import('node:fs/promises');
+const { createHash } = await import('node:crypto');
+const html = await readFile('dist/index.html', 'utf8');
+const revision = createHash('sha256').update(html).digest('hex').slice(0, 16);
+const worker = await readFile('dist/sw.js', 'utf8');
+await writeFile('dist/sw.js', worker.replace('__BUILD__', revision));
+await import('./check-client-secrets.mjs');

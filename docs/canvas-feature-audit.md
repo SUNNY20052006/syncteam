@@ -1,6 +1,12 @@
 # Canvas feature audit — November 6, 2026
 
+The November 15 [remaining-feature report](remaining-work-report.md) supersedes the historical missing-feature inventory below, including clipboard, range formatting, exports, offline assets/comments and performance measurements.
+
 Scope: the visible canvas controls and canvas-related requirements in the unchanged PRD. The initial audit implemented color fixes and recorded five bug groups. The user subsequently authorized repairs to all five groups; their current status is below. The missing PRD features remain for the owner to prioritize.
+
+The November 7 [P0 follow-up](p0-report.md) added touch pinch zoom, standalone arrows and full object-bound viewport culling. These no longer belong on the missing-feature list below.
+
+The [toolbox follow-up](implementation.md#canvas-toolbox-text-placement-and-attached-edges) aligned the flowchart icons with the canvas shapes, enabled Text over existing objects, and added shape snapping for Line and Arrow.
 
 ## Color fixes delivered
 
@@ -15,13 +21,13 @@ The baseline reproduced a sticky note ignoring a chosen green fill and source-co
 
 ## Requested repairs completed
 
-| Feature | Current behavior | Evidence |
-| --- | --- | --- |
-| Move and resize lines | Dragging, resizing, and rotating persist actual endpoints; negative, horizontal, and vertical lines work. | Browser checks include undo/redo, remote-client equality, reload, and the original movement/endpoints assertions. |
-| Resize freehand pen strokes | Every point scales with the resize, and the rendered stroke follows the new extent. | Point-by-point scaling, rendered pixel bounds, other-client delivery, and reload pass. |
-| Connector label formatting | Bold, italic, size, color, and left/center/right alignment affect the rendered label and SVG. | Browser pixel comparisons, stored fields, and collaborator equality pass. |
-| SVG fidelity | Specialized silhouettes, connector labels/curves/arrowheads, smoothed pen paths, opacity, shadows, and measured text layout are exported. | Parsed SVG, rasterized output, and canvas/SVG text bounds pass. The tested text bounds differ by at most one pixel. |
-| Fit to content | Bounds include signed endpoints, rotations, live connector endpoints/control hulls, pen points, and stroke width. | Backward-line and rotated-shape rendered bounds fit within the available canvas area. |
+| Feature                     | Current behavior                                                                                                                          | Evidence                                                                                                            |
+| --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| Move and resize lines       | Dragging, resizing, and rotating persist actual endpoints; negative, horizontal, and vertical lines work.                                 | Browser checks include undo/redo, remote-client equality, reload, and the original movement/endpoints assertions.   |
+| Resize freehand pen strokes | Every point scales with the resize, and the rendered stroke follows the new extent.                                                       | Point-by-point scaling, rendered pixel bounds, other-client delivery, and reload pass.                              |
+| Connector label formatting  | Bold, italic, size, color, and left/center/right alignment affect the rendered label and SVG.                                             | Browser pixel comparisons, stored fields, and collaborator equality pass.                                           |
+| SVG fidelity                | Specialized silhouettes, connector labels/curves/arrowheads, smoothed pen paths, opacity, shadows, and measured text layout are exported. | Parsed SVG, rasterized output, and canvas/SVG text bounds pass. The tested text bounds differ by at most one pixel. |
+| Fit to content              | Bounds include signed endpoints, rotations, live connector endpoints/control hulls, pen points, and stroke width.                         | Backward-line and rotated-shape rendered bounds fit within the available canvas area.                               |
 
 The original seven failures now pass. [Before-fix primary report](canvas-audit-before-fixes.json) and [before-fix edge report](canvas-edge-before-fixes.json) retain the initial evidence. The latest two audit reports have **47 passes and zero failures**; the focused [repair report](canvas-fixes-verification.json) adds seven scenarios. Audit scripts continue collecting individual results but now return a failing exit code if a check or uncaught browser error fails.
 
@@ -29,34 +35,22 @@ The original seven failures now pass. [Before-fix primary report](canvas-audit-b
 
 The following are established from source inspection against the PRD, not failed browser tests for controls that already exist.
 
-| Feature | Current limit | PRD |
-| --- | --- | --- |
-| Touch pinch zoom | No two-touch pinch implementation. Wheel/trackpad zoom and buttons work. | FR-C1, P0 |
-| Free-standing arrow tool | Line tool draws a plain line. Arrowheads are available on node-to-node connectors; there is no free arrow drawing tool. | FR-T4, P0 |
-| Group / ungroup | Multiple objects can be selected/transformed together, but cannot be saved as a group. | FR-C5, P1 |
-| External clipboard interchange | Copy/paste works within one browser tab, including across boards. It does not import OS clipboard text/images/objects or transfer objects between independent tabs. | FR-C5 limitation |
-| Smart alignment guides | Grid snapping works; alignment guides and alignment/distribution actions are absent. | FR-C6, P1 |
-| Image upload and placement | No image tool or object storage integration. | FR-T6, P1 |
-| History view / restore | Checkpoints exist on the backend; there is no canvas history viewer or restore flow. | FR-H2, P1 |
-| Full-board PNG | PNG exports the current viewport. An automatic whole-board PNG export is absent. | FR-H3 limitation |
-| Phone export controls | PNG/SVG/JSON export button remains hidden at phone widths. Style/color controls now work through the Style button. | Mobile limitation |
-| JSON import | JSON export works, but no import UI exists. | FR-H4, P2 |
-| PDF export | No PDF exporter. | FR-H3, P2 |
-| Comments | No pinned canvas comments. | FR-H5, P2 |
-| Minimap | No minimap. | FR-C7, P2 |
-| Highlighter / laser pointer | Neither tool is implemented. | FR-T7, P2 |
-| Auto-layout | No tidy-tree/layered layout command. | FR-F6, P2 |
-| Follow teammate | No viewport-follow mode. | FR-R8, P2 |
-| Reconnect arrival highlights | Reconnected changes merge, but do not receive a temporary arrival highlight. | FR-O10, P2 |
-| Mixed text formatting | Size/color/bold/italic/alignment apply to the whole object; formatting individual character ranges is absent. | Current editor limit; beyond the tested whole-object basics |
+| Feature                        | Current limit                                                                                                                                                       | PRD                                                         |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| External clipboard interchange | Copy/paste works within one browser tab, including across boards. It does not import OS clipboard text/images/objects or transfer objects between independent tabs. | FR-C5 limitation                                            |
+| Alignment/distribution actions | Optional smart guides align objects during dragging. Separate align and distribute commands are absent.                                                             | Canvas limitation                                           |
+| Full-board PNG                 | PNG exports the current viewport. An automatic whole-board PNG export is absent.                                                                                    | FR-H3 limitation                                            |
+| Mixed text formatting          | Size/color/bold/italic/alignment apply to the whole object; formatting individual character ranges is absent.                                                       | Current editor limit; beyond the tested whole-object basics |
 
 ## Working features exercised
 
 - Every exposed basic/flowchart shape: rectangle, ellipse, decision, rounded, start/end, input/output, database, document, triangle, and line creation.
 - Freehand creation, stroke color, thickness/opacity controls, text/shape-label entry and whole-object formatting, sticky notes, and object eraser.
 - Click/shift/marquee selection, shape move/resize/rotation, multi-select move/resize/rotation, duplication, same-tab and cross-board copy/paste, deletion, stacking, and local color undo/redo.
-- Grid snapping for creation/move, zoom buttons/wheel, hand/space pan, ordinary fit-to-content, and shortcut help.
-- Connect nodes, choose routing/anchors, change connector color, follow moved nodes, and detach connectors when a node is deleted.
+- Independent grid visibility and snapping for shape creation, movement, and single unrotated shape resizing. Zoom, hand/space pan, fit-to-content, and shortcut help.
+- Draw arrows or lines between shapes, follow moved nodes, and detach edges when a node is deleted. Saved routed connectors retain their routing, anchors, and styling controls.
+- Upload and place images, see them on dashboard thumbnails, and choose straight, elbow, or curved routing on new lines and arrows.
+- P2 adds minimap navigation, teammate viewport following, layered auto-layout, transient highlighter and laser marks, durable comment pins, and reconnect highlights. The phone export menu includes whole-board PDF and JSON backup and import. See [P2 implementation details](implementation.md#p2-features).
 - Two-user color delivery, online reload, offline edits/reconnect, read-only colors, phone color controls, and PNG/JSON file creation. Text color is also checked in SVG output.
 - Separate regression: sharing/presence, real collaborative editing, offline reload/reconnect, durable reload, revoked-user upload rejection, and retained JSON export.
 

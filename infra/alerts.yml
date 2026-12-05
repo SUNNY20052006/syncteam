@@ -1,0 +1,23 @@
+groups:
+  - name: syncteam
+    rules:
+      - alert: SyncTeamServiceDown
+        expr: up{job=~"syncteam-.*"} == 0
+        for: 1m
+        labels: { severity: critical }
+        annotations: { summary: 'SyncTeam service is unavailable' }
+      - alert: SyncTeamSlowPersistence
+        expr: histogram_quantile(0.95, sum by (le) (rate(syncteam_persist_broadcast_seconds_bucket[5m]))) > 0.3
+        for: 5m
+        labels: { severity: warning }
+        annotations: { summary: 'SyncTeam update persistence is slow' }
+      - alert: SyncTeamQueueGrowing
+        expr: syncteam_pending_messages > 100
+        for: 2m
+        labels: { severity: warning }
+        annotations: { summary: 'SyncTeam socket backlog is growing' }
+      - alert: SyncTeamBackupOverdue
+        expr: time() - max(syncteam_backup_last_success_timestamp_seconds) > 86400
+        for: 10m
+        labels: { severity: critical }
+        annotations: { summary: 'SyncTeam has no completed backup in the last 24 hours' }

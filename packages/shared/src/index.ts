@@ -1,22 +1,29 @@
 import * as Y from 'yjs';
 import { z } from 'zod';
+import { clearChoices, recordChoice, validateChoices } from './field-conflicts';
+export { CONFLICT_FIELDS, fieldConflicts } from './field-conflicts';
 export type Role = 'owner' | 'editor' | 'viewer';
 export type Anchor = 'top' | 'right' | 'bottom' | 'left';
-export type ObjectKind =
-  | 'rectangle'
-  | 'rounded'
-  | 'ellipse'
-  | 'diamond'
-  | 'triangle'
-  | 'text'
-  | 'sticky'
-  | 'pen'
-  | 'line'
-  | 'connector'
-  | 'terminal'
-  | 'database'
-  | 'document'
-  | 'input';
+export const OBJECT_KINDS = Object.freeze([
+  'rectangle',
+  'rounded',
+  'ellipse',
+  'diamond',
+  'triangle',
+  'text',
+  'sticky',
+  'image',
+  'pen',
+  'line',
+  'arrow',
+  'connector',
+  'terminal',
+  'database',
+  'document',
+  'input',
+] as const);
+export type ObjectKind = (typeof OBJECT_KINDS)[number];
+const objectKinds = new Set(OBJECT_KINDS);
 export interface CanvasObject {
   id: string;
   type: ObjectKind;
@@ -41,6 +48,31 @@ export interface CanvasObject {
   fromAnchor?: Anchor;
   toAnchor?: Anchor;
   routing?: 'straight' | 'elbow' | 'curved';
+  groupId?: string;
+  imageId?: string;
+  textRuns?: TextRun[];
+}
+export type TextStyle = { bold?: boolean; italic?: boolean; fontSize?: number; color?: string };
+export type TextRun = TextStyle & { text: string };
+export function materializeObject(object: Y.Map<any>, id: string): CanvasObject {
+  const text = object.get('text') as Y.Text;
+  const runs = text
+    .toDelta()
+    .filter((d: any) => typeof d.insert === 'string')
+    .map((d: any) => ({ text: d.insert, ...d.attributes }));
+  return {
+    ...object.toJSON(),
+    id,
+    ...(runs.some((r: any) => Object.keys(r).length > 1) ? { textRuns: runs } : {}),
+  } as CanvasObject;
+}
+export const imageIdSchema = z.uuid();
+export const MAX_IMAGE_DIMENSION = 1600;
+export const MAX_IMAGE_BYTES = 6 * 1024 * 1024;
+export const MAX_BOARD_IMAGE_IDENTITIES = 10000;
+export type EdgeEndpoint = { x: number; y: number; target?: { id: string; anchor: Anchor } };
+export function isEdge(type: string): type is 'line' | 'arrow' | 'connector' {
+  return type === 'line' || type === 'arrow' || type === 'connector';
 }
 export interface Presence {
   userId: string;
@@ -49,13 +81,16 @@ export interface Presence {
   clientId: string;
   cursor?: { x: number; y: number };
   selection: string[];
+  editing?: string;
+  viewport?: { x: number; y: number; scale: number };
+  mark?: { kind: 'highlighter' | 'laser'; points: number[]; until: number };
 }
 export const LOCAL_ORIGIN = 'local-user';
 export const REMOTE_ORIGIN = 'remote-provider';
 export const MAX_FRAME = 512 * 1024;
 export const MAX_DOCUMENT = 16 * 1024 * 1024;
 export const MAX_OBJECTS = 10000;
-export const Frame = { Vector: 0, Update: 1, Ack: 2, Chunk: 3 } as const;
+export const Frame = { Vector: 0, Update: 1, Ack: 2, Chunk: 3, OfflineUpdate: 4 } as const;
 export function frame(kind: number, payload: Uint8Array = new Uint8Array(), id = 0): Uint8Array {
   const result = new Uint8Array(payload.length + 5);
   result[0] = kind;
@@ -66,7 +101,7 @@ export function frame(kind: number, payload: Uint8Array = new Uint8Array(), id =
 export function parseFrame(input: Uint8Array) {
   if (input.length < 5 || input.length > MAX_FRAME) throw new Error('Invalid frame size');
   const kind = input[0];
-  if (kind > Frame.Chunk) throw new Error('Unknown frame type');
+  if (kind > Frame.OfflineUpdate) throw new Error('Unknown frame type');
   return {
     kind,
     id: new DataView(input.buffer, input.byteOffset, input.byteLength).getUint32(1),
@@ -92,6 +127,9 @@ export function frames(kind: number, payload: Uint8Array, id = 0): Uint8Array[] 
 }
 export class FrameAssembler {
   private partial?: { id: number; kind: number; data: Uint8Array; received: number };
+  reset() {
+    this.partial = undefined;
+  }
   accept(input: Uint8Array): ReturnType<typeof parseFrame> | undefined {
     const message = parseFrame(input);
     if (message.kind !== Frame.Chunk) {
@@ -108,7 +146,11 @@ export class FrameAssembler {
       total = view.getUint32(1),
       offset = view.getUint32(5),
       data = message.payload.subarray(9);
-    if (kind > Frame.Update || total > MAX_DOCUMENT || total <= MAX_FRAME - 5)
+    if (
+      (kind > Frame.Update && kind !== Frame.OfflineUpdate) ||
+      total > MAX_DOCUMENT ||
+      total <= MAX_FRAME - 5
+    )
       throw new Error('Invalid chunk header');
     if (!this.partial) {
       if (offset !== 0) throw new Error('Missing first chunk');
@@ -134,6 +176,24 @@ export const presenceSchema = z.object({
   type: z.literal('awareness'),
   cursor: z.object({ x: z.number().finite(), y: z.number().finite() }).optional(),
   selection: z.array(z.string().max(64)).max(100),
+  editing: z.string().min(1).max(64).optional(),
+  viewport: z
+    .object({
+      x: z.number().min(-1e8).max(1e8),
+      y: z.number().min(-1e8).max(1e8),
+      scale: z.number().min(0.1).max(4),
+    })
+    .optional(),
+  mark: z
+    .object({
+      kind: z.enum(['highlighter', 'laser']),
+      points: z
+        .array(z.number().min(-1e8).max(1e8))
+        .min(2)
+        .max(192)
+        .refine((values) => values.length % 2 === 0),
+    })
+    .optional(),
 });
 export function objectsMap(doc: Y.Doc): Y.Map<Y.Map<any>> {
   return doc.getMap('objects');
@@ -141,17 +201,34 @@ export function objectsMap(doc: Y.Doc): Y.Map<Y.Map<any>> {
 export function readObjects(doc: Y.Doc): CanvasObject[] {
   const map = objectsMap(doc);
   const seen = new Set<string>();
-  const ids = [...doc.getArray<string>('order').toArray(), ...map.keys()];
-  return ids
-    .filter((id) => {
-      if (seen.has(id) || !map.has(id)) return false;
-      seen.add(id);
-      return true;
-    })
-    .map((id) => {
-      const object = map.get(id)!;
-      return { ...object.toJSON(), id, text: object.get('text')?.toString() ?? '' } as CanvasObject;
-    });
+  const result: CanvasObject[] = [];
+  const append = (id: string) => {
+    if (seen.has(id) || !map.has(id)) return;
+    seen.add(id);
+    result.push(materializeObject(map.get(id)!, id));
+  };
+  doc.getArray<string>('order').forEach(append);
+  map.forEach((_object, id) => append(id));
+  return result;
+}
+export function readSnapshotObjects(state: Uint8Array) {
+  const snapshot = new Y.Doc();
+  try {
+    Y.applyUpdateV2(snapshot, state);
+    return readObjects(snapshot);
+  } finally {
+    snapshot.destroy();
+  }
+}
+export async function replayDocument(updates: AsyncIterable<Uint8Array>) {
+  const doc = new Y.Doc();
+  try {
+    for await (const update of updates) Y.applyUpdateV2(doc, update);
+    return doc;
+  } catch (error) {
+    doc.destroy();
+    throw error;
+  }
 }
 export function addObject(
   doc: Y.Doc,
@@ -175,10 +252,21 @@ export function addObject(
       ...data,
     };
     for (const [key, value] of Object.entries(defaults)) {
-      if (key !== 'text' && value !== undefined) object.set(key, value);
+      if (key !== 'text' && key !== 'textRuns' && value !== undefined)
+        object.set(
+          key,
+          key === 'points' && data.type === 'pen' ? Y.Array.from(value as number[]) : value,
+        );
     }
     object.set('text', new Y.Text(data.text ?? ''));
     objectsMap(doc).set(data.id, object);
+    if (data.textRuns?.length) {
+      const text = object.get('text') as Y.Text;
+      text.delete(0, text.length);
+      text.applyDelta(
+        data.textRuns.map(({ text: insert, ...attributes }) => ({ insert, attributes })),
+      );
+    }
     doc.getArray<string>('order').push([data.id]);
   }, LOCAL_ORIGIN);
 }
@@ -187,8 +275,108 @@ export function patchObject(doc: Y.Doc, id: string, patch: Partial<CanvasObject>
     const object = objectsMap(doc).get(id);
     if (!object) return;
     for (const [key, value] of Object.entries(patch)) {
-      if (key !== 'text' && key !== 'id' && value !== undefined) object.set(key, value);
+      if (key !== 'text' && key !== 'textRuns' && key !== 'id' && value !== undefined) {
+        const previous = object.get(key);
+        if (key === 'points' && previous instanceof Y.Array && Array.isArray(value)) {
+          const before = previous.toArray();
+          let start = 0,
+            end = 0;
+          while (start < before.length && start < value.length && before[start] === value[start])
+            start++;
+          while (
+            end < before.length - start &&
+            end < value.length - start &&
+            before[before.length - 1 - end] === value[value.length - 1 - end]
+          )
+            end++;
+          if (before.length - start - end) previous.delete(start, before.length - start - end);
+          if (value.length - start - end)
+            previous.insert(start, value.slice(start, value.length - end));
+          continue;
+        }
+        recordChoice(doc, id, key, value, previous);
+        if (!Object.is(previous, value)) object.set(key, value);
+        if (['bold', 'italic', 'fontSize', 'textColor'].includes(key)) {
+          const text = object.get('text') as Y.Text;
+          text.format(0, text.length, { [key === 'textColor' ? 'color' : key]: null });
+        }
+      }
     }
+  }, LOCAL_ORIGIN);
+}
+export function appendPenPoints(doc: Y.Doc, id: string, points: number[]) {
+  doc.transact(() => {
+    const object = objectsMap(doc).get(id);
+    if (!object || object.get('type') !== 'pen') return;
+    let stored = object.get('points');
+    if (!(stored instanceof Y.Array)) {
+      stored = Y.Array.from(stored as number[]);
+      object.set('points', stored);
+    }
+    stored.push(points);
+  }, LOCAL_ORIGIN);
+}
+export function formatText(
+  doc: Y.Doc,
+  id: string,
+  start: number,
+  length: number,
+  style: TextStyle,
+) {
+  const text = objectsMap(doc).get(id)?.get('text') as Y.Text | undefined;
+  if (!text || start < 0 || length < 1 || start + length > text.length) return;
+  doc.transact(() => text.format(start, length, style), LOCAL_ORIGIN);
+}
+export function setObjectGroup(doc: Y.Doc, ids: string[], groupId?: string) {
+  doc.transact(() => {
+    for (const id of ids) {
+      const object = objectsMap(doc).get(id);
+      if (groupId) object?.set('groupId', groupId);
+      else object?.delete('groupId');
+    }
+  }, LOCAL_ORIGIN);
+}
+export function restoreCanvasObjects(doc: Y.Doc, snapshot: CanvasObject[]) {
+  const keep = new Set(snapshot.map((o) => o.id));
+  const objects = objectsMap(doc);
+  const order = doc.getArray<string>('order');
+  doc.transact(() => {
+    deleteObjects(
+      doc,
+      [...objects.keys()].filter((id) => !keep.has(id)),
+    );
+    for (const object of snapshot) {
+      const stored = objects.get(object.id);
+      if (!stored) {
+        addObject(doc, object);
+        continue;
+      }
+      for (const key of [
+        'textColor',
+        'fromId',
+        'toId',
+        'fromAnchor',
+        'toAnchor',
+        'routing',
+        'groupId',
+        'imageId',
+      ] as const)
+        if (object[key] === undefined) stored.delete(key);
+      patchObject(doc, object.id, object);
+      editText(doc, object.id, object.text);
+      const text = stored.get('text') as Y.Text;
+      text.format(0, text.length, { bold: null, italic: null, fontSize: null, color: null });
+      if (object.textRuns) {
+        let at = 0;
+        for (const { text: part, ...attributes } of object.textRuns) {
+          text.format(at, part.length, attributes);
+          at += part.length;
+        }
+      }
+      clearChoices(doc, object.id);
+    }
+    order.delete(0, order.length);
+    order.push(snapshot.map((o) => o.id));
   }, LOCAL_ORIGIN);
 }
 // Apply a minimal character splice. Replacing an entire Y.Text would lose concurrent edits.
@@ -213,40 +401,68 @@ export function editText(doc: Y.Doc, id: string, next: string) {
   }, LOCAL_ORIGIN);
 }
 export function anchorPoint(
-  object: Pick<CanvasObject, 'x' | 'y' | 'w' | 'h' | 'rotation'>,
+  object: Pick<CanvasObject, 'x' | 'y' | 'w' | 'h' | 'rotation'> & { type?: ObjectKind },
   anchor: Anchor = 'right',
 ) {
+  const sideInset = object.type === 'triangle' ? 0.25 : object.type === 'input' ? 0.08 : 0;
   const offsets = {
-    top: [0, -object.h / 2],
-    right: [object.w / 2, 0],
-    bottom: [0, object.h / 2],
-    left: [-object.w / 2, 0],
+    top: [object.w / 2, 0],
+    right: [object.w * (1 - sideInset), object.h / 2],
+    bottom: [
+      object.w / 2,
+      object.h - (object.type === 'document' ? Math.min(10, object.h / 2) : 0),
+    ],
+    left: [object.w * sideInset, object.h / 2],
   };
-  const [dx, dy] = offsets[anchor];
-  const a = (object.rotation * Math.PI) / 180;
-  return {
-    x: object.x + object.w / 2 + dx * Math.cos(a) - dy * Math.sin(a),
-    y: object.y + object.h / 2 + dx * Math.sin(a) + dy * Math.cos(a),
-  };
+  const [x, y] = offsets[anchor];
+  return rotateObjectPoint(object, x, y);
 }
-export function connectorPoints(object: CanvasObject, all: CanvasObject[]) {
-  const from = all.find((o) => o.id === object.fromId),
-    to = all.find((o) => o.id === object.toId);
-  const a = from ? anchorPoint(from, object.fromAnchor) : { x: object.x, y: object.y };
-  const b = to
-    ? anchorPoint(to, object.toAnchor ?? 'left')
-    : { x: object.x + object.w, y: object.y + object.h };
-  return object.routing === 'elbow'
-    ? [a.x, a.y, (a.x + b.x) / 2, a.y, (a.x + b.x) / 2, b.y, b.x, b.y]
+export function connectorPoints(
+  object: CanvasObject,
+  all: CanvasObject[],
+  lookup?: ReadonlyMap<string, CanvasObject>,
+) {
+  const from =
+    object.fromId && (lookup ? lookup.get(object.fromId) : all.find((o) => o.id === object.fromId));
+  const to =
+    object.toId && (lookup ? lookup.get(object.toId) : all.find((o) => o.id === object.toId));
+  const p =
+    object.type === 'connector'
+      ? [object.x, object.y, object.x + object.w, object.y + object.h]
+      : linePoints(object);
+  const a = from ? anchorPoint(from, object.fromAnchor) : { x: p[0], y: p[1] };
+  const b = to ? anchorPoint(to, object.toAnchor ?? 'left') : { x: p[2], y: p[3] };
+  return routedPoints(a, b, object.routing === 'elbow' ? 'elbow' : 'straight');
+}
+export function connectionPathPoints(
+  object: CanvasObject,
+  all: CanvasObject[],
+  lookup?: ReadonlyMap<string, CanvasObject>,
+) {
+  if (object.type !== 'connector' && !object.fromId && !object.toId) {
+    const local = routedPoints({ x: 0, y: 0 }, { x: object.w, y: object.h }, object.routing);
+    const world: number[] = [];
+    for (let i = 0; i < local.length; i += 2) {
+      const p = rotateObjectPoint(object, local[i], local[i + 1]);
+      world.push(p.x, p.y);
+    }
+    return world;
+  }
+  const p = connectorPoints(object, all, lookup);
+  if (object.routing !== 'curved') return p;
+  return routedPoints({ x: p[0], y: p[1] }, { x: p.at(-2)!, y: p.at(-1)! }, 'curved');
+}
+export function routedPoints(a: EdgeEndpoint, b: EdgeEndpoint, routing: CanvasObject['routing']) {
+  const mx = (a.x + b.x) / 2;
+  return routing === 'elbow' || routing === 'curved'
+    ? [a.x, a.y, mx, a.y, mx, b.y, b.x, b.y]
     : [a.x, a.y, b.x, b.y];
 }
-export function connectionPathPoints(object: CanvasObject, all: CanvasObject[]) {
-  const p = connectorPoints(object, all);
-  if (object.routing !== 'curved') return p;
-  const mx = (p[0] + p.at(-2)!) / 2;
-  return [p[0], p[1], mx, p[1], mx, p.at(-1)!, p.at(-2)!, p.at(-1)!];
-}
-export function rotateObjectPoint(object: CanvasObject, x: number, y: number) {
+export function rotateObjectPoint(
+  object: Pick<CanvasObject, 'x' | 'y' | 'w' | 'h' | 'rotation'>,
+  x: number,
+  y: number,
+) {
   const a = (object.rotation * Math.PI) / 180,
     dx = x - object.w / 2,
     dy = y - object.h / 2;
@@ -259,6 +475,25 @@ export function linePoints(object: CanvasObject) {
   const a = rotateObjectPoint(object, 0, 0),
     b = rotateObjectPoint(object, object.w, object.h);
   return [a.x, a.y, b.x, b.y];
+}
+export function setEdgeEndpoints(doc: Y.Doc, id: string, start: EdgeEndpoint, end: EdgeEndpoint) {
+  const object = objectsMap(doc).get(id);
+  if (!object || !isEdge(object.get('type'))) return;
+  doc.transact(() => {
+    patchObject(doc, id, {
+      x: start.x,
+      y: start.y,
+      w: end.x - start.x,
+      h: end.y - start.y,
+      rotation: 0,
+      fromId: start.target?.id,
+      fromAnchor: start.target?.anchor,
+      toId: end.target?.id,
+      toAnchor: end.target?.anchor,
+    });
+    if (!start.target) object.delete('fromId');
+    if (!end.target) object.delete('toId');
+  }, LOCAL_ORIGIN);
 }
 // Control hull used by the canvas's open, smoothed pen path (tension 0.35).
 export function penControlPoints(points: number[], tension = 0.35) {
@@ -283,10 +518,40 @@ export function penControlPoints(points: number[], tension = 0.35) {
   return result;
 }
 export type Bounds = { x: number; y: number; w: number; h: number };
-export function objectBounds(object: CanvasObject, all: CanvasObject[]): Bounds {
+export function pointBounds(points: readonly number[]) {
+  let x = Infinity,
+    y = Infinity,
+    right = -Infinity,
+    bottom = -Infinity;
+  for (let i = 0; i < points.length; i += 2) {
+    x = Math.min(x, points[i]);
+    y = Math.min(y, points[i + 1]);
+    right = Math.max(right, points[i]);
+    bottom = Math.max(bottom, points[i + 1]);
+  }
+  return { x, y, w: right - x, h: bottom - y, right, bottom };
+}
+export function unionBounds(items: readonly Bounds[]): Bounds | undefined {
+  if (!items.length) return;
+  let x = Infinity,
+    y = Infinity,
+    right = -Infinity,
+    bottom = -Infinity;
+  for (const box of items) {
+    x = Math.min(x, box.x);
+    y = Math.min(y, box.y);
+    right = Math.max(right, box.x + box.w);
+    bottom = Math.max(bottom, box.y + box.h);
+  }
+  return { x, y, w: right - x, h: bottom - y };
+}
+export function objectBounds(
+  object: CanvasObject,
+  all: CanvasObject[],
+  lookup?: ReadonlyMap<string, CanvasObject>,
+): Bounds {
   let points: number[];
-  if (object.type === 'connector') points = connectionPathPoints(object, all);
-  else if (object.type === 'line') points = linePoints(object);
+  if (isEdge(object.type)) points = connectionPathPoints(object, all, lookup);
   else {
     const local =
       object.type === 'pen' && object.points.length
@@ -298,14 +563,15 @@ export function objectBounds(object: CanvasObject, all: CanvasObject[]): Bounds 
       points.push(p.x, p.y);
     }
   }
-  const xs = points.filter((_, i) => i % 2 === 0),
-    ys = points.filter((_, i) => i % 2 === 1);
-  const pad = Math.max(0, object.strokeWidth / 2) + (object.type === 'connector' ? 10 : 0);
-  let x = Math.min(...xs) - pad,
-    y = Math.min(...ys) - pad;
-  let right = Math.max(...xs) + pad,
-    bottom = Math.max(...ys) + pad;
-  if (object.type === 'connector' && object.text) {
+  const box = pointBounds(points);
+  const pad =
+    Math.max(0, object.strokeWidth / 2) +
+    (object.type === 'connector' || object.type === 'arrow' ? 10 : 0);
+  let x = box.x - pad,
+    y = box.y - pad;
+  let right = box.right + pad,
+    bottom = box.bottom + pad;
+  if (isEdge(object.type) && object.text) {
     const cx = (points[0] + points.at(-2)!) / 2,
       cy = (points[1] + points.at(-1)!) / 2;
     const lines = object.text
@@ -320,40 +586,57 @@ export function objectBounds(object: CanvasObject, all: CanvasObject[]): Bounds 
 }
 export function boardBounds(objects: CanvasObject[]): Bounds {
   if (!objects.length) return { x: 0, y: 0, w: 800, h: 600 };
-  const bounds = objects.map((o) => objectBounds(o, objects));
-  const x = Math.min(...bounds.map((b) => b.x)),
-    y = Math.min(...bounds.map((b) => b.y));
-  return {
-    x,
-    y,
-    w: Math.max(...bounds.map((b) => b.x + b.w)) - x,
-    h: Math.max(...bounds.map((b) => b.y + b.h)) - y,
-  };
+  const lookup = new Map(objects.map((o) => [o.id, o]));
+  return unionBounds(objects.map((o) => objectBounds(o, objects, lookup)))!;
 }
 export function deleteObjects(doc: Y.Doc, ids: string[]) {
   const all = readObjects(doc);
+  const removed = new Set(ids);
+  const lookup = new Map(all.map((o) => [o.id, o]));
   doc.transact(() => {
     for (const object of all) {
-      if (object.type !== 'connector' || ids.includes(object.id)) continue;
-      const points = connectorPoints(object, all),
-        map = objectsMap(doc).get(object.id)!;
-      if (object.fromId && ids.includes(object.fromId)) {
-        map.delete('fromId');
-        map.set('x', points[0]);
-        map.set('y', points[1]);
-        map.set('w', points.at(-2)! - points[0]);
-        map.set('h', points.at(-1)! - points[1]);
-      }
-      if (object.toId && ids.includes(object.toId)) {
-        map.delete('toId');
-        map.set('w', points.at(-2)! - (map.get('x') as number));
-        map.set('h', points.at(-1)! - (map.get('y') as number));
-      }
+      if (!isEdge(object.type) || removed.has(object.id)) continue;
+      const from = object.fromId && !removed.has(object.fromId) ? object.fromId : undefined;
+      const to = object.toId && !removed.has(object.toId) ? object.toId : undefined;
+      if (from === object.fromId && to === object.toId) continue;
+      const points = connectorPoints(object, all, lookup);
+      setEdgeEndpoints(
+        doc,
+        object.id,
+        {
+          x: points[0],
+          y: points[1],
+          target: from ? { id: from, anchor: object.fromAnchor ?? 'right' } : undefined,
+        },
+        {
+          x: points.at(-2)!,
+          y: points.at(-1)!,
+          target: to ? { id: to, anchor: object.toAnchor ?? 'left' } : undefined,
+        },
+      );
     }
-    for (const id of ids) objectsMap(doc).delete(id);
+    for (const id of ids) {
+      clearChoices(doc, id);
+      objectsMap(doc).delete(id);
+    }
     const order = doc.getArray<string>('order');
-    for (let i = order.length - 1; i >= 0; i--) if (ids.includes(order.get(i))) order.delete(i, 1);
+    for (let i = order.length - 1; i >= 0; i--) if (removed.has(order.get(i))) order.delete(i, 1);
   }, LOCAL_ORIGIN);
+}
+// A missing key alone is ambiguous during sync. A deleted Y.Map item proves the target
+// once existed, including in older board histories that predate this repair.
+export function deletedEdgeReferences(doc: Y.Doc) {
+  const objects = objectsMap(doc);
+  const stale: { id: string; key: 'fromId' | 'toId' }[] = [];
+  for (const [id, object] of objects) {
+    if (!isEdge(object.get('type'))) continue;
+    for (const key of ['fromId', 'toId'] as const) {
+      const target = object.get(key);
+      if (typeof target === 'string' && !objects.has(target) && objects._map.get(target)?.deleted)
+        stale.push({ id, key });
+    }
+  }
+  return stale;
 }
 export function simplify(points: number[], tolerance = 1.5): number[] {
   if (points.length <= 4) return points;
@@ -383,11 +666,19 @@ export function simplify(points: number[], tolerance = 1.5): number[] {
       ]
     : [points[0], points[1], points[end], points[end + 1]];
 }
-export function validateDocument(doc: Y.Doc) {
+export function validateDocument(doc: Y.Doc, changedObjectIds?: ReadonlySet<string>) {
+  if (doc.store.pendingStructs || doc.store.pendingDs)
+    throw new Error('Missing update dependencies');
+  for (const key of doc.share.keys()) {
+    if (!['objects', 'order', 'fieldChoices'].includes(key))
+      throw new Error('Invalid document field');
+  }
   const map = objectsMap(doc);
+  validateChoices(doc, MAX_OBJECTS * 64);
   if (map.size > MAX_OBJECTS) throw new Error('Board object limit exceeded');
   if (doc.getArray('order').length > MAX_OBJECTS * 3) throw new Error('Board order limit exceeded');
   for (const [id, object] of map) {
+    if (changedObjectIds && !changedObjectIds.has(id)) continue;
     if (!(object instanceof Y.Map) || id.length > 64) throw new Error('Invalid object');
     for (const key of ['x', 'y', 'w', 'h', 'rotation', 'fontSize', 'strokeWidth', 'opacity']) {
       const n = object.get(key);
@@ -396,36 +687,70 @@ export function validateDocument(doc: Y.Doc) {
     }
     if (!(object.get('text') instanceof Y.Text) || object.get('text').length > 20000)
       throw new Error('Invalid text');
-    const points = object.get('points');
+    for (const delta of (object.get('text') as Y.Text).toDelta()) {
+      if (typeof delta.insert !== 'string') throw new Error('Invalid text embed');
+      for (const [key, value] of Object.entries(delta.attributes ?? {})) {
+        if ((key === 'bold' || key === 'italic') && typeof value === 'boolean') continue;
+        if (
+          key === 'fontSize' &&
+          typeof value === 'number' &&
+          Number.isFinite(value) &&
+          value >= 1 &&
+          value <= 200
+        )
+          continue;
+        if (key === 'color' && typeof value === 'string' && /^#[0-9a-f]{3,8}$/i.test(value))
+          continue;
+        throw new Error('Invalid inline text style');
+      }
+    }
+    if (
+      typeof object.get('bold') !== 'boolean' ||
+      typeof object.get('italic') !== 'boolean' ||
+      !['left', 'center', 'right'].includes(object.get('align'))
+    )
+      throw new Error('Invalid text style');
+    if (
+      object.get('opacity') < 0 ||
+      object.get('opacity') > 1 ||
+      object.get('strokeWidth') < 0 ||
+      object.get('strokeWidth') > 100 ||
+      object.get('fontSize') < 1 ||
+      object.get('fontSize') > 200
+    )
+      throw new Error('Invalid drawing style');
+    const storedPoints = object.get('points');
+    const points = storedPoints instanceof Y.Array ? storedPoints.toArray() : storedPoints;
     if (
       !Array.isArray(points) ||
       points.length > 40000 ||
-      !points.every((p) => typeof p === 'number' && Number.isFinite(p))
+      points.length % 2 !== 0 ||
+      !points.every((p) => typeof p === 'number' && Number.isFinite(p) && Math.abs(p) <= 1e7)
     )
       throw new Error('Invalid points');
-    if (
-      ![
-        'rectangle',
-        'rounded',
-        'ellipse',
-        'diamond',
-        'triangle',
-        'text',
-        'sticky',
-        'pen',
-        'line',
-        'connector',
-        'terminal',
-        'database',
-        'document',
-        'input',
-      ].includes(object.get('type'))
-    )
-      throw new Error('Invalid object type');
+    if (!objectKinds.has(object.get('type'))) throw new Error('Invalid object type');
+    for (const key of ['fromId', 'toId']) {
+      const value = object.get(key);
+      if (value !== undefined && (typeof value !== 'string' || !value || value.length > 64))
+        throw new Error('Invalid attachment');
+    }
+    for (const key of ['fromAnchor', 'toAnchor']) {
+      const value = object.get(key);
+      if (value !== undefined && !['top', 'right', 'bottom', 'left'].includes(value))
+        throw new Error('Invalid anchor');
+    }
+    const routing = object.get('routing');
+    if (routing !== undefined && !['straight', 'elbow', 'curved'].includes(routing))
+      throw new Error('Invalid routing');
+    if (object.get('type') === 'image' && !imageIdSchema.safeParse(object.get('imageId')).success)
+      throw new Error('Invalid canvas image reference');
     for (const key of ['fill', 'stroke'])
       if (typeof object.get(key) !== 'string' || !/^#[0-9a-f]{3,8}$/i.test(object.get(key)))
         throw new Error('Invalid color');
     const textColor = object.get('textColor');
+    const groupId = object.get('groupId');
+    if (groupId !== undefined && (typeof groupId !== 'string' || !groupId || groupId.length > 64))
+      throw new Error('Invalid group');
     if (
       textColor !== undefined &&
       (typeof textColor !== 'string' || !/^#[0-9a-f]{3,8}$/i.test(textColor))

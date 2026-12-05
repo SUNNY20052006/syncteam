@@ -1,13 +1,19 @@
 services:
-  mongo:
+  mongo1:
+    mem_limit: 1g
+  mongo2:
+    mem_limit: 1g
+  mongo3:
     mem_limit: 1g
   redis:
     mem_limit: 256m
   api:
+    deploy: { replicas: 2 }
     mem_limit: 512m
     cpus: 1
     security_opt: [no-new-privileges:true]
   sync:
+    deploy: { replicas: 2 }
     mem_limit: 768m
     cpus: 1
     security_opt: [no-new-privileges:true]

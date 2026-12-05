@@ -1,13 +1,14 @@
+import { browserArgs } from './browser-options.mjs';
 import { chromium, expect } from '@playwright/test';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 
-const dir = resolve('.cache/canvas-audit');
+const dir = resolve(process.env.BROWSER_ARTIFACTS ?? '.cache/canvas-audit');
 await mkdir(dir, { recursive: true });
 const browser = await chromium.launch({
   headless: true,
   downloadsPath: resolve('.tmp'),
-  args: ['--disable-breakpad', '--disable-crash-reporter'],
+  args: browserArgs(),
 });
 const a = await browser.newContext({
   viewport: { width: 1440, height: 1000 },
@@ -66,7 +67,6 @@ async function draw(name, x = 420, y = 330, w = 200, h = 120, library = false) {
     if (!(await page.locator('.shape-library').isVisible()))
       await button('Flowchart shapes').click();
     await page.locator('.shape-library').getByRole('button', { name, exact: true }).click();
-    await button('Flowchart shapes').click();
   } else await button(name).click();
   await page.mouse.move(x, y);
   await page.mouse.down();
@@ -423,32 +423,21 @@ try {
     await synced();
   });
   let from, to, connector;
-  await check('Connect nodes, routing, anchors, and connector stroke color', async () => {
+  await check('Arrow attachment, anchors, and stroke color', async () => {
     await clear();
     from = await draw('Rectangle', 350, 320, 160, 100);
     to = await draw('Ellipse', 750, 380, 160, 100);
-    await button('Connect two nodes').click();
-    await click(from);
-    await click(to);
-    connector = (await objects()).find((o) => o.type === 'connector');
-    expect(connector).toMatchObject({ fromId: from.id, toId: to.id });
-    const p = { x: 630, y: 380 };
-    await page.mouse.click(p.x, p.y);
-    await expect(page.locator('.panel-heading').filter({ hasText: 'CONNECTION' })).toBeVisible();
-    const selects = page.locator('.properties select');
-    await selects.nth(1).selectOption('straight');
-    await selects.nth(2).selectOption('bottom');
-    await selects.nth(3).selectOption('top');
+    await button('Arrow').click();
+    await drag(await screen(from), await screen(to));
     await color('#dd2288');
-    connector = (await objects()).find((o) => o.type === 'connector');
+    connector = (await objects()).find((o) => o.type === 'arrow');
     expect(connector).toMatchObject({
-      routing: 'straight',
-      fromAnchor: 'bottom',
-      toAnchor: 'top',
+      fromId: from.id,
+      toId: to.id,
+      fromAnchor: 'right',
+      toAnchor: 'left',
       stroke: '#dd2288',
     });
-    await selects.nth(1).selectOption('curved');
-    expect((await objects()).find((o) => o.id === connector.id).routing).toBe('curved');
   });
   await check('Connectors follow moved nodes and detach when deleted', async () => {
     await button('Select').click();
@@ -488,14 +477,29 @@ try {
     // A cylinder requires curved paths; the old exporter substitutes a rectangle.
     expect(svg).toMatch(/<path[^>]*d="[^"]*[CcQq]/);
   });
-  await check('SVG includes connector labels and opacity', async () => {
+  await check('SVG includes arrow labels and opacity', async () => {
     await clear();
     const first = await draw('Rectangle', 350, 320, 160, 100),
       last = await draw('Ellipse', 750, 380, 160, 100);
-    await button('Connect two nodes').click();
-    await click(first);
-    await click(last);
-    await page.mouse.dblclick(630, 380);
+    await button('Arrow').click();
+    await drag(await screen(first), await screen(last));
+    const edge = (await objects()).find((o) => o.type === 'arrow');
+    expect(edge).toMatchObject({ fromId: first.id, toId: last.id });
+    expect(edge.routing ?? 'straight').toBe('straight');
+    const midpoint = () =>
+      page.evaluate((id) => {
+        const stage = window.Konva.stages[0];
+        const arrow = stage.findOne(`#${id}`)?.findOne('Arrow');
+        if (!arrow) return null;
+        const [x1, y1, x2, y2] = arrow.points();
+        const point = arrow.getAbsoluteTransform().point({ x: (x1 + x2) / 2, y: (y1 + y2) / 2 });
+        if (stage.getIntersection(point) !== arrow) return null;
+        const rect = stage.getContent().getBoundingClientRect();
+        return { x: rect.left + point.x, y: rect.top + point.y };
+      }, edge.id);
+    await expect.poll(midpoint).not.toBeNull();
+    const point = await midpoint();
+    await page.mouse.dblclick(point.x, point.y);
     await page.getByLabel('Edit object text').fill('Connection label');
     await page.getByLabel('Edit object text').press('Control+Enter');
     await page.getByLabel('Opacity').fill('0.5');

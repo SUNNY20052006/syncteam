@@ -1,0 +1,106 @@
+{
+  "passed": true,
+  "origin": "https://syncteam.test:5543",
+  "checks": [
+    "HTTPS public-hostname routing, secure cookies, origin enforcement, and private configuration",
+    "Images larger than 1 MB upload through Nginx and remain private across API replicas",
+    "Two sync servers exchange durable edits while Redis is stopped and recover after Redis restarts",
+    "A killed sync server recovers acknowledged board content from MongoDB",
+    "Malformed documents stay out of the journal and incomplete catch-up streams have a node-wide memory limit",
+    "Logout revokes access tokens and refresh cookies across both API replicas",
+    "Encrypted backups restore objects and image bytes while excluding reusable sessions",
+    "Authentication throttling is shared across replicas and ignores forged forwarding headers",
+    "100 boards and 400 sockets converge under an overlapping edit workload",
+    "A chunked 2000-object board loads and subsequent edits converge across nodes"
+  ],
+  "benchmark": {
+    "boards": 100,
+    "sockets": 400,
+    "initialObjectsPerBoard": 0,
+    "editorsPerBoard": 4,
+    "cpuProfilingEnabled": false,
+    "overlappingEdits": 400,
+    "seconds": 4.154865100000003,
+    "applicationProcesses": {
+      "before": [
+        {
+          "service": "api-0",
+          "cpuSeconds": 4.844,
+          "residentBytes": 109338624,
+          "heapUsedBytes": 45712152
+        },
+        {
+          "service": "api-1",
+          "cpuSeconds": 5.187,
+          "residentBytes": 102285312,
+          "heapUsedBytes": 42918600
+        },
+        {
+          "service": "sync-0",
+          "cpuSeconds": 9.125,
+          "residentBytes": 126734336,
+          "heapUsedBytes": 43105112
+        },
+        {
+          "service": "sync-1",
+          "cpuSeconds": 9.297,
+          "residentBytes": 120389632,
+          "heapUsedBytes": 37637592
+        }
+      ],
+      "after": [
+        {
+          "service": "api-0",
+          "cpuSeconds": 4.875,
+          "residentBytes": 109654016,
+          "heapUsedBytes": 46544856
+        },
+        {
+          "service": "api-1",
+          "cpuSeconds": 5.187,
+          "residentBytes": 102580224,
+          "heapUsedBytes": 43732608
+        },
+        {
+          "service": "sync-0",
+          "cpuSeconds": 12.656,
+          "residentBytes": 142868480,
+          "heapUsedBytes": 51644200
+        },
+        {
+          "service": "sync-1",
+          "cpuSeconds": 13.422,
+          "residentBytes": 145731584,
+          "heapUsedBytes": 42194232
+        }
+      ],
+      "averageCpuCores": 1.850120236153996
+    },
+    "machine": {
+      "platform": "win32",
+      "node": "v22.23.4",
+      "cpu": "12th Gen Intel(R) Core(TM) i5-1235U",
+      "logicalCpus": 12,
+      "memoryBytes": 16850198528
+    },
+    "durableAckMs": {
+      "p50": 2010.0992999999944,
+      "p95": 3604.4096999999965,
+      "p99": 3714.4236999999994
+    },
+    "errors": [],
+    "network": "TLS through Caddy and Nginx, two API and two sync processes, local replica set and loopback network"
+  },
+  "largeBoard": {
+    "objects": 2000,
+    "encodedBytes": 2517559,
+    "observedEditMs": [
+      311.54929999999877, 265.200499999999, 200.24990000000253, 202.72110000000248,
+      202.637999999999, 217.89190000000235, 171.23010000000068, 202.48109999999724,
+      172.5103999999992, 188.1978999999992
+    ],
+    "maximumObservedEditMs": 311.54929999999877,
+    "scope": "Two protocol clients through the HTTPS gateway, with 1024 text characters per object. Browser frame rate was not measured."
+  },
+  "logs": "D:\\SyncTeam\\.tmp\\production-PFuVJs"
+}

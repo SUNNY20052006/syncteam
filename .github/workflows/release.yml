@@ -1,0 +1,42 @@
+name: Publish release images
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  packages: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    environment: production
+    env:
+      npm_config_cache: ${{ github.workspace }}/.cache/npm
+      TMPDIR: ${{ github.workspace }}/.tmp
+      MONGOMS_DOWNLOAD_DIR: ${{ github.workspace }}/.cache/mongodb
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22.23.4' }
+      - run: mkdir -p .tmp .cache/npm .cache/mongodb .cache/release
+      - run: npm ci
+      - run: npm run check
+      - run: npm run test:coverage
+      - run: npm audit --omit=dev --audit-level=high
+      - name: Publish revision images and record digests
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          repository="${GITHUB_REPOSITORY,,}"
+          printf '%s' "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          trap 'docker logout ghcr.io >/dev/null' EXIT
+          for target in service web; do
+            image="ghcr.io/${repository}/${target}:${GITHUB_SHA}"
+            docker build --target "$target" --label "org.opencontainers.image.revision=${GITHUB_SHA}" -t "$image" .
+            docker push "$image"
+            docker inspect --format='{{index .RepoDigests 0}}' "$image" >> .cache/release/images.txt
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: deployment-image-digests
+          path: .cache/release/images.txt

@@ -1,15 +1,10 @@
 import { randomUUID } from 'node:crypto';
-import type { Express, Request, Response, NextFunction } from 'express';
+import type { Express } from 'express';
 import type { Db } from 'mongodb';
 import { z } from 'zod';
-import { HttpError, membership, type Identity } from '@syncteam/server';
-
-type Authenticated = Request & { user: Identity };
-const route =
-  (handler: (req: Authenticated, res: Response) => Promise<unknown>) =>
-  (req: Request, res: Response, next: NextFunction) => {
-    Promise.resolve(handler(req as Authenticated, res)).catch(next);
-  };
+import { HttpError, membership } from '@syncteam/server';
+import { invitationMailer } from './invitation-mail.js';
+import { asyncRoute as route, type Authed as Authenticated } from './http.js';
 const inputSchema = z
   .object({
     email: z
@@ -22,8 +17,9 @@ const inputSchema = z
   })
   .strict();
 
-export function registerInvitations(app: Express, db: Db) {
+export function registerInvitations(app: Express, db: Db, origin: string) {
   const invitations = db.collection('invitations');
+  const deliver = invitationMailer(origin);
   async function emailFor(userId: string) {
     const user = await db.collection('users').findOne({ id: userId });
     if (!user) throw new HttpError(401, 'UNAUTHORIZED', 'Please sign in again.');
@@ -33,7 +29,7 @@ export function registerInvitations(app: Express, db: Db) {
     const access = await membership(db, req.params.id, req.user.id);
     if (access.role !== 'owner')
       throw new HttpError(403, 'OWNER_REQUIRED', 'Only the board owner can invite people.');
-    return access;
+    return access.board;
   }
 
   app.get(
@@ -107,7 +103,7 @@ export function registerInvitations(app: Express, db: Db) {
   app.post(
     '/api/v1/boards/:id/invitations',
     route(async (req, res) => {
-      await owner(req);
+      const board = await owner(req);
       const input = inputSchema.parse(req.body);
       if (input.email === (await emailFor(req.user.id)))
         throw new HttpError(400, 'SELF_INVITE', 'You already own this canvas.');
@@ -142,17 +138,27 @@ export function registerInvitations(app: Express, db: Db) {
           returnDocument: 'after',
         });
       }
-      res
-        .status(201)
-        .json({
-          invitation: {
-            id: invitation!.id,
-            email: input.email,
-            role: input.role,
-            expiresAt: invitation!.expiresAt,
-          },
-          message: 'Invitation sent. It will appear in their Invitations menu when they sign in.',
-        });
+      const emailDelivery = await deliver(
+        input.email,
+        board.title,
+        req.user.displayName,
+        input.role,
+      );
+      res.status(201).json({
+        invitation: {
+          id: invitation!.id,
+          email: input.email,
+          role: input.role,
+          expiresAt: invitation!.expiresAt,
+        },
+        emailDelivery,
+        message:
+          emailDelivery === 'sent'
+            ? 'Invitation saved and email accepted for delivery.'
+            : emailDelivery === 'failed'
+              ? 'Invitation saved in the app. Email delivery failed; invite the address again to retry.'
+              : 'Invitation saved in the app. Email delivery is not configured.',
+      });
     }),
   );
 
@@ -227,20 +233,18 @@ export function registerInvitations(app: Express, db: Db) {
           'INVITATION_CHANGED',
           'This invitation changed. Refresh your invitations.',
         );
-      await db
-        .collection('memberships')
-        .updateOne(
-          { boardId: current.boardId, userId: req.user.id },
-          {
-            $setOnInsert: {
-              role: current.role,
-              invitedBy: current.invitedBy,
-              joinedAt: new Date(),
-              invitationId: current.id,
-            },
+      await db.collection('memberships').updateOne(
+        { boardId: current.boardId, userId: req.user.id },
+        {
+          $setOnInsert: {
+            role: current.role,
+            invitedBy: current.invitedBy,
+            joinedAt: new Date(),
+            invitationId: current.id,
           },
-          { upsert: true },
-        );
+        },
+        { upsert: true },
+      );
       const stillValid = await invitations.findOne({ id: current.id, status: 'accepted' });
       const boardExists = await db
         .collection('boards')

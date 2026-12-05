@@ -1,17 +1,29 @@
+import { browserArgs } from './browser-options.mjs';
 import { chromium, expect } from '@playwright/test';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { createHash } from 'node:crypto';
 
-const artifacts = resolve('.cache/three-user-verification');
+const artifacts = resolve(process.env.BROWSER_ARTIFACTS ?? '.cache/three-user-verification');
 await mkdir(artifacts, { recursive: true });
 const base = process.env.BASE_URL ?? 'http://localhost:5173';
 const browser = await chromium.launch({
   headless: true,
   downloadsPath: resolve('.tmp'),
-  args: ['--disable-breakpad', '--disable-crash-reporter'],
+  args: browserArgs(),
 });
 const run = Date.now();
+const textRepeat = Number(process.env.BROWSER_TEXT_REPEAT ?? 1);
+const curvedPen = process.env.BROWSER_CURVED_PEN === '1';
+if (!Number.isInteger(textRepeat) || textRepeat < 1 || textRepeat > 256)
+  throw new Error('Invalid text burst size');
+const offeredInput = {
+  drawCalls: 0,
+  penStrokes: 0,
+  pointerMoves: 0,
+  penPointerMoves: 0,
+  concurrentTextCharacters: 0,
+};
 const users = [];
 const results = [],
   errors = [],
@@ -76,7 +88,22 @@ async function draw(p, tool, x, y, w = 130, h = 80) {
   await button(p, tool).click();
   await p.mouse.move(x, y);
   await p.mouse.down();
-  for (let i = 1; i <= 15; i++) await p.mouse.move(x + (w * i) / 15, y + (h * i) / 15);
+  const steps = Number(process.env.BROWSER_DRAW_STEPS ?? 15);
+  if (!Number.isInteger(steps) || steps < 1 || steps > 2000)
+    throw new Error('Invalid drawing step count');
+  offeredInput.drawCalls++;
+  offeredInput.pointerMoves += steps;
+  if (tool === 'Pen') {
+    offeredInput.penStrokes++;
+    offeredInput.penPointerMoves += steps;
+  }
+  for (let i = 1; i <= steps; i++)
+    await p.mouse.move(
+      x + (w * i) / steps,
+      y +
+        (h * i) / steps +
+        (curvedPen && tool === 'Pen' ? 16 * Math.sin((i / steps) * Math.PI * 40) : 0),
+    );
   await p.mouse.up();
 }
 async function simultaneous(name, work) {
@@ -175,7 +202,10 @@ try {
         await simultaneous(`draw-round-${round + 1}`, ({ page }, i) =>
           draw(page, ['Rectangle', 'Ellipse', 'Pen'][i], 280 + i * 300, 260 + round * 200),
         );
-        await equalBoards((round + 1) * 3);
+        const state = await equalBoards((round + 1) * 3);
+        if (curvedPen)
+          for (const stroke of state.filter((o) => o.type === 'pen'))
+            expect(stroke.points.length / 2).toBeGreaterThan(40);
       }
     },
   );
@@ -243,20 +273,20 @@ try {
     await owner.getByLabel('Edit object text').press('Control+Enter');
     await synced(owner);
     for (let round = 0; round < 3; round++) {
-      const expectedLength = 5 + round * 3;
+      const expectedLength = 5 + round * 3 * textRepeat;
       await Promise.all(
         users.map(async ({ page }) => {
           await button(page, 'Select').click();
           const pt = await screen(page, shared);
           await page.mouse.dblclick(pt.x, pt.y);
           await expect(page.getByLabel('Edit object text')).toHaveValue(
-            new RegExp(`^Team [αβγ]{${round * 3}}$`),
+            new RegExp(`^Team [αβγ]{${round * 3 * textRepeat}}$`),
           );
           await page.getByLabel('Edit object text').press('End');
         }),
       );
       await simultaneous(`same-text-round-${round + 1}`, ({ page }, i) =>
-        page.keyboard.insertText(['α', 'β', 'γ'][i]),
+        page.keyboard.insertText(['α', 'β', 'γ'][i].repeat(textRepeat)),
       );
       await Promise.all(
         users.map(async ({ page }) => {
@@ -264,7 +294,7 @@ try {
             .poll(async () => (await page.getByLabel('Edit object text').inputValue()).length, {
               timeout: 10000,
             })
-            .toBe(expectedLength + 3);
+            .toBe(expectedLength + 3 * textRepeat);
           await page.getByLabel('Edit object text').press('Control+Enter');
         }),
       );
@@ -272,7 +302,8 @@ try {
         value = doc.find((o) => o.id === shared.id).text;
       expect(value.slice(0, 5)).toBe('Team ');
       for (const char of ['α', 'β', 'γ'])
-        expect([...value].filter((c) => c === char)).toHaveLength(round + 1);
+        expect([...value].filter((c) => c === char)).toHaveLength((round + 1) * textRepeat);
+      offeredInput.concurrentTextCharacters += 3 * textRepeat;
     }
   });
   await step('All three cursors and selections are relayed live', async () => {
@@ -376,6 +407,12 @@ try {
     results,
     overlaps,
     finalObjectCount: finalObjects?.length,
+    offeredInput,
+    curvedPen,
+    finalPenPoints: finalObjects
+      ?.filter((o) => o.type === 'pen')
+      .map((o) => ({ id: o.id, retainedPoints: (o.points?.length ?? 0) / 2 })),
+    finalJsonBytes: finalObjects ? Buffer.byteLength(JSON.stringify(finalObjects)) : null,
     finalStateHashes,
     errors,
   };

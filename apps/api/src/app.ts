@@ -4,49 +4,83 @@ import cors from 'cors';
 import cookieParser from 'cookie-parser';
 import rateLimit from 'express-rate-limit';
 import pinoHttp from 'pino-http';
-import bcrypt from 'bcryptjs';
+import { createPasswordService } from './passwords.js';
 import { z, ZodError } from 'zod';
 import { randomUUID } from 'node:crypto';
-import type { Db } from 'mongodb';
+import { resolve } from 'node:path';
+import { ObjectId, type Binary, type Db } from 'mongodb';
+import { MAX_IMAGE_BYTES, readObjects, readSnapshotObjects } from '@syncteam/shared';
 import {
   accessToken,
+  authorizeSession,
   hash,
   HttpError,
   logger,
+  loadBoardDocument,
   membership,
+  presenceCollection,
+  PRESENCE_LEASE_MS,
   secretToken,
   settings,
   verifyToken,
   type Identity,
+  transaction,
+  emailDeliveryConfigured,
 } from '@syncteam/server';
-import { Registry, collectDefaultMetrics } from 'prom-client';
+import { Registry, Gauge, collectDefaultMetrics } from 'prom-client';
 import { openapi } from './openapi.js';
 import { registerInvitations } from './invitations.js';
-type Authed = Request & { user: Identity };
+import { adminRouter } from './admin.js';
+import { canvasAssets } from './canvas-assets.js';
+import { boardExtras, guestRoutes } from './board-extras.js';
+import { MongoRateLimitStore } from './rate-limit-store.js';
+import { accountAuth, verificationRequired } from './account-auth.js';
+import { asyncRoute, type Authed } from './http.js';
+import { credentials } from './credentials.js';
 const colors = ['#7c5cdb', '#2d9a8d', '#d1804b', '#527ad3', '#c15a93'];
-const credentials = z.object({
-  email: z
-    .string()
-    .email()
-    .max(254)
-    .transform((v) => v.toLowerCase()),
-  password: z.string().min(10).max(72),
-});
 const boardSchema = z.object({ title: z.string().trim().min(1).max(120) });
-const asyncRoute =
-  (fn: (req: any, res: Response) => Promise<any>) =>
-  (req: Request, res: Response, next: NextFunction) => {
-    Promise.resolve(fn(req, res)).catch(next);
-  };
-export function createApp(db: Db) {
+export function createApp(db: Db, options: { webRoot?: string; publicMetrics?: boolean } = {}) {
   const app = express();
   const config = settings();
+  if (config.production && verificationRequired() && !emailDeliveryConfigured())
+    throw new Error('Email verification requires a configured SMTP or HTTPS email sender');
+  const assets = canvasAssets(undefined, db);
   const registry = new Registry();
-  collectDefaultMetrics({ register: registry });
+  // The compact host exports the sync registry for this same process. Avoid
+  // an unused second set of process/GC/event-loop observers in that topology.
+  if (options.publicMetrics !== false) collectDefaultMetrics({ register: registry });
+  const backupSuccess = new Gauge({
+    name: 'syncteam_backup_last_success_timestamp_seconds',
+    help: 'Last completed encrypted backup',
+    registers: [registry],
+  });
   app.disable('x-powered-by');
-  app.set('trust proxy', 1);
+  app.set(
+    'trust proxy',
+    config.production
+      ? (process.env.TRUST_PROXY ?? 'loopback, uniquelocal').split(',').map((value) => value.trim())
+      : 1,
+  );
+  app.use((req, res, next) => {
+    if (config.production && !['/healthz', '/readyz', '/metrics'].includes(req.path)) {
+      if (!req.secure)
+        return next(new HttpError(403, 'HTTPS_REQUIRED', 'Use the HTTPS website address.'));
+      if (!['GET', 'HEAD', 'OPTIONS'].includes(req.method) && req.headers.origin !== config.origin)
+        return next(new HttpError(403, 'ORIGIN_DENIED', 'Use the configured website address.'));
+    }
+    res.set('Cache-Control', 'no-store');
+    next();
+  });
   app.use(
-    helmet(),
+    helmet({
+      contentSecurityPolicy: {
+        directives: {
+          imgSrc: ["'self'", 'data:', 'blob:'],
+          connectSrc: ["'self'", config.origin.replace(/^http/, 'ws')],
+          frameAncestors: ["'none'"],
+        },
+      },
+    }),
     cors({ origin: config.origin, credentials: true }),
     express.json({ limit: '32kb' }),
     cookieParser(),
@@ -79,12 +113,19 @@ export function createApp(db: Db) {
   app.get(
     '/metrics',
     asyncRoute(async (_req, res) => {
+      if (options.publicMetrics === false)
+        throw new HttpError(404, 'NOT_FOUND', 'Endpoint not found.');
+      const backup = await db.collection('operations').findOne({ kind: 'backup' });
+      backupSuccess.set(
+        backup?.lastSuccess instanceof Date ? backup.lastSuccess.getTime() / 1000 : 0,
+      );
       res.type(registry.contentType).send(await registry.metrics());
     }),
   );
   const authLimit = rateLimit({
+    store: new MongoRateLimitStore(db, 'auth'),
     windowMs: 15 * 60 * 1000,
-    limit: 50,
+    limit: Number(process.env.AUTH_RATE_LIMIT ?? 50),
     standardHeaders: 'draft-7',
     legacyHeaders: false,
     message: { error: { code: 'RATE_LIMITED', message: 'Too many attempts. Try again later.' } },
@@ -103,31 +144,88 @@ export function createApp(db: Db) {
     path: cookie.path,
   };
   async function session(user: Identity, res: Response, family = randomUUID()) {
-    await db
-      .collection('refresh_families')
-      .updateOne(
-        { family },
-        { $setOnInsert: { revoked: false, expiresAt: new Date(Date.now() + cookie.maxAge) } },
-        { upsert: true },
-      );
-    if ((await db.collection('refresh_families').findOne({ family }))?.revoked)
-      throw new HttpError(401, 'SESSION_EXPIRED', 'Please sign in again.');
+    if (verificationRequired() && user.emailVerified !== true)
+      throw new HttpError(403, 'EMAIL_UNVERIFIED', 'Verify your email before signing in.');
     const refresh = secretToken();
-    await db.collection('refresh_tokens').insertOne({
-      tokenHash: hash(refresh),
-      userId: user.id,
-      family,
-      expiresAt: new Date(Date.now() + cookie.maxAge),
-      revokedAt: null,
+    await transaction(db, async (mongoSession) => {
+      const validUser = await db.collection('users').updateOne(
+        {
+          id: user.id,
+          ...(verificationRequired() ? { emailVerified: true } : {}),
+          $expr: { $eq: [{ $ifNull: ['$authVersion', 0] }, user.authVersion ?? 0] },
+        },
+        { $inc: { sessionFence: 1 } },
+        { session: mongoSession },
+      );
+      if (!validUser.matchedCount)
+        throw new HttpError(401, 'SESSION_EXPIRED', 'Credentials changed. Please sign in again.');
+      await db.collection('refresh_families').updateOne(
+        { family },
+        {
+          $setOnInsert: { revoked: false, expiresAt: new Date(Date.now() + cookie.maxAge) },
+          $set: { userId: user.id, emailVerified: user.emailVerified === true },
+        },
+        { upsert: true, session: mongoSession },
+      );
+      if (
+        (await db.collection('refresh_families').findOne({ family }, { session: mongoSession }))
+          ?.revoked
+      )
+        throw new HttpError(401, 'SESSION_EXPIRED', 'Please sign in again.');
+      await db.collection('refresh_tokens').insertOne(
+        {
+          tokenHash: hash(refresh),
+          userId: user.id,
+          family,
+          expiresAt: new Date(Date.now() + cookie.maxAge),
+          revokedAt: null,
+        },
+        { session: mongoSession },
+      );
     });
     res.cookie('refresh', refresh, cookie);
-    return { accessToken: accessToken(user), user };
+    return { accessToken: accessToken({ ...user, sessionId: family }), user };
   }
   const publicUser = (u: any): Identity => ({
     id: u.id,
     displayName: u.displayName,
     avatarColor: u.avatarColor,
+    email: u.email,
+    emailVerified: u.emailVerified === true,
+    authVersion: u.authVersion ?? 0,
   });
+  const passwords = createPasswordService();
+  const accounts = accountAuth(db, config, session, publicUser, authLimit, passwords);
+  const cleanupInterval = Number(process.env.CANVAS_ASSET_GC_INTERVAL_MS ?? 3600000);
+  if (!Number.isInteger(cleanupInterval) || cleanupInterval < 60000 || cleanupInterval > 86400000)
+    throw new Error('CANVAS_ASSET_GC_INTERVAL_MS must be between one minute and one day');
+  let cleanup: Promise<unknown> | undefined;
+  const sweepImages = () => {
+    cleanup ??= assets
+      .collect()
+      .then((result) => {
+        if (result.deleted) logger.info(result, 'Unused image storage reclaimed');
+      })
+      .catch((error) => logger.warn({ error }, 'Image cleanup deferred'))
+      .finally(() => {
+        cleanup = undefined;
+      });
+  };
+  const cleanupTimer =
+    process.env.CANVAS_ASSET_STORE === 'mongodb' && process.env.CANVAS_ASSET_GC_ENABLED !== '0'
+      ? setInterval(sweepImages, cleanupInterval)
+      : undefined;
+  const initialCleanup = cleanupTimer ? setTimeout(sweepImages, 60000) : undefined;
+  cleanupTimer?.unref();
+  initialCleanup?.unref();
+  app.locals.close = async () => {
+    clearInterval(cleanupTimer);
+    clearTimeout(initialCleanup);
+    await cleanup;
+    await accounts.close();
+    await passwords.close();
+  };
+  app.use('/api/v1/auth', accounts.router);
   app.post(
     '/api/v1/auth/register',
     authLimit,
@@ -135,13 +233,20 @@ export function createApp(db: Db) {
       const input = credentials
         .extend({ displayName: z.string().trim().min(1).max(60) })
         .parse(req.body);
+      if (verificationRequired() && !accounts.configuredMail)
+        throw new HttpError(
+          503,
+          'EMAIL_UNAVAILABLE',
+          'Verification email delivery is not configured. Please contact the app owner.',
+        );
       const user = {
         id: randomUUID(),
         email: input.email,
         displayName: input.displayName,
-        passwordHash: await bcrypt.hash(input.password, 12),
+        passwordHash: await passwords.hash(input.password, 12),
         avatarColor: colors[Math.floor(Math.random() * colors.length)],
         createdAt: new Date(),
+        emailVerified: false,
       };
       try {
         await db.collection('users').insertOne(user);
@@ -150,7 +255,22 @@ export function createApp(db: Db) {
           throw new HttpError(409, 'EMAIL_EXISTS', 'An account with this email already exists.');
         throw error;
       }
-      res.status(201).json(await session(publicUser(user), res));
+      const verificationSent =
+        verificationRequired() && accounts.configuredMail
+          ? await accounts
+              .sendVerification(user)
+              .then(() => true)
+              .catch(() => false)
+          : false;
+      if (verificationRequired()) {
+        await accounts.beginVerification(user, res);
+        res.status(201).json({
+          verificationRequired: true,
+          verificationSession: true,
+          verificationSent,
+          user: publicUser(user),
+        });
+      } else res.status(201).json({ ...(await session(publicUser(user), res)), verificationSent });
     }),
   );
   app.post(
@@ -159,12 +279,28 @@ export function createApp(db: Db) {
     asyncRoute(async (req, res) => {
       const input = credentials.parse(req.body);
       const user = await db.collection('users').findOne({ email: input.email });
-      const valid = await bcrypt.compare(
+      const valid = await passwords.compare(
         input.password,
         user?.passwordHash ?? '$2b$12$C6UzMDM.H6dfI/f/IKcEe.65DxKQsYXV9YJIsI7xn6f.fKjvKZy7u',
       );
-      if (!user || !valid)
+      if (!user?.passwordHash || !valid)
         throw new HttpError(401, 'INVALID_CREDENTIALS', 'Email or password is incorrect.');
+      if (verificationRequired() && !user.emailVerified) {
+        const verificationSent = accounts.configuredMail
+          ? await accounts
+              .sendVerification(user)
+              .then(() => true)
+              .catch(() => false)
+          : false;
+        await accounts.beginVerification(user, res);
+        res.json({
+          verificationRequired: true,
+          verificationSession: true,
+          verificationSent,
+          email: user.email,
+        });
+        return;
+      }
       res.json(await session(publicUser(user), res));
     }),
   );
@@ -199,6 +335,8 @@ export function createApp(db: Db) {
       }
       const user = await db.collection('users').findOne({ id: stored.userId });
       if (!user) throw new HttpError(401, 'SESSION_EXPIRED', 'Please sign in again.');
+      if (verificationRequired() && !user.emailVerified)
+        throw new HttpError(403, 'EMAIL_UNVERIFIED', 'Verify your email before signing in.');
       res.json(await session(publicUser(user), res, stored.family));
     }),
   );
@@ -223,19 +361,52 @@ export function createApp(db: Db) {
       res.clearCookie('refresh', clearCookie).status(204).end();
     }),
   );
-  app.use('/api/v1', (req, _res, next) => {
+  app.use('/api/v1/admin', adminRouter(db, config, passwords));
+  app.use('/api/v1/guest', guestRoutes(db, config, authLimit));
+  app.use('/api/v1', async (req, _res, next) => {
     try {
       const token = req.headers.authorization?.replace(/^Bearer /, '');
       if (!token) throw new Error();
-      (req as Authed).user = verifyToken(token);
+      const user = verifyToken(token);
+      await authorizeSession(db, user);
+      if (req.headers['x-syncteam-user'] && req.headers['x-syncteam-user'] !== user.id)
+        throw new HttpError(
+          403,
+          'ACCOUNT_CHANGED',
+          'Sign in to the account that owns these pending changes.',
+        );
+      if (user.guestBoardId) {
+        const base = `/boards/${user.guestBoardId}`;
+        const read =
+          ['GET', 'HEAD'].includes(req.method) &&
+          ([base, `${base}/preview`, `${base}/versions`, `${base}/comments`].includes(req.path) ||
+            req.path.startsWith(`${base}/images/`) ||
+            req.path.startsWith(`${base}/versions/`));
+        if (!read && !(req.method === 'POST' && req.path === `${base}/ticket`)) {
+          next(
+            new HttpError(
+              403,
+              'GUEST_READ_ONLY',
+              'Guest access is limited to viewing the invited canvas.',
+            ),
+          );
+          return;
+        }
+      }
+      (req as Authed).user = user;
       next();
-    } catch {
-      next(new HttpError(401, 'UNAUTHORIZED', 'Please sign in again.'));
+    } catch (error) {
+      next(
+        error instanceof HttpError
+          ? error
+          : new HttpError(401, 'UNAUTHORIZED', 'Please sign in again.'),
+      );
     }
   });
   app.use(
     '/api/v1',
     rateLimit({
+      store: new MongoRateLimitStore(db, 'api'),
       windowMs: 60000,
       limit: 300,
       keyGenerator: (req) => (req as Authed).user.id,
@@ -243,7 +414,30 @@ export function createApp(db: Db) {
       legacyHeaders: false,
     }),
   );
+  app.use('/api/v1', boardExtras(db, config.origin));
+  async function checkWorkspace(workspaceId: string | null | undefined, userId: string) {
+    if (
+      workspaceId &&
+      !(await db.collection('workspaces').findOne({ id: workspaceId, ownerId: userId }))
+    )
+      throw new HttpError(403, 'WORKSPACE_DENIED', 'Choose a workspace you own.');
+  }
   app.get('/api/v1/auth/me', (req, res) => res.json({ user: (req as Authed).user }));
+  app.post(
+    '/api/v1/presence',
+    asyncRoute(async (req: Authed, res) => {
+      const userId = req.user.id;
+      await presenceCollection(db).updateOne(
+        { _id: `web:${userId}` },
+        {
+          $setOnInsert: { userId },
+          $max: { expiresAt: new Date(Date.now() + PRESENCE_LEASE_MS) },
+        },
+        { upsert: true },
+      );
+      res.status(204).end();
+    }),
+  );
   app.get(
     '/api/v1/boards',
     asyncRoute(async (req: Authed, res) => {
@@ -253,7 +447,15 @@ export function createApp(db: Db) {
       const boards = await db
         .collection('boards')
         .find({ id: { $in: [...roles.keys()] }, deleted: { $ne: true } })
-        .project({ _id: 0, seq: 0 })
+        .project({
+          _id: 0,
+          seq: 0,
+          editorLeases: 0,
+          compactionToken: 0,
+          compactionUntil: 0,
+          compactionFence: 0,
+          compactedThrough: 0,
+        })
         .sort({ updatedAt: -1 })
         .skip(page * 50)
         .limit(50)
@@ -268,7 +470,10 @@ export function createApp(db: Db) {
   app.post(
     '/api/v1/boards',
     asyncRoute(async (req: Authed, res) => {
-      const { title } = boardSchema.parse(req.body);
+      const { title, workspaceId } = boardSchema
+        .extend({ workspaceId: z.uuid().optional() })
+        .parse(req.body);
+      await checkWorkspace(workspaceId, req.user.id);
       const board = {
         id: randomUUID(),
         ownerId: req.user.id,
@@ -278,6 +483,12 @@ export function createApp(db: Db) {
         archived: false,
         maxEditors: 4,
         seq: 0,
+        syncMode: 0,
+        ownerNodeId: 0,
+        ownerEpoch: 0,
+        ownerEndpoint: 0,
+        ownerLeaseUntil: 0,
+        ...(workspaceId ? { workspaceId } : {}),
       };
       await db.collection('boards').insertOne(board);
       await db.collection('memberships').insertOne({
@@ -294,7 +505,21 @@ export function createApp(db: Db) {
     '/api/v1/boards/:id',
     asyncRoute(async (req: Authed, res) => {
       const { board, role } = await membership(db, req.params.id, req.user.id);
-      const { _id: _, seq: _s, ...safe } = board;
+      const {
+        _id: _,
+        seq: _s,
+        editorLeases: _l,
+        compactionToken: _t,
+        compactionUntil: _u,
+        compactionFence: _f,
+        compactedThrough: _c,
+        syncMode: _sm,
+        ownerNodeId: _on,
+        ownerEpoch: _oe,
+        ownerEndpoint: _op,
+        ownerLeaseUntil: _ol,
+        ...safe
+      } = board;
       res.json({ board: { ...safe, role } });
     }),
   );
@@ -304,16 +529,17 @@ export function createApp(db: Db) {
       throw new HttpError(403, 'OWNER_REQUIRED', 'Only the board owner can do this.');
     return access;
   }
-  registerInvitations(app, db);
+  registerInvitations(app, db, config.origin);
   app.patch(
     '/api/v1/boards/:id',
     asyncRoute(async (req: Authed, res) => {
       await owner(req);
       const patch = boardSchema
         .partial()
-        .extend({ archived: z.boolean().optional() })
+        .extend({ archived: z.boolean().optional(), workspaceId: z.uuid().nullable().optional() })
         .strict()
         .parse(req.body);
+      await checkWorkspace(patch.workspaceId, req.user.id);
       await db
         .collection('boards')
         .updateOne({ id: req.params.id }, { $set: { ...patch, updatedAt: new Date() } });
@@ -324,7 +550,9 @@ export function createApp(db: Db) {
     '/api/v1/boards/:id',
     asyncRoute(async (req: Authed, res) => {
       await owner(req);
-      await db.collection('boards').updateOne({ id: req.params.id }, { $set: { deleted: true } });
+      await db
+        .collection('boards')
+        .updateOne({ id: req.params.id }, { $set: { deleted: true, deletedAt: new Date() } });
       await Promise.all(
         [
           'memberships',
@@ -333,6 +561,9 @@ export function createApp(db: Db) {
           'board_updates',
           'board_snapshots',
           'ws_tickets',
+          'guest_invites',
+          'guest_sessions',
+          'board_comments',
         ].map((name) => db.collection(name).deleteMany({ boardId: req.params.id })),
       );
       res.status(204).end();
@@ -343,13 +574,14 @@ export function createApp(db: Db) {
     asyncRoute(async (req: Authed, res) => {
       await membership(db, req.params.id, req.user.id);
       const members = await db.collection('memberships').find({ boardId: req.params.id }).toArray();
+      const roles = new Map(members.map((m) => [m.userId, m.role]));
       const users = await db
         .collection('users')
         .find({ id: { $in: members.map((m) => m.userId) } })
         .project({ id: 1, displayName: 1, avatarColor: 1, email: 1, _id: 0 })
         .toArray();
       res.json({
-        members: users.map((u) => ({ ...u, role: members.find((m) => m.userId === u.id)?.role })),
+        members: users.map((u) => ({ ...u, role: roles.get(u.id) })),
       });
     }),
   );
@@ -400,6 +632,29 @@ export function createApp(db: Db) {
         .collection('memberships')
         .deleteOne({ boardId: req.params.id, userId: req.params.userId });
       res.status(204).end();
+    }),
+  );
+  app.patch(
+    '/api/v1/boards/:id/members/:userId',
+    asyncRoute(async (req: Authed, res) => {
+      await owner(req);
+      const { role } = z
+        .object({ role: z.enum(['editor', 'viewer']) })
+        .strict()
+        .parse(req.body);
+      if (req.params.userId === req.user.id)
+        throw new HttpError(400, 'OWNER_ROLE', 'The owner role cannot be changed.');
+      const changed = await db.collection('memberships').updateOne(
+        {
+          boardId: req.params.id,
+          userId: req.params.userId,
+          role: { $in: ['editor', 'viewer'] },
+        },
+        { $set: { role } },
+      );
+      if (!changed.matchedCount)
+        throw new HttpError(404, 'MEMBER_NOT_FOUND', 'This person is not a canvas member.');
+      res.json({ role });
     }),
   );
   app.post(
@@ -465,6 +720,52 @@ export function createApp(db: Db) {
     }),
   );
   app.get(
+    '/api/v1/boards/:id/preview',
+    asyncRoute(async (req: Authed, res) => {
+      await membership(db, req.params.id, req.user.id);
+      const doc = await loadBoardDocument(db, req.params.id);
+      try {
+        res.set('Cache-Control', 'no-store').json({ objects: readObjects(doc) });
+      } finally {
+        doc.destroy();
+      }
+    }),
+  );
+  app.post(
+    '/api/v1/boards/:id/images',
+    express.raw({ type: 'image/png', limit: MAX_IMAGE_BYTES }),
+    asyncRoute(async (req: Authed, res) => {
+      await membership(db, req.params.id, req.user.id, true);
+      res.status(201).json(await assets.put(req.params.id, req.body));
+    }),
+  );
+  app.get(
+    '/api/v1/boards/:id/images/:imageId',
+    asyncRoute(async (req: Authed, res) => {
+      await membership(db, req.params.id, req.user.id);
+      res
+        .set('Cache-Control', 'private, no-store')
+        .type('png')
+        .send(await assets.get(req.params.id, req.params.imageId));
+    }),
+  );
+  app.post(
+    '/api/v1/boards/:id/images/:imageId/retain',
+    asyncRoute(async (req, res) => {
+      await membership(db, req.params.id, req.user.id, true);
+      await assets.retain(req.params.id, req.params.imageId);
+      res.status(204).end();
+    }),
+  );
+  app.put(
+    '/api/v1/boards/:id/images/:imageId',
+    express.raw({ type: 'image/png', limit: MAX_IMAGE_BYTES }),
+    asyncRoute(async (req: Authed, res) => {
+      await membership(db, req.params.id, req.user.id, true);
+      res.status(201).json(await assets.put(req.params.id, req.body, req.params.imageId));
+    }),
+  );
+  app.get(
     '/api/v1/boards/:id/versions',
     asyncRoute(async (req: Authed, res) => {
       await membership(db, req.params.id, req.user.id);
@@ -473,21 +774,67 @@ export function createApp(db: Db) {
           .collection('board_snapshots')
           .find({ boardId: req.params.id })
           .project({ state: 0 })
-          .sort({ upToSeq: -1 })
+          .sort({ createdAt: -1, _id: -1 })
           .limit(50)
           .toArray(),
       });
     }),
   );
+  app.get(
+    '/api/v1/boards/:id/versions/:version',
+    asyncRoute(async (req: Authed, res) => {
+      await membership(db, req.params.id, req.user.id);
+      if (!ObjectId.isValid(req.params.version))
+        throw new HttpError(404, 'NOT_FOUND', 'Checkpoint not found.');
+      const snapshot = await db
+        .collection('board_snapshots')
+        .findOne({ boardId: req.params.id, _id: new ObjectId(req.params.version) });
+      if (!snapshot) throw new HttpError(404, 'NOT_FOUND', 'Checkpoint not found.');
+      res
+        .set('Cache-Control', 'no-store')
+        .json({ objects: readSnapshotObjects((snapshot.state as Binary).buffer) });
+    }),
+  );
+  if (options.webRoot) {
+    const root = resolve(options.webRoot);
+    app.use(
+      express.static(root, {
+        index: false,
+        dotfiles: 'deny',
+        setHeaders: (res, file) => {
+          res.setHeader(
+            'Cache-Control',
+            file.includes(
+              `${process.platform === 'win32' ? '\\' : '/'}assets${process.platform === 'win32' ? '\\' : '/'}`,
+            )
+              ? 'public, max-age=31536000, immutable'
+              : 'no-cache',
+          );
+        },
+      }),
+    );
+    app.get('*', (req, res, next) => {
+      if (
+        req.path.startsWith('/api/') ||
+        req.path === '/ws' ||
+        req.path.includes('.') ||
+        !req.accepts('html')
+      )
+        return next();
+      res.set('Cache-Control', 'no-cache').sendFile(resolve(root, 'index.html'));
+    });
+  }
   app.use((_req, _res, next) => next(new HttpError(404, 'NOT_FOUND', 'Endpoint not found.')));
   app.use((error: any, req: Request, res: Response, _next: NextFunction) => {
     const invalid = error instanceof ZodError;
     const status =
       error instanceof HttpError
         ? error.status
-        : invalid || error.type === 'entity.parse.failed'
-          ? 400
-          : 500;
+        : error.type === 'entity.too.large'
+          ? 413
+          : invalid || error.type === 'entity.parse.failed'
+            ? 400
+            : 500;
     if (status >= 500) logger.error({ err: error, requestId: req.id }, 'Request failed');
     res.status(status).json({
       error: {
@@ -496,9 +843,11 @@ export function createApp(db: Db) {
             ? error.code
             : invalid
               ? 'VALIDATION_ERROR'
-              : status === 400
-                ? 'INVALID_JSON'
-                : 'INTERNAL_ERROR',
+              : status === 413
+                ? 'PAYLOAD_TOO_LARGE'
+                : status === 400
+                  ? 'INVALID_JSON'
+                  : 'INTERNAL_ERROR',
         message:
           status >= 500
             ? 'Something went wrong. Please try again.'

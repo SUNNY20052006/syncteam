@@ -1,0 +1,824 @@
+{
+  "date": "2026-11-15",
+  "metric": "Source DOM input event to remote Konva scene draw containing the expected pixels",
+  "limits": "Same-machine headless Chromium and loopback TLS. No public Internet or physical display scanout measurement. Maximum is observed, not a worst-case bound.",
+  "machine": {
+    "platform": "win32",
+    "node": "v22.23.4",
+    "cpu": "12th Gen Intel(R) Core(TM) i5-1235U",
+    "logicalCpus": 12,
+    "memoryBytes": 16850198528
+  },
+  "comparison": [
+    {
+      "load": "light",
+      "before": {
+        "samples": 240,
+        "meanMs": 118.46582641601563,
+        "p50Ms": 108.2998046875,
+        "p95Ms": 216,
+        "p99Ms": 244.300048828125,
+        "minMs": 47.60009765625,
+        "maxMs": 281.39990234375
+      },
+      "after": {
+        "samples": 720,
+        "meanMs": 119.38431701660156,
+        "p50Ms": 103.400146484375,
+        "p95Ms": 212.60009765625,
+        "p99Ms": 300.900146484375,
+        "minMs": 46.099853515625,
+        "maxMs": 738.900146484375
+      },
+      "completedTrials": 3,
+      "missing": 0,
+      "errors": [],
+      "meanReductionPercent": -0.7753211439731844,
+      "p95ReductionPercent": 1.574028862847221
+    },
+    {
+      "load": "moderate",
+      "before": {
+        "samples": 240,
+        "meanMs": 334.15125630696616,
+        "p50Ms": 274,
+        "p95Ms": 713.2001953125,
+        "p99Ms": 915.10009765625,
+        "minMs": 63.100341796875,
+        "maxMs": 1089.599853515625
+      },
+      "after": {
+        "samples": 720,
+        "meanMs": 178.46457994249133,
+        "p50Ms": 121.5,
+        "p95Ms": 468.80029296875,
+        "p99Ms": 604.099853515625,
+        "minMs": 43.39990234375,
+        "maxMs": 623.2998046875
+      },
+      "completedTrials": 3,
+      "missing": 0,
+      "errors": [],
+      "meanReductionPercent": 46.59167769863303,
+      "p95ReductionPercent": 34.26806441586325
+    },
+    {
+      "load": "heavy",
+      "before": {
+        "samples": 240,
+        "meanMs": 3141.057917277018,
+        "p50Ms": 2953.900146484375,
+        "p95Ms": 5940.10009765625,
+        "p99Ms": 7786.300048828125,
+        "minMs": 447.199951171875,
+        "maxMs": 7902.099853515625
+      },
+      "after": {
+        "samples": 720,
+        "meanMs": 533.4679083930122,
+        "p50Ms": 370.699951171875,
+        "p95Ms": 1565.39990234375,
+        "p99Ms": 2222.10009765625,
+        "minMs": 71.500244140625,
+        "maxMs": 3578.39990234375
+      },
+      "completedTrials": 3,
+      "missing": 0,
+      "errors": [],
+      "meanReductionPercent": 83.01629825229472,
+      "p95ReductionPercent": 73.64691037847324
+    }
+  ],
+  "trials": [
+    {
+      "load": "light",
+      "trial": 1,
+      "complete": true,
+      "latency": {
+        "samples": 240,
+        "meanMs": 118.22041931152344,
+        "p50Ms": 116.39990234375,
+        "p95Ms": 185.7998046875,
+        "maxMs": 238.800048828125
+      },
+      "missing": 0,
+      "errors": [],
+      "background": {
+        "users": 4,
+        "measurementSeconds": 21.545720499999995,
+        "steadyOffered": 43,
+        "burstOffered": 0,
+        "actualOfferedPerSecond": 1.995755955341573,
+        "maximumGeneratorLatenessMs": 500,
+        "pendingAtEnd": 0,
+        "connectedAtEnd": 4,
+        "acknowledgedTotal": 53,
+        "offeredTotal": 53,
+        "convergedBoards": 1,
+        "ownerDistribution": {
+          "81bb1008-7c6f-46b9-ac97-00bfb7a55263": 4
+        }
+      }
+    },
+    {
+      "load": "moderate",
+      "trial": 1,
+      "complete": true,
+      "latency": {
+        "samples": 240,
+        "meanMs": 112.68708699544271,
+        "p50Ms": 102.2001953125,
+        "p95Ms": 208.199951171875,
+        "maxMs": 303.599853515625
+      },
+      "missing": 0,
+      "errors": [],
+      "background": {
+        "users": 100,
+        "measurementSeconds": 21.50514,
+        "steadyOffered": 538,
+        "burstOffered": 0,
+        "actualOfferedPerSecond": 25.01727493985159,
+        "maximumGeneratorLatenessMs": 40,
+        "pendingAtEnd": 1,
+        "connectedAtEnd": 100,
+        "acknowledgedTotal": 663,
+        "offeredTotal": 663,
+        "convergedBoards": 25,
+        "ownerDistribution": {
+          "ffb97877-dd57-4ba7-9a32-b9bceefecc26": 48,
+          "6661be05-4bd6-4846-bade-6a2cf45d158a": 52
+        }
+      }
+    },
+    {
+      "load": "heavy",
+      "trial": 1,
+      "complete": true,
+      "latency": {
+        "samples": 240,
+        "meanMs": 422.70790201822916,
+        "p50Ms": 316.400146484375,
+        "p95Ms": 1201.800048828125,
+        "maxMs": 2014.89990234375
+      },
+      "missing": 0,
+      "errors": [],
+      "background": {
+        "users": 400,
+        "measurementSeconds": 48.244915100000014,
+        "steadyOffered": 4825,
+        "burstOffered": 1600,
+        "actualOfferedPerSecond": 133.1746565763984,
+        "maximumGeneratorLatenessMs": 650,
+        "pendingAtEnd": 4,
+        "connectedAtEnd": 400,
+        "acknowledgedTotal": 6928,
+        "offeredTotal": 6928,
+        "convergedBoards": 100,
+        "ownerDistribution": {
+          "e1bc71d2-1271-4a39-9512-383e0ac69711": 232,
+          "04b440a3-9621-4c4c-94f3-0647d31011e4": 168
+        }
+      }
+    },
+    {
+      "load": "heavy",
+      "trial": 2,
+      "complete": true,
+      "latency": {
+        "samples": 240,
+        "meanMs": 399.95374654134116,
+        "p50Ms": 325.10009765625,
+        "p95Ms": 1033.699951171875,
+        "maxMs": 1610.7998046875
+      },
+      "missing": 0,
+      "errors": [],
+      "background": {
+        "users": 400,
+        "measurementSeconds": 50.8766642,
+        "steadyOffered": 5087,
+        "burstOffered": 1600,
+        "actualOfferedPerSecond": 131.4355039810177,
+        "maximumGeneratorLatenessMs": 660,
+        "pendingAtEnd": 2,
+        "connectedAtEnd": 400,
+        "acknowledgedTotal": 7190,
+        "offeredTotal": 7190,
+        "convergedBoards": 100,
+        "ownerDistribution": {
+          "68046b4f-3545-44b1-a7a3-b5c49682570e": 212,
+          "511e7346-ed72-49f4-b71e-bd202794dc12": 188
+        }
+      }
+    },
+    {
+      "load": "moderate",
+      "trial": 2,
+      "complete": true,
+      "latency": {
+        "samples": 240,
+        "meanMs": 117.31498311360677,
+        "p50Ms": 99.60009765625,
+        "p95Ms": 277.89990234375,
+        "maxMs": 351.699951171875
+      },
+      "missing": 0,
+      "errors": [],
+      "background": {
+        "users": 100,
+        "measurementSeconds": 21.67585500000004,
+        "steadyOffered": 542,
+        "burstOffered": 0,
+        "actualOfferedPerSecond": 25.004780664937968,
+        "maximumGeneratorLatenessMs": 80,
+        "pendingAtEnd": 1,
+        "connectedAtEnd": 100,
+        "acknowledgedTotal": 668,
+        "offeredTotal": 668,
+        "convergedBoards": 25,
+        "ownerDistribution": {
+          "63e3e059-4811-449c-867b-a9a9021fc1a5": 52,
+          "9096b1fd-3269-411c-9451-493a71cf9f8b": 48
+        }
+      }
+    },
+    {
+      "load": "light",
+      "trial": 2,
+      "complete": true,
+      "latency": {
+        "samples": 240,
+        "meanMs": 117.75001831054688,
+        "p50Ms": 100.7001953125,
+        "p95Ms": 208.300048828125,
+        "maxMs": 738.900146484375
+      },
+      "missing": 0,
+      "errors": [],
+      "background": {
+        "users": 4,
+        "measurementSeconds": 21.340268900000023,
+        "steadyOffered": 42,
+        "burstOffered": 0,
+        "actualOfferedPerSecond": 1.968110158162063,
+        "maximumGeneratorLatenessMs": 500,
+        "pendingAtEnd": 0,
+        "connectedAtEnd": 4,
+        "acknowledgedTotal": 52,
+        "offeredTotal": 52,
+        "convergedBoards": 1,
+        "ownerDistribution": {
+          "a385770d-e9ee-4007-845e-bde3f0bed8b5": 4
+        }
+      }
+    },
+    {
+      "load": "light",
+      "trial": 3,
+      "complete": true,
+      "latency": {
+        "samples": 240,
+        "meanMs": 122.18251342773438,
+        "p50Ms": 103.7998046875,
+        "p95Ms": 219,
+        "maxMs": 302.199951171875
+      },
+      "missing": 0,
+      "errors": [],
+      "background": {
+        "users": 4,
+        "measurementSeconds": 21.839081000000007,
+        "steadyOffered": 43,
+        "burstOffered": 0,
+        "actualOfferedPerSecond": 1.968947319715513,
+        "maximumGeneratorLatenessMs": 500,
+        "pendingAtEnd": 0,
+        "connectedAtEnd": 4,
+        "acknowledgedTotal": 53,
+        "offeredTotal": 53,
+        "convergedBoards": 1,
+        "ownerDistribution": {
+          "d06cb36a-ccc6-4fba-a58c-a40bf8165d5c": 4
+        }
+      }
+    },
+    {
+      "load": "moderate",
+      "trial": 3,
+      "complete": true,
+      "latency": {
+        "samples": 240,
+        "meanMs": 305.39166971842445,
+        "p50Ms": 271.800048828125,
+        "p95Ms": 599.5,
+        "maxMs": 623.2998046875
+      },
+      "missing": 0,
+      "errors": [],
+      "background": {
+        "users": 100,
+        "measurementSeconds": 41.9447859,
+        "steadyOffered": 1049,
+        "burstOffered": 0,
+        "actualOfferedPerSecond": 25.00906793280354,
+        "maximumGeneratorLatenessMs": 280,
+        "pendingAtEnd": 4,
+        "connectedAtEnd": 100,
+        "acknowledgedTotal": 1175,
+        "offeredTotal": 1175,
+        "convergedBoards": 25,
+        "ownerDistribution": {
+          "cc544b68-9d8c-4f8e-91d4-ba86682ae700": 60,
+          "824945c5-bbfc-4690-aaa0-c7950deb7342": 40
+        }
+      }
+    },
+    {
+      "load": "heavy",
+      "trial": 3,
+      "complete": true,
+      "latency": {
+        "samples": 240,
+        "meanMs": 777.7420766194662,
+        "p50Ms": 632.999755859375,
+        "p95Ms": 2054.60009765625,
+        "maxMs": 3578.39990234375
+      },
+      "missing": 0,
+      "errors": [],
+      "background": {
+        "users": 400,
+        "measurementSeconds": 95.87873239999998,
+        "steadyOffered": 9587,
+        "burstOffered": 1600,
+        "actualOfferedPerSecond": 116.67863894287366,
+        "maximumGeneratorLatenessMs": 1300,
+        "pendingAtEnd": 196,
+        "connectedAtEnd": 400,
+        "acknowledgedTotal": 11698,
+        "offeredTotal": 11698,
+        "convergedBoards": 100,
+        "ownerDistribution": {
+          "8ce17266-b8d8-44b7-aa22-19d985d0010f": 228,
+          "9eb2f412-b58c-4899-8a1c-7c48439398d3": 172
+        }
+      }
+    }
+  ],
+  "startupFailure": {
+    "timedSamples": 0,
+    "record": ".cache/followup-after-startup-failure.json",
+    "description": "A replica-set primary startup timed out before trial 3. The failed preflight was preserved separately and the remaining independent trials were resumed; no timed observations were removed."
+  },
+  "rendering": {
+    "startedAt": "2026-11-15T14:23:33.663Z",
+    "scope": "Headless Chromium on this Windows workstation. 120 real input events targeted at 60 Hz; overloaded processing can overrun two seconds, so actual duration and input count are reported. Measures Konva scene draws, not idle animation frames or physical display scanout. Rectangle/text workload, not all complex shapes.",
+    "boards": [
+      {
+        "objects": 2000,
+        "initialReadyMs": 3360.2971,
+        "pan": {
+          "kind": "pan",
+          "preparationMs": 352.1233999999986,
+          "gestureExitMs": 432.563900000001,
+          "emissionMs": 1997.7174000000014,
+          "requestedInputEvents": 120,
+          "actualInputEvents": 107,
+          "elapsedMs": 2042,
+          "draws": 100,
+          "cachedDraws": 100,
+          "minimumScale": 0.44592623463221503,
+          "maximumScale": 0.44592623463221503,
+          "activeSceneDrawsPerSecond": 48.97159647404506,
+          "drawIntervalMs": {
+            "count": 99,
+            "mean": 19.981818182299836,
+            "p50": 17.299999952316284,
+            "p95": 33.59999990463257,
+            "max": 35
+          },
+          "inputToSceneDrawMs": {
+            "count": 100,
+            "mean": 1.4000000047683716,
+            "p50": 1.1000001430511475,
+            "p95": 4.8999998569488525,
+            "max": 6
+          },
+          "mountedObjects": 2000
+        },
+        "zoom": {
+          "kind": "zoom",
+          "preparationMs": 242.41079999999965,
+          "gestureExitMs": 454.297700000001,
+          "emissionMs": 1987.7800000000007,
+          "requestedInputEvents": 120,
+          "actualInputEvents": 120,
+          "elapsedMs": 2068.800000190735,
+          "draws": 118,
+          "cachedDraws": 118,
+          "minimumScale": 0.4459273494492456,
+          "maximumScale": 0.6993532959845853,
+          "activeSceneDrawsPerSecond": 57.03789635978387,
+          "drawIntervalMs": {
+            "count": 117,
+            "mean": 16.947008546600994,
+            "p50": 16.600000143051147,
+            "p95": 18.600000143051147,
+            "max": 34.5
+          },
+          "inputToSceneDrawMs": {
+            "count": 111,
+            "mean": 0.7522522458085069,
+            "p50": 0.7999999523162842,
+            "p95": 1,
+            "max": 1.1999998092651367
+          },
+          "mountedObjects": 2000
+        }
+      },
+      {
+        "objects": 10000,
+        "initialReadyMs": 6404.357899999999,
+        "pan": {
+          "kind": "pan",
+          "preparationMs": 1400.630699999998,
+          "gestureExitMs": 1625.5576,
+          "emissionMs": 1983.188399999999,
+          "requestedInputEvents": 120,
+          "actualInputEvents": 113,
+          "elapsedMs": 2052.5,
+          "draws": 111,
+          "cachedDraws": 111,
+          "minimumScale": 0.4301194776326757,
+          "maximumScale": 0.4301194776326757,
+          "activeSceneDrawsPerSecond": 54.0803897685749,
+          "drawIntervalMs": {
+            "count": 110,
+            "mean": 18.045454545454547,
+            "p50": 16.700000047683716,
+            "p95": 26.799999952316284,
+            "max": 43
+          },
+          "inputToSceneDrawMs": {
+            "count": 111,
+            "mean": 1.173873858408885,
+            "p50": 0.9000000953674316,
+            "p95": 1.4000000953674316,
+            "max": 12.399999856948853
+          },
+          "mountedObjects": 10000
+        },
+        "zoom": {
+          "kind": "zoom",
+          "preparationMs": 979.131400000002,
+          "gestureExitMs": 1188.345100000006,
+          "emissionMs": 1985.5703999999969,
+          "requestedInputEvents": 120,
+          "actualInputEvents": 70,
+          "elapsedMs": 2113.899999856949,
+          "draws": 34,
+          "cachedDraws": 34,
+          "minimumScale": 0.430120552932764,
+          "maximumScale": 0.6645203651768448,
+          "activeSceneDrawsPerSecond": 16.08401532820892,
+          "drawIntervalMs": {
+            "count": 33,
+            "mean": 35.49393939971924,
+            "p50": 31,
+            "p95": 41.59999990463257,
+            "max": 184.10000014305115
+          },
+          "inputToSceneDrawMs": {
+            "count": 33,
+            "mean": 0.5696969754768141,
+            "p50": 0.5999999046325684,
+            "p95": 0.7999999523162842,
+            "max": 0.8999998569488525
+          },
+          "mountedObjects": 10000
+        }
+      }
+    ],
+    "errors": [],
+    "passed": true,
+    "graphics": {
+      "devices": [
+        {
+          "vendorId": 32902,
+          "deviceId": 18088,
+          "subSysId": 678236227,
+          "revision": 12,
+          "vendorString": "",
+          "deviceString": "Intel(R) Iris(R) Xe Graphics",
+          "driverVendor": "Intel",
+          "driverVersion": "31.0.101.4255"
+        },
+        {
+          "vendorId": 5140,
+          "deviceId": 140,
+          "subSysId": 0,
+          "revision": 0,
+          "vendorString": "",
+          "deviceString": "Microsoft Basic Render Driver",
+          "driverVendor": "",
+          "driverVersion": "10.0.26100.9711"
+        }
+      ],
+      "featureStatus": {
+        "2d_canvas": "enabled",
+        "direct_rendering_display_compositor": "disabled_off_ok",
+        "gpu_compositing": "enabled",
+        "multiple_raster_threads": "enabled_on",
+        "opengl": "enabled_on",
+        "rasterization": "enabled",
+        "raw_draw": "disabled_off_ok",
+        "skia_graphite": "disabled_off",
+        "trees_in_viz": "disabled_off",
+        "video_decode": "enabled",
+        "video_encode": "enabled",
+        "webgl": "enabled",
+        "webgpu": "enabled",
+        "webnn": "disabled_off"
+      },
+      "renderer": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x000046A8) Direct3D11 vs_5_0 ps_5_0, D3D11-31.0.101.4255)"
+    },
+    "finishedAt": "2026-11-15T14:24:04.202Z"
+  },
+  "recovery": {
+    "passed": true,
+    "origin": "https://syncteam.test:5543",
+    "checks": [
+      "HTTPS public-hostname routing, secure cookies, origin enforcement, and private configuration",
+      "Images larger than 1 MB upload through Nginx and remain private across API replicas",
+      "Two ingress nodes route one canvas to a single coordinator, including Redis interruption",
+      "A killed sync server recovers acknowledged board content from MongoDB",
+      "Cold sync-node startup and durable editing work while Redis is unavailable",
+      "Malformed documents stay out of the journal and incomplete catch-up streams have a node-wide memory limit",
+      "Logout revokes access tokens and refresh cookies across both API replicas",
+      "Encrypted backups restore objects and image bytes while excluding reusable sessions",
+      "Authentication throttling is shared across replicas and ignores forged forwarding headers"
+    ],
+    "failover": {
+      "killRequestToRecoveredContentMs": 4925.3858999999975
+    },
+    "coldRedis": {
+      "bothNodesReadyMs": 1134.9752000000008,
+      "retries": 0,
+      "startupToDurableRemoteEditMs": 1536.9871999999996
+    },
+    "logs": "D:\\SyncTeam\\.tmp\\production-ZeOjI3"
+  },
+  "https": {
+    "startedAt": "2026-11-15T14:16:08.763Z",
+    "suites": [
+      {
+        "name": "followup",
+        "exitCode": 0,
+        "durationMs": 36168.48
+      },
+      {
+        "name": "p2",
+        "exitCode": 0,
+        "durationMs": 48145.0771
+      },
+      {
+        "name": "smoke",
+        "exitCode": 0,
+        "durationMs": 13420.583499999993
+      },
+      {
+        "name": "home-invites",
+        "exitCode": 0,
+        "durationMs": 24121.804600000003
+      },
+      {
+        "name": "admin",
+        "exitCode": 0,
+        "durationMs": 33541.668300000005
+      },
+      {
+        "name": "three-users",
+        "exitCode": 0,
+        "durationMs": 22496.486600000004
+      },
+      {
+        "name": "p0",
+        "exitCode": 0,
+        "durationMs": 24646.712700000004
+      },
+      {
+        "name": "p1-canvas",
+        "exitCode": 0,
+        "durationMs": 54471.914899999974
+      },
+      {
+        "name": "canvas-tools",
+        "exitCode": 0,
+        "durationMs": 31384.626300000004
+      },
+      {
+        "name": "canvas-fixes",
+        "exitCode": 0,
+        "durationMs": 39314.547900000005
+      },
+      {
+        "name": "canvas-assets",
+        "exitCode": 0,
+        "durationMs": 19061.73709999997
+      },
+      {
+        "name": "canvas-audit",
+        "exitCode": 0,
+        "durationMs": 53616.26150000002
+      },
+      {
+        "name": "canvas-edge-audit",
+        "exitCode": 0,
+        "durationMs": 22200.62520000001
+      }
+    ],
+    "passed": true,
+    "finishedAt": "2026-11-15T14:23:28.441Z"
+  },
+  "offlineHour": {
+    "startedAt": "2026-11-15T12:05:26.518Z",
+    "requestedDurationMs": 3600000,
+    "requestedOperations": 5000,
+    "completedOperations": 5000,
+    "errors": [],
+    "checkpoints": [
+      {
+        "operations": 500,
+        "elapsedMs": 360557.97609999997,
+        "offlineReloadPassed": true
+      },
+      {
+        "operations": 1000,
+        "elapsedMs": 720536.5782,
+        "offlineReloadPassed": true
+      },
+      {
+        "operations": 1500,
+        "elapsedMs": 1080367.0404,
+        "offlineReloadPassed": true
+      },
+      {
+        "operations": 2000,
+        "elapsedMs": 1440709.2958000002,
+        "offlineReloadPassed": true
+      },
+      {
+        "operations": 2500,
+        "elapsedMs": 1800689.9489000002,
+        "offlineReloadPassed": true
+      },
+      {
+        "operations": 3000,
+        "elapsedMs": 2160795.9107,
+        "offlineReloadPassed": true
+      },
+      {
+        "operations": 3500,
+        "elapsedMs": 2520877.8230999997,
+        "offlineReloadPassed": true
+      },
+      {
+        "operations": 4000,
+        "elapsedMs": 2880856.1193,
+        "offlineReloadPassed": true
+      },
+      {
+        "operations": 4500,
+        "elapsedMs": 3240958.1943,
+        "offlineReloadPassed": true
+      }
+    ],
+    "passed": true,
+    "objectId": "c9d384cb-8234-479f-8347-529dbb3c1a19",
+    "offlineStartedAt": "2026-11-15T12:05:49.019Z",
+    "offlineElapsedMs": 3600585.0873,
+    "localObjectsBeforeReconnect": 1,
+    "reconnectToRemoteDrawMs": 1033.1373000000603,
+    "finalObjectCount": 10,
+    "fullHourEstablished": true,
+    "finishedAt": "2026-11-15T13:05:56.241Z"
+  },
+  "monitoring": {
+    "checks": [
+      "Prometheus rules and Alertmanager configuration pass their native validators",
+      "Prometheus scrapes real durable-edit metrics from the SyncTeam coordinator",
+      "Grafana provisions the 12-panel dashboard and rejects unauthenticated dashboard access",
+      "The provisioned data source connects and every dashboard query executes",
+      "Alertmanager delivers a real notification to the loopback test receiver",
+      "A firing Prometheus rule reaches Alertmanager and the loopback webhook"
+    ],
+    "passed": true,
+    "panelCount": 12,
+    "alertReceiver": "loopback fixture; no external message sent"
+  },
+  "coverage": {
+    "scope": ["apps/api/src", "apps/sync/src", "packages/server/src", "packages/shared/src"],
+    "total": {
+      "lines": {
+        "total": 5605,
+        "covered": 4802,
+        "skipped": 0,
+        "pct": 85.67
+      },
+      "statements": {
+        "total": 5605,
+        "covered": 4802,
+        "skipped": 0,
+        "pct": 85.67
+      },
+      "functions": {
+        "total": 195,
+        "covered": 178,
+        "skipped": 0,
+        "pct": 91.28
+      },
+      "branches": {
+        "total": 1415,
+        "covered": 1112,
+        "skipped": 0,
+        "pct": 78.58
+      },
+      "branchesTrue": {
+        "total": 0,
+        "covered": 0,
+        "skipped": 0,
+        "pct": 100
+      }
+    },
+    "tests": 84,
+    "files": 11,
+    "passed": true
+  },
+  "convergence": {
+    "randomizedRuns": 10000,
+    "testCases": 4,
+    "passed": true,
+    "log": ".cache/followup-convergence-10000.log"
+  },
+  "browserMatrix": {
+    "startedAt": "2026-11-15T16:07:01.528Z",
+    "scope": "Windows headless engines, isolated HTTPS; Firefox/WebKit trust the fixture certificate per test context only. Not physical Safari/Edge/mobile certification.",
+    "engines": [
+      {
+        "engine": "chromium",
+        "checks": [
+          "Signup, secure cookie session and dashboard",
+          "Canvas pointer drawing and durable sync",
+          "Text placed directly over a shape",
+          "Local undo and redo",
+          "Session and document reload",
+          "SVG download"
+        ],
+        "errors": [],
+        "passed": true
+      },
+      {
+        "engine": "firefox",
+        "checks": [
+          "Signup, secure cookie session and dashboard",
+          "Canvas pointer drawing and durable sync",
+          "Text placed directly over a shape",
+          "Local undo and redo",
+          "Session and document reload",
+          "SVG download"
+        ],
+        "errors": [],
+        "passed": true
+      },
+      {
+        "engine": "webkit",
+        "checks": [
+          "Signup, secure cookie session and dashboard",
+          "Canvas pointer drawing and durable sync",
+          "Text placed directly over a shape",
+          "Local undo and redo",
+          "Session and document reload",
+          "SVG download"
+        ],
+        "errors": [],
+        "passed": true
+      }
+    ],
+    "passed": true,
+    "finishedAt": "2026-11-15T16:07:22.458Z"
+  },
+  "accountBrowser": {
+    "passed": true,
+    "checks": [
+      "Required verification creates no authenticated session",
+      "Encrypted durable relay delivers a usable verification link through TLS SMTP",
+      "Verified account signs in using secure HttpOnly cookies",
+      "Password recovery revokes old sessions and rejects the old password",
+      "Password reset proof cannot be replayed"
+    ],
+    "errors": [],
+    "scope": "Real browser + two production API replicas + secure loopback SMTP. No external email provider or OAuth provider account used."
+  }
+}

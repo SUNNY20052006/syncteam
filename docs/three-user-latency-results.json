@@ -1,0 +1,710 @@
+{
+  "startedAt": "2026-11-11T16:35:21.997Z",
+  "finishedAt": "2026-11-11T16:58:34.200Z",
+  "machine": {
+    "platform": "win32",
+    "node": "v22.23.4",
+    "cpu": "12th Gen Intel(R) Core(TM) i5-1235U",
+    "logicalCpus": 12,
+    "memoryBytes": 16850198528
+  },
+  "metric": "Source DOM input event to remote Konva scene draw containing the expected pixels",
+  "limits": "Same-machine headless Chromium and loopback TLS. No public Internet or physical display scanout measurement. Maximum is observed, not a worst-case bound.",
+  "deadlineHandling": "summary.all contains completed-before-deadline samples only. summary.allLatencyLowerBound includes deadline misses at a conservative 20000 ms; it is a lower bound when missing is nonzero.",
+  "summary": [
+    {
+      "condition": "light",
+      "completedTrials": 1,
+      "observations": 240,
+      "missing": 0,
+      "all": {
+        "samples": 240,
+        "meanMs": 820.6012502034505,
+        "p50Ms": 690.19970703125,
+        "p95Ms": 1640,
+        "p99Ms": 2459.199951171875,
+        "minMs": 159.60009765625,
+        "maxMs": 2740.800048828125
+      },
+      "allLatencyLowerBound": {
+        "samples": 240,
+        "meanMs": 820.6012502034505,
+        "p50Ms": 690.19970703125,
+        "p95Ms": 1640,
+        "p99Ms": 2459.199951171875,
+        "minMs": 159.60009765625,
+        "maxMs": 2740.800048828125
+      },
+      "timeoutDeadlineMs": 20000,
+      "color": {
+        "samples": 120,
+        "meanMs": 792.8833312988281,
+        "p50Ms": 656.600341796875,
+        "p95Ms": 1583.30029296875,
+        "p99Ms": 2459.39990234375,
+        "minMs": 159.60009765625,
+        "maxMs": 2740.800048828125
+      },
+      "drawing": {
+        "samples": 120,
+        "meanMs": 848.319169108073,
+        "p50Ms": 751.7001953125,
+        "p95Ms": 1640,
+        "p99Ms": 2052.2998046875,
+        "minMs": 274.099853515625,
+        "maxMs": 2238.399658203125
+      },
+      "sameNode": {
+        "samples": 80,
+        "meanMs": 756.3850067138671,
+        "p50Ms": 605.999755859375,
+        "p95Ms": 1583.30029296875,
+        "p99Ms": 2459.199951171875,
+        "minMs": 217.300048828125,
+        "maxMs": 2459.199951171875
+      },
+      "crossNode": {
+        "samples": 160,
+        "meanMs": 852.7093719482422,
+        "p50Ms": 751.7001953125,
+        "p95Ms": 1706,
+        "p99Ms": 2459.39990234375,
+        "minMs": 159.60009765625,
+        "maxMs": 2740.800048828125
+      },
+      "errors": [],
+      "errorCounts": {}
+    },
+    {
+      "condition": "moderate",
+      "completedTrials": 1,
+      "observations": 240,
+      "missing": 0,
+      "all": {
+        "samples": 240,
+        "meanMs": 3626.526251220703,
+        "p50Ms": 3347.800048828125,
+        "p95Ms": 7669.400146484375,
+        "p99Ms": 8980.699951171875,
+        "minMs": 75.5,
+        "maxMs": 9319.699951171875
+      },
+      "allLatencyLowerBound": {
+        "samples": 240,
+        "meanMs": 3626.526251220703,
+        "p50Ms": 3347.800048828125,
+        "p95Ms": 7669.400146484375,
+        "p99Ms": 8980.699951171875,
+        "minMs": 75.5,
+        "maxMs": 9319.699951171875
+      },
+      "timeoutDeadlineMs": 20000,
+      "color": {
+        "samples": 120,
+        "meanMs": 2511.0133361816406,
+        "p50Ms": 2462.699951171875,
+        "p95Ms": 4574.800048828125,
+        "p99Ms": 5128.400146484375,
+        "minMs": 75.5,
+        "maxMs": 5259.900146484375
+      },
+      "drawing": {
+        "samples": 120,
+        "meanMs": 4742.039166259766,
+        "p50Ms": 4465.800048828125,
+        "p95Ms": 8586,
+        "p99Ms": 9103.5,
+        "minMs": 729.199951171875,
+        "maxMs": 9319.699951171875
+      },
+      "sameNode": {
+        "samples": 80,
+        "meanMs": 2833.797512817383,
+        "p50Ms": 2481.300048828125,
+        "p95Ms": 7667.89990234375,
+        "p99Ms": 8980.699951171875,
+        "minMs": 98.89990234375,
+        "maxMs": 8980.699951171875
+      },
+      "crossNode": {
+        "samples": 160,
+        "meanMs": 4022.890620422363,
+        "p50Ms": 3815.2998046875,
+        "p95Ms": 7669.400146484375,
+        "p99Ms": 9103.5,
+        "minMs": 75.5,
+        "maxMs": 9319.699951171875
+      },
+      "errors": [
+        "Background updates did not all acknowledge within the drain period",
+        "STALE_REVISION",
+        "EDIT_WHILE_CLOSED"
+      ],
+      "errorCounts": {
+        "Background updates did not all acknowledge within the drain period": 1,
+        "STALE_REVISION": 23,
+        "EDIT_WHILE_CLOSED": 293
+      }
+    },
+    {
+      "condition": "heavy",
+      "completedTrials": 1,
+      "observations": 36,
+      "missing": 16,
+      "all": {
+        "samples": 20,
+        "meanMs": 10372.560009765624,
+        "p50Ms": 9177.60009765625,
+        "p95Ms": 16260.300048828125,
+        "p99Ms": 16544.39990234375,
+        "minMs": 4094.400146484375,
+        "maxMs": 16544.39990234375
+      },
+      "allLatencyLowerBound": {
+        "samples": 36,
+        "meanMs": 14651.42222764757,
+        "p50Ms": 15353.800048828125,
+        "p95Ms": 20000,
+        "p99Ms": 20000,
+        "minMs": 4094.400146484375,
+        "maxMs": 20000
+      },
+      "timeoutDeadlineMs": 20000,
+      "color": {
+        "samples": 10,
+        "meanMs": 9553.42001953125,
+        "p50Ms": 8527.699951171875,
+        "p95Ms": 16544.39990234375,
+        "p99Ms": 16544.39990234375,
+        "minMs": 4094.400146484375,
+        "maxMs": 16544.39990234375
+      },
+      "drawing": {
+        "samples": 10,
+        "meanMs": 11191.7,
+        "p50Ms": 11861.10009765625,
+        "p95Ms": 16260.300048828125,
+        "p99Ms": 16260.300048828125,
+        "minMs": 5902.5,
+        "maxMs": 16260.300048828125
+      },
+      "sameNode": {
+        "samples": 5,
+        "meanMs": 10473.639990234375,
+        "p50Ms": 8527.699951171875,
+        "p95Ms": 15353.800048828125,
+        "p99Ms": 15353.800048828125,
+        "minMs": 5476.199951171875,
+        "maxMs": 15353.800048828125
+      },
+      "crossNode": {
+        "samples": 15,
+        "meanMs": 10338.866682942707,
+        "p50Ms": 11861.10009765625,
+        "p95Ms": 16544.39990234375,
+        "p99Ms": 16544.39990234375,
+        "minMs": 4094.400146484375,
+        "maxMs": 16544.39990234375
+      },
+      "errors": [
+        "Background updates did not all acknowledge within the drain period",
+        "STALE_REVISION",
+        "EDIT_WHILE_CLOSED"
+      ],
+      "errorCounts": {
+        "Background updates did not all acknowledge within the drain period": 1,
+        "STALE_REVISION": 179,
+        "EDIT_WHILE_CLOSED": 3540
+      }
+    }
+  ],
+  "conditions": [
+    {
+      "name": "light",
+      "workload": {
+        "name": "light",
+        "boards": 1,
+        "users": 4,
+        "offeredUpdatesPerSecond": 2,
+        "burstEveryRounds": 0
+      },
+      "observations": 240,
+      "rendered": 240,
+      "errors": [],
+      "errorCounts": {},
+      "person1ToPerson2": {
+        "samples": 40,
+        "meanMs": 765.9899108886718,
+        "p50Ms": 605.999755859375,
+        "p95Ms": 1537.19970703125,
+        "p99Ms": 2459.199951171875,
+        "maxMs": 2459.199951171875,
+        "missing": 0
+      },
+      "localDraw": {
+        "samples": 240,
+        "meanMs": 332.79082845052085,
+        "p50Ms": 267.5,
+        "p95Ms": 886.800048828125,
+        "p99Ms": 1088.099853515625,
+        "maxMs": 1200.300048828125
+      },
+      "inputToSocket": {
+        "samples": 234,
+        "meanMs": 498.5572676699386,
+        "p50Ms": 400.800048828125,
+        "p95Ms": 1215.599853515625,
+        "p99Ms": 1762.800048828125,
+        "maxMs": 1983.699951171875
+      },
+      "sendToSocket": {
+        "samples": 234,
+        "meanMs": 430.89529705862714,
+        "p50Ms": 345.60009765625,
+        "p95Ms": 1134.7001953125,
+        "p99Ms": 1686.199951171875,
+        "maxMs": 1894.300048828125
+      },
+      "receivedToDraw": {
+        "samples": 234,
+        "meanMs": 320.6034175514156,
+        "p50Ms": 242.599853515625,
+        "p95Ms": 821.39990234375,
+        "p99Ms": 2059.39990234375,
+        "maxMs": 2342.199951171875
+      },
+      "trials": [
+        {
+          "trial": 1,
+          "stats": {
+            "samples": 240,
+            "meanMs": 820.6012502034505,
+            "p50Ms": 690.19970703125,
+            "p95Ms": 1640,
+            "p99Ms": 2459.199951171875,
+            "maxMs": 2740.800048828125,
+            "missing": 0
+          },
+          "completedRounds": 20,
+          "background": {
+            "users": 4,
+            "measurementSeconds": 116.92929600000001,
+            "steadyOffered": 233,
+            "burstOffered": 0,
+            "actualOfferedPerSecond": 1.9926571695086575,
+            "pendingAtEnd": 0,
+            "connectedAtEnd": 4,
+            "acknowledgedTotal": 243,
+            "offeredTotal": 243
+          },
+          "graphics": {
+            "devices": [
+              {
+                "vendorId": 32902,
+                "deviceId": 18088,
+                "subSysId": 678236227,
+                "revision": 12,
+                "vendorString": "",
+                "deviceString": "Intel(R) Iris(R) Xe Graphics",
+                "driverVendor": "Intel",
+                "driverVersion": "31.0.101.4255"
+              },
+              {
+                "vendorId": 5140,
+                "deviceId": 140,
+                "subSysId": 0,
+                "revision": 0,
+                "vendorString": "",
+                "deviceString": "Microsoft Basic Render Driver",
+                "driverVendor": "",
+                "driverVersion": "10.0.26100.9711"
+              }
+            ],
+            "featureStatus": {
+              "2d_canvas": "enabled",
+              "direct_rendering_display_compositor": "disabled_off_ok",
+              "gpu_compositing": "enabled",
+              "multiple_raster_threads": "enabled_on",
+              "opengl": "enabled_on",
+              "rasterization": "enabled",
+              "raw_draw": "disabled_off_ok",
+              "skia_graphite": "disabled_off",
+              "trees_in_viz": "disabled_off",
+              "video_decode": "enabled",
+              "video_encode": "enabled",
+              "webgl": "enabled",
+              "webgpu": "enabled",
+              "webnn": "disabled_off"
+            },
+            "renderer": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x000046A8) Direct3D11 vs_5_0 ps_5_0, D3D11-31.0.101.4255)"
+          },
+          "clockCalibration": [
+            {
+              "offsetMs": -1.548828125,
+              "roundTripMs": 2.76513671875
+            },
+            {
+              "offsetMs": -1.5966796875,
+              "roundTripMs": 2.45654296875
+            },
+            {
+              "offsetMs": -1.565185546875,
+              "roundTripMs": 2.6572265625
+            }
+          ],
+          "finalPixelChecks": 18,
+          "frameIntervals": [
+            {
+              "samples": 1005,
+              "p50Ms": 16.700000000000728,
+              "p95Ms": 583.2999999999993,
+              "maxMs": 2316.5
+            },
+            {
+              "samples": 1018,
+              "p50Ms": 16.700000000000728,
+              "p95Ms": 566.6999999999971,
+              "maxMs": 2300
+            },
+            {
+              "samples": 1017,
+              "p50Ms": 16.700000000000273,
+              "p95Ms": 633.4000000000087,
+              "maxMs": 2099.9000000000087
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "moderate",
+      "workload": {
+        "name": "moderate",
+        "boards": 25,
+        "users": 100,
+        "offeredUpdatesPerSecond": 25,
+        "burstEveryRounds": 0
+      },
+      "observations": 240,
+      "rendered": 240,
+      "errors": [
+        "Background updates did not all acknowledge within the drain period",
+        "STALE_REVISION",
+        "EDIT_WHILE_CLOSED"
+      ],
+      "errorCounts": {
+        "Background updates did not all acknowledge within the drain period": 1,
+        "STALE_REVISION": 23,
+        "EDIT_WHILE_CLOSED": 293
+      },
+      "person1ToPerson2": {
+        "samples": 40,
+        "meanMs": 3722.9875366210936,
+        "p50Ms": 3347.800048828125,
+        "p95Ms": 6548.599853515625,
+        "p99Ms": 9319.699951171875,
+        "maxMs": 9319.699951171875,
+        "missing": 0
+      },
+      "localDraw": {
+        "samples": 240,
+        "meanMs": 256.72417805989585,
+        "p50Ms": 192.2998046875,
+        "p95Ms": 637.39990234375,
+        "p99Ms": 804.89990234375,
+        "maxMs": 923.300048828125
+      },
+      "inputToSocket": {
+        "samples": 194,
+        "meanMs": 3641.305648961018,
+        "p50Ms": 3409.89990234375,
+        "p95Ms": 7784.60009765625,
+        "p99Ms": 9072.300048828125,
+        "maxMs": 9303.300048828125
+      },
+      "sendToSocket": {
+        "samples": 194,
+        "meanMs": 3592.2298722414625,
+        "p50Ms": 3338.39990234375,
+        "p95Ms": 7741.900146484375,
+        "p99Ms": 8972.60009765625,
+        "maxMs": 9255.10009765625
+      },
+      "receivedToDraw": {
+        "samples": 194,
+        "meanMs": 67.08351622905928,
+        "p50Ms": 33.199951171875,
+        "p95Ms": 303.10009765625,
+        "p99Ms": 543.5,
+        "maxMs": 815.300048828125
+      },
+      "trials": [
+        {
+          "trial": 1,
+          "stats": {
+            "samples": 240,
+            "meanMs": 3626.526251220703,
+            "p50Ms": 3347.800048828125,
+            "p95Ms": 7669.400146484375,
+            "p99Ms": 8980.699951171875,
+            "maxMs": 9319.699951171875,
+            "missing": 0
+          },
+          "completedRounds": 20,
+          "background": {
+            "users": 100,
+            "measurementSeconds": 241.3496427,
+            "steadyOffered": 6033,
+            "burstOffered": 0,
+            "actualOfferedPerSecond": 24.996929485821028,
+            "pendingAtEnd": 129,
+            "connectedAtEnd": 77,
+            "acknowledgedTotal": 5820,
+            "offeredTotal": 5865
+          },
+          "graphics": {
+            "devices": [
+              {
+                "vendorId": 32902,
+                "deviceId": 18088,
+                "subSysId": 678236227,
+                "revision": 12,
+                "vendorString": "",
+                "deviceString": "Intel(R) Iris(R) Xe Graphics",
+                "driverVendor": "Intel",
+                "driverVersion": "31.0.101.4255"
+              },
+              {
+                "vendorId": 5140,
+                "deviceId": 140,
+                "subSysId": 0,
+                "revision": 0,
+                "vendorString": "",
+                "deviceString": "Microsoft Basic Render Driver",
+                "driverVendor": "",
+                "driverVersion": "10.0.26100.9711"
+              }
+            ],
+            "featureStatus": {
+              "2d_canvas": "enabled",
+              "direct_rendering_display_compositor": "disabled_off_ok",
+              "gpu_compositing": "enabled",
+              "multiple_raster_threads": "enabled_on",
+              "opengl": "enabled_on",
+              "rasterization": "enabled",
+              "raw_draw": "disabled_off_ok",
+              "skia_graphite": "disabled_off",
+              "trees_in_viz": "disabled_off",
+              "video_decode": "enabled",
+              "video_encode": "enabled",
+              "webgl": "enabled",
+              "webgpu": "enabled",
+              "webnn": "disabled_off"
+            },
+            "renderer": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x000046A8) Direct3D11 vs_5_0 ps_5_0, D3D11-31.0.101.4255)"
+          },
+          "clockCalibration": [
+            {
+              "offsetMs": -1.580322265625,
+              "roundTripMs": 3.0888671875
+            },
+            {
+              "offsetMs": -1.662353515625,
+              "roundTripMs": 2.733154296875
+            },
+            {
+              "offsetMs": -1.3955078125,
+              "roundTripMs": 3.223388671875
+            }
+          ],
+          "finalPixelChecks": 18,
+          "frameIntervals": [
+            {
+              "samples": 14821,
+              "p50Ms": 16.69999999999709,
+              "p95Ms": 16.80000000000291,
+              "maxMs": 1216.6999999999825
+            },
+            {
+              "samples": 14785,
+              "p50Ms": 16.69999999999709,
+              "p95Ms": 16.80000000000291,
+              "maxMs": 1116.6000000000058
+            },
+            {
+              "samples": 14758,
+              "p50Ms": 16.69999999999709,
+              "p95Ms": 16.80000000000291,
+              "maxMs": 1266.6999999999825
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "heavy",
+      "workload": {
+        "name": "heavy",
+        "boards": 100,
+        "users": 400,
+        "offeredUpdatesPerSecond": 100,
+        "burstEveryRounds": 5
+      },
+      "observations": 36,
+      "rendered": 20,
+      "errors": [
+        "Background updates did not all acknowledge within the drain period",
+        "STALE_REVISION",
+        "EDIT_WHILE_CLOSED"
+      ],
+      "errorCounts": {
+        "Background updates did not all acknowledge within the drain period": 1,
+        "STALE_REVISION": 179,
+        "EDIT_WHILE_CLOSED": 3540
+      },
+      "person1ToPerson2": {
+        "samples": 6,
+        "meanMs": 16068.933308919271,
+        "p50Ms": 20000,
+        "p95Ms": 20000,
+        "p99Ms": 20000,
+        "maxMs": 20000,
+        "missing": 4
+      },
+      "localDraw": {
+        "samples": 36,
+        "meanMs": 71.71666124131944,
+        "p50Ms": 45.699951171875,
+        "p95Ms": 160.39990234375,
+        "p99Ms": 160.39990234375,
+        "maxMs": 160.39990234375
+      },
+      "inputToSocket": {
+        "samples": 31,
+        "meanMs": 18147.880654611894,
+        "p50Ms": 16521.39990234375,
+        "p95Ms": 34397.80029296875,
+        "p99Ms": 35628.000244140625,
+        "maxMs": 35628.000244140625
+      },
+      "sendToSocket": {
+        "samples": 31,
+        "meanMs": 18104.164542905746,
+        "p50Ms": 16496.300048828125,
+        "p95Ms": 34349.2001953125,
+        "p99Ms": 35579.400146484375,
+        "maxMs": 35579.400146484375
+      },
+      "receivedToDraw": {
+        "samples": 16,
+        "meanMs": 21.943740844726562,
+        "p50Ms": 21.10009765625,
+        "p95Ms": 42.2998046875,
+        "p99Ms": 42.2998046875,
+        "maxMs": 42.2998046875
+      },
+      "trials": [
+        {
+          "trial": 1,
+          "stats": {
+            "samples": 36,
+            "meanMs": 14651.42222764757,
+            "p50Ms": 15353.800048828125,
+            "p95Ms": 20000,
+            "p99Ms": 20000,
+            "maxMs": 20000,
+            "missing": 16
+          },
+          "completedRounds": 3,
+          "background": {
+            "users": 400,
+            "measurementSeconds": 111.70870749999999,
+            "steadyOffered": 11171,
+            "burstOffered": 400,
+            "actualOfferedPerSecond": 103.58189848360747,
+            "pendingAtEnd": 3813,
+            "connectedAtEnd": 222,
+            "acknowledgedTotal": 7346,
+            "offeredTotal": 8530
+          },
+          "graphics": {
+            "devices": [
+              {
+                "vendorId": 32902,
+                "deviceId": 18088,
+                "subSysId": 678236227,
+                "revision": 12,
+                "vendorString": "",
+                "deviceString": "Intel(R) Iris(R) Xe Graphics",
+                "driverVendor": "Intel",
+                "driverVersion": "31.0.101.4255"
+              },
+              {
+                "vendorId": 5140,
+                "deviceId": 140,
+                "subSysId": 0,
+                "revision": 0,
+                "vendorString": "",
+                "deviceString": "Microsoft Basic Render Driver",
+                "driverVendor": "",
+                "driverVersion": "10.0.26100.9711"
+              }
+            ],
+            "featureStatus": {
+              "2d_canvas": "enabled",
+              "direct_rendering_display_compositor": "disabled_off_ok",
+              "gpu_compositing": "enabled",
+              "multiple_raster_threads": "enabled_on",
+              "opengl": "enabled_on",
+              "rasterization": "enabled",
+              "raw_draw": "disabled_off_ok",
+              "skia_graphite": "disabled_off",
+              "trees_in_viz": "disabled_off",
+              "video_decode": "enabled",
+              "video_encode": "enabled",
+              "webgl": "enabled",
+              "webgpu": "enabled",
+              "webnn": "disabled_off"
+            },
+            "renderer": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x000046A8) Direct3D11 vs_5_0 ps_5_0, D3D11-31.0.101.4255)"
+          },
+          "clockCalibration": [
+            {
+              "offsetMs": -1.32958984375,
+              "roundTripMs": 1.931640625
+            },
+            {
+              "offsetMs": -1.2470703125,
+              "roundTripMs": 1.788330078125
+            },
+            {
+              "offsetMs": -1.290283203125,
+              "roundTripMs": 1.723876953125
+            }
+          ],
+          "finalPixelChecks": 18,
+          "frameIntervals": [
+            {
+              "samples": 13540,
+              "p50Ms": 16.69999999999709,
+              "p95Ms": 16.79999999998836,
+              "maxMs": 1483.300000000003
+            },
+            {
+              "samples": 13520,
+              "p50Ms": 16.69999999999709,
+              "p95Ms": 16.79999999998836,
+              "maxMs": 1199.9000000000015
+            },
+            {
+              "samples": 13614,
+              "p50Ms": 16.69999999999709,
+              "p95Ms": 16.79999999998836,
+              "maxMs": 1349.8999999999942
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

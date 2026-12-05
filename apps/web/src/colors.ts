@@ -2,7 +2,7 @@ import type { CanvasObject } from '@syncteam/shared';
 
 export function colorChannel(type: string): 'fill' | 'stroke' | 'textColor' {
   if (type === 'text') return 'textColor';
-  return ['pen', 'line', 'connector'].includes(type) ? 'stroke' : 'fill';
+  return ['pen', 'line', 'arrow', 'connector'].includes(type) ? 'stroke' : 'fill';
 }
 
 // Older boards did not store textColor. Keep their labels readable until a user
@@ -11,7 +11,7 @@ export function textColorFor(
   object: Pick<CanvasObject, 'type' | 'fill' | 'textColor'> & { stroke?: string },
 ) {
   if (object.textColor) return object.textColor;
-  if (object.type === 'connector' || object.type === 'line') return object.stroke ?? '#393642';
+  if (['connector', 'line', 'arrow'].includes(object.type)) return object.stroke ?? '#393642';
   if (object.type === 'text') return '#393642';
   const hex = object.fill.slice(1);
   const rgb =

@@ -1,13 +1,14 @@
+import { browserArgs } from './browser-options.mjs';
 import { chromium, expect } from '@playwright/test';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
-const dir = resolve('.cache/canvas-fixes-verification');
+const dir = resolve(process.env.BROWSER_ARTIFACTS ?? '.cache/canvas-fixes-verification');
 await mkdir(dir, { recursive: true });
 const base = process.env.BASE_URL ?? 'http://localhost:5173';
 const browser = await chromium.launch({
   headless: true,
   downloadsPath: resolve('.tmp'),
-  args: ['--disable-breakpad', '--disable-crash-reporter'],
+  args: browserArgs(),
 });
 const contexts = await Promise.all(
   [0, 1].map(() =>
@@ -80,7 +81,6 @@ async function draw(name, x = 420, y = 330, w = 200, h = 120, library = false) {
   if (library) {
     await btn('Flowchart shapes').click();
     await page.locator('.shape-library').getByRole('button', { name, exact: true }).click();
-    await btn('Flowchart shapes').click();
   } else await btn(name).click();
   await drag({ x, y }, { x: x + w, y: y + h });
   return (await objects()).at(-1);
@@ -240,15 +240,51 @@ try {
   );
   let connector, wrapped;
   await check(
-    'Connector bold/italic and left/right alignment visibly render and sync',
+    'Saved connector bold/italic and left/right alignment visibly render and sync',
     async () => {
       await clear();
-      await draw('Rectangle', 350, 320, 150, 100);
-      await draw('Ellipse', 800, 430, 150, 100);
-      await btn('Connect two nodes').click();
-      await page.mouse.click(420, 360);
-      await page.mouse.click(870, 470);
-      await page.mouse.dblclick(650, 370);
+      await synced();
+      await page.evaluate(() =>
+        sessionStorage.setItem(`syncteam-template:${location.pathname.split('/').at(-1)}`, 'flow'),
+      );
+      await page.reload();
+      await synced();
+      await expect
+        .poll(async () => (await objects()).filter((o) => o.type === 'connector').length)
+        .toBe(3);
+      await page.reload();
+      await synced();
+      const chart = await objects();
+      connector = chart.find((o) => o.type === 'connector');
+      const source = chart.find((o) => o.id === connector.fromId);
+      const target = chart.find((o) => o.id === connector.toId);
+      await page.keyboard.press('Control+a');
+      await page.keyboard.down('Shift');
+      for (const object of [source, target, connector]) {
+        const p = await screen(object);
+        await page.mouse.click(p.x, p.y);
+      }
+      await page.keyboard.up('Shift');
+      await page.keyboard.press('Delete');
+      expect(await objects()).toHaveLength(3);
+      for (const [object, x, y] of [
+        [target, 630, 234],
+        [source, 180, 124],
+      ]) {
+        const p = await screen(object);
+        await drag(p, { x: p.x + x - object.x, y: p.y + y - object.y });
+      }
+      const points = await page.evaluate(
+        (id) => window.Konva.stages[0].findOne(`#${id}`).getChildren()[0].points(),
+        connector.id,
+      );
+      const center = await screen({
+        x: (points[0] + points.at(-2)) / 2,
+        y: (points[1] + points.at(-1)) / 2,
+        w: 0,
+        h: 0,
+      });
+      await page.mouse.dblclick(center.x, center.y);
       await page.getByLabel('Edit object text').fill('Label');
       await page.getByLabel('Edit object text').press('Control+Enter');
       await page.getByLabel('Text color', { exact: true }).fill('#bb2277');
@@ -263,11 +299,12 @@ try {
       await expect
         .poll(async () => (await coloredBounds('#bb2277')).minX - left.minX)
         .toBeGreaterThan(45);
-      connector = (await objects()).find((o) => o.type === 'connector');
+      connector = (await objects()).find((o) => o.id === connector.id);
       expect(connector).toMatchObject({ bold: true, italic: true, align: 'right', fontSize: 24 });
       await peerMatches();
       await page.getByLabel('Opacity').fill('0.45');
       await page.locator('.properties select').nth(1).selectOption('curved');
+      await page.locator('.properties select').nth(3).selectOption('bottom');
     },
   );
   await check(

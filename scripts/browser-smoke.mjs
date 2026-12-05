@@ -1,12 +1,13 @@
+import { browserArgs } from './browser-options.mjs';
 import { chromium, expect } from '@playwright/test';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
-const artifacts = resolve('.cache/verification');
+const artifacts = resolve(process.env.BROWSER_ARTIFACTS ?? '.cache/verification');
 await mkdir(artifacts, { recursive: true });
 const browser = await chromium.launch({
   headless: true,
   downloadsPath: resolve('.tmp'),
-  args: ['--disable-breakpad', '--disable-crash-reporter'],
+  args: browserArgs(),
 });
 const deadline = setTimeout(() => {
   console.error('Browser verification exceeded two minutes.');

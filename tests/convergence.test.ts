@@ -6,6 +6,7 @@ import {
   patchObject,
   objectsMap,
   LOCAL_ORIGIN,
+  CONFLICT_FIELDS,
   readObjects,
 } from '@syncteam/shared';
 describe('CRDT convergence', () => {
@@ -110,6 +111,8 @@ describe('CRDT convergence', () => {
         for (const event of deliveries) Y.applyUpdateV2(doc, event, 'remote');
         for (const event of deliveries.slice(0, 3)) Y.applyUpdateV2(doc, event, 'remote');
       }
+      // Yjs deserializes remote roots as AbstractType until their kind is declared.
+      for (const doc of docs) doc.getMap(CONFLICT_FIELDS);
       const result = docs[0].toJSON();
       for (const doc of docs) {
         expect(doc.toJSON()).toEqual(result);

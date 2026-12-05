@@ -1,6 +1,7 @@
-import { boardBounds, connectionPathPoints, linePoints, type CanvasObject } from '@syncteam/shared';
-import { labelConfig, penPath, shapePath, shapeDetailPath } from './canvas-presentation';
+import { boardBounds, connectionPathPoints, isEdge, type CanvasObject } from '@syncteam/shared';
+import { fontStyle, labelConfig, penPath, shapePath, shapeDetailPath } from './canvas-presentation';
 import { textColorFor } from './colors';
+import { richLabelLayout } from './rich-text-layout';
 
 export type TextLayout = {
   lines: { text: string; width: number }[];
@@ -13,10 +14,29 @@ const escape = (s: string) =>
     /[<>&"']/g,
     (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&apos;' })[c]!,
   );
-function label(o: CanvasObject, all: CanvasObject[], measure: MeasureLabel) {
+function label(
+  o: CanvasObject,
+  all: CanvasObject[],
+  measure: MeasureLabel,
+  lookup: ReadonlyMap<string, CanvasObject>,
+) {
   if (!o.text || o.type === 'pen') return '';
-  const config = labelConfig(o, all),
-    layout = measure(config),
+  const config = labelConfig(o, all, lookup);
+  if (o.textRuns?.length)
+    return richLabelLayout(o, all, measure, config, lookup)
+      .map((s) => {
+        const offset =
+          measure({
+            ...config,
+            text: s.text,
+            fontSize: s.fontSize,
+            fontStyle: fontStyle(s),
+            height: undefined,
+          }).baselineOffset ?? 0;
+        return `<text x="${s.x}" y="${s.y + s.height / 2 + offset}" dominant-baseline="alphabetic" xml:space="preserve" font-family="Arial, sans-serif" font-size="${s.fontSize}" font-weight="${s.bold ? 'bold' : 'normal'}" font-style="${s.italic ? 'italic' : 'normal'}" fill="${escape(s.color)}" opacity="${o.opacity}">${escape(s.text)}</text>`;
+      })
+      .join('');
+  const layout = measure(config),
     lineHeight = o.fontSize * config.lineHeight;
   const top =
     config.y +
@@ -46,20 +66,26 @@ function arrowHead(p: number[]) {
     sin = Math.sin(a);
   return `M${x} ${y} L${x - 10 * cos + 4 * sin} ${y - 10 * sin - 4 * cos} L${x - 10 * cos - 4 * sin} ${y - 10 * sin + 4 * cos} Z`;
 }
-export function exportSvg(objects: CanvasObject[], measure: MeasureLabel) {
+export function exportSvg(
+  objects: CanvasObject[],
+  measure: MeasureLabel,
+  images?: ReadonlyMap<string, string>,
+  displaySize?: { width: number; height: number },
+) {
   const bounds = boardBounds(objects),
     x = bounds.x - 40,
     y = bounds.y - 40,
     w = bounds.w + 80,
     h = bounds.h + 80;
+  const lookup = new Map(objects.map((o) => [o.id, o]));
   const body = objects
     .map((o, index) => {
       const stroke = `stroke="${escape(o.stroke)}" stroke-width="${o.strokeWidth}" opacity="${o.opacity}"`;
       const style = `fill="${escape(o.fill)}" ${stroke}`;
-      if (o.type === 'connector' || o.type === 'line') {
-        const p = o.type === 'connector' ? connectionPathPoints(o, objects) : linePoints(o);
+      if (isEdge(o.type)) {
+        const p = connectionPathPoints(o, objects, lookup);
         const d =
-          o.type === 'connector' && o.routing === 'curved'
+          o.routing === 'curved'
             ? `M${p.slice(0, 2).join(' ')} C${p.slice(2).join(' ')}`
             : `M${p.slice(0, 2).join(' ')} ${p
                 .slice(2)
@@ -68,10 +94,14 @@ export function exportSvg(objects: CanvasObject[], measure: MeasureLabel) {
                   return a;
                 }, [])
                 .join(' ')}`;
-        return `<g data-object-id="${escape(o.id)}" data-opacity="${o.opacity}"><path d="${d}" fill="none" ${stroke} stroke-linecap="round" stroke-linejoin="round"/>${o.type === 'connector' ? `<path d="${arrowHead(p)}" fill="${escape(o.stroke)}" ${stroke} stroke-linejoin="round"/>` : ''}${label(o, objects, measure)}</g>`;
+        return `<g data-object-id="${escape(o.id)}" data-opacity="${o.opacity}"><path d="${d}" fill="none" ${stroke} stroke-linecap="round" stroke-linejoin="round"/>${o.type !== 'line' ? `<path d="${arrowHead(p)}" fill="${escape(o.stroke)}" ${stroke} stroke-linejoin="round"/>` : ''}${label(o, objects, measure, lookup)}</g>`;
       }
       let shape = '';
-      if (o.type === 'pen')
+      if (o.type === 'image') {
+        const source = images?.get(o.imageId ?? '');
+        const backdrop = `fill="${source ? escape(o.fill) : '#f1edf5'}" ${stroke}`;
+        shape = `<rect width="${o.w}" height="${o.h}" ${backdrop}/>${source ? `<image width="${o.w}" height="${o.h}" href="${escape(source)}" opacity="${o.opacity}" preserveAspectRatio="none"/>` : ''}`;
+      } else if (o.type === 'pen')
         shape = `<path d="${penPath(o.points)}" fill="none" ${stroke} stroke-linecap="round" stroke-linejoin="round"/>`;
       else if (o.type === 'ellipse')
         shape = `<ellipse cx="${o.w / 2}" cy="${o.h / 2}" rx="${o.w / 2}" ry="${o.h / 2}" ${style}/>`;
@@ -88,17 +118,17 @@ export function exportSvg(objects: CanvasObject[], measure: MeasureLabel) {
             : ['rounded', 'sticky'].includes(o.type)
               ? 8
               : 2;
-        shape = `<rect width="${o.w}" height="${o.h}" rx="${r}" ${style} filter="url(#shadow-${index})"/>`;
+        shape = `<rect width="${o.w}" height="${o.h}" rx="${r}" ${style}${o.type === 'sticky' ? ` filter="url(#shadow-${index})"` : ''}/>`;
       }
-      return `<g data-object-id="${escape(o.id)}" transform="translate(${o.x} ${o.y}) rotate(${o.rotation} ${o.w / 2} ${o.h / 2})" data-opacity="${o.opacity}">${shape}${label(o, objects, measure)}</g>`;
+      return `<g data-object-id="${escape(o.id)}" transform="translate(${o.x} ${o.y}) rotate(${o.rotation} ${o.w / 2} ${o.h / 2})" data-opacity="${o.opacity}">${shape}${label(o, objects, measure, lookup)}</g>`;
     })
     .join('');
   const shadows = objects
     .map((o, i) =>
-      ['rectangle', 'rounded', 'terminal', 'sticky'].includes(o.type)
+      o.type === 'sticky'
         ? `<filter id="shadow-${i}" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="${o.type === 'sticky' ? '#a29870' : '#000000'}" flood-opacity="0.12"/></filter>`
         : '',
     )
     .join('');
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${x} ${y} ${w} ${h}" width="${w}" height="${h}"><defs>${shadows}</defs><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#faf9f6"/>${body}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${x} ${y} ${w} ${h}" width="${displaySize?.width ?? w}" height="${displaySize?.height ?? h}"><defs>${shadows}</defs><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#faf9f6"/>${body}</svg>`;
 }

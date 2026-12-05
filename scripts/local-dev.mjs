@@ -1,21 +1,27 @@
-import { MongoMemoryServer } from 'mongodb-memory-server';
 import { spawn } from 'node:child_process';
-import { resolve } from 'node:path';
+import { createHash } from 'node:crypto';
+import { readFile } from 'node:fs/promises';
+import { startLocalMongo } from './local-mongo.mjs';
 import 'dotenv/config';
+let adminSetupHash = process.env.ADMIN_SETUP_HASH;
+if (!adminSetupHash) {
+  try {
+    const { setupCode } = JSON.parse(await readFile('.data/admin-owner-credentials.json', 'utf8'));
+    adminSetupHash = createHash('sha256').update(setupCode).digest('hex');
+  } catch (error) {
+    if (error.code !== 'ENOENT') throw error;
+  }
+}
 // MongoDB's executable, journal, and persistent data all live in this workspace.
 const mongo =
   process.env.MONGODB_EXTERNAL === '1'
     ? null
-    : await MongoMemoryServer.create({
-        instance: {
-          dbPath: resolve('.data/mongo'),
-          port: 27017,
-          dbName: 'syncteam',
-          storageEngine: 'wiredTiger',
-          ip: '127.0.0.1',
-        },
-        binary: { version: '7.0.24', downloadDir: resolve('.cache/mongodb') },
+    : await startLocalMongo().catch((error) => {
+        console.error(`SyncTeam could not start: ${error.message}`);
+        process.exitCode = 1;
       });
+if (process.exitCode) process.exit(process.exitCode);
+if (mongo) console.log('Local MongoDB replica set ready (127.0.0.1:27017).');
 const child = spawn(
   process.execPath,
   [
@@ -37,7 +43,11 @@ const child = spawn(
   ],
   {
     stdio: 'inherit',
-    env: { ...process.env, MONGODB_URI: mongo?.getUri('syncteam') ?? process.env.MONGODB_URI },
+    env: {
+      ...process.env,
+      ADMIN_SETUP_HASH: adminSetupHash,
+      MONGODB_URI: mongo?.getUri('syncteam') ?? process.env.MONGODB_URI,
+    },
   },
 );
 let closing = false;

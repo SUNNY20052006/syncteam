@@ -1,41 +1,136 @@
 name: syncteam
+x-mongo-env: &mongo-env
+  MONGO_INITDB_ROOT_USERNAME: operator
+  MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD:?Generate .env.production}
+  MONGO_APP_PASSWORD: ${MONGO_APP_PASSWORD:?Generate .env.production}
+  MONGO_REPLICA_KEY: ${MONGO_REPLICA_KEY:?Generate .env.production}
+x-mongo: &mongo
+  image: mongo:7.0.24@sha256:4c65244b50910461b9641a76131f84a2dcfd4da487f928298cea626b3842842c
+  restart: unless-stopped
+  environment: *mongo-env
+  entrypoint: [/bin/sh, /setup/entrypoint.sh]
+  tmpfs: [/run/mongo-key]
+  healthcheck:
+    test:
+      [
+        CMD,
+        mongosh,
+        --quiet,
+        --eval,
+        "const admin=db.getSiblingDB('admin');admin.auth(process.env.MONGO_INITDB_ROOT_USERNAME,process.env.MONGO_INITDB_ROOT_PASSWORD);const hello=admin.runCommand({hello:1});quit(hello.setName||hello.isreplicaset?0:1)",
+      ]
+    interval: 5s
+    timeout: 5s
+    retries: 30
+x-app-env: &app-env
+  NODE_ENV: production
+  HOST: 0.0.0.0
+  JWT_SECRET: ${JWT_SECRET:?Generate .env.production}
+  MONGODB_URI: ${MONGODB_URI:?Configure the authenticated MongoDB replica set URI}
+  REDIS_URL: redis://:${REDIS_PASSWORD:?Generate .env.production}@redis:6379
+  WEB_ORIGIN: ${WEB_ORIGIN:?Set the public HTTPS origin}
+  TRUST_PROXY: loopback,uniquelocal
+  SYNC_COORDINATOR: ${SYNC_COORDINATOR:-1}
+  SYNC_BATCHING: ${SYNC_BATCHING:-1}
+  SYNC_COMMIT_CONCURRENCY: ${SYNC_COMMIT_CONCURRENCY:-16}
+  SYNC_BATCH_MESSAGES: ${SYNC_BATCH_MESSAGES:-32}
+  SYNC_OWNER_LEASE_MS: ${SYNC_OWNER_LEASE_MS:-5000}
+  SYNC_VALIDATION_WORKERS: ${SYNC_VALIDATION_WORKERS:-2}
+  SYNC_INCREMENTAL_VALIDATION: ${SYNC_INCREMENTAL_VALIDATION:-1}
+  SYNC_TRACE_SAMPLE_RATE: ${SYNC_TRACE_SAMPLE_RATE:-0}
+  ADMIN_SETUP_HASH: ${ADMIN_SETUP_HASH:?Generate .env.production}
+  CANVAS_ASSET_DIR: /app/.data/canvas-assets
+  ASSET_BUCKET: ${ASSET_BUCKET:-}
+  ASSET_ENDPOINT: ${ASSET_ENDPOINT:-}
+  AWS_REGION: ${AWS_REGION:-us-east-1}
+  AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:-}
+  AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:-}
+  SMTP_URL: ${SMTP_URL:-}
+  SMTP_HOST: ${SMTP_HOST:-}
+  SMTP_PORT: ${SMTP_PORT:-465}
+  SMTP_SECURE: ${SMTP_SECURE:-1}
+  SMTP_USER: ${SMTP_USER:-}
+  SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+  INVITE_FROM: ${INVITE_FROM:-}
+  REQUIRE_EMAIL_VERIFICATION: ${REQUIRE_EMAIL_VERIFICATION:-1}
+  GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+  GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+  GITHUB_CLIENT_ID: ${GITHUB_CLIENT_ID:-}
+  GITHUB_CLIENT_SECRET: ${GITHUB_CLIENT_SECRET:-}
+x-app: &app
+  build: { context: ., target: service }
+  restart: unless-stopped
+  init: true
+  environment: *app-env
+  depends_on:
+    mongo-init: { condition: service_completed_successfully }
+    storage-init: { condition: service_completed_successfully }
+    redis: { condition: service_healthy }
+  read_only: true
+  tmpfs: [/tmp, '/app/.tmp:uid=1000,gid=1000,mode=0700']
+  stop_grace_period: 45s
 services:
-  mongo:
-    image: mongo:7.0.24
-    restart: unless-stopped
+  mongo1:
+    <<: *mongo
     volumes:
-      - ./.data/docker/mongo:/data/db
-      - ./.data/docker/mongo-config:/data/configdb
+      - ./.data/docker/mongo1:/data/db
+      - ./.data/docker/mongo1-config:/data/configdb
+      - ./infra/mongo-entrypoint.sh:/setup/entrypoint.sh:ro
+      - ./infra/mongo-user.js:/docker-entrypoint-initdb.d/user.js:ro
+  mongo2:
+    <<: *mongo
+    volumes:
+      - ./.data/docker/mongo2:/data/db
+      - ./.data/docker/mongo2-config:/data/configdb
+      - ./infra/mongo-entrypoint.sh:/setup/entrypoint.sh:ro
+      - ./infra/mongo-user.js:/docker-entrypoint-initdb.d/user.js:ro
+  mongo3:
+    <<: *mongo
+    volumes:
+      - ./.data/docker/mongo3:/data/db
+      - ./.data/docker/mongo3-config:/data/configdb
+      - ./infra/mongo-entrypoint.sh:/setup/entrypoint.sh:ro
+      - ./infra/mongo-user.js:/docker-entrypoint-initdb.d/user.js:ro
+  mongo-init:
+    image: mongo:7.0.24@sha256:4c65244b50910461b9641a76131f84a2dcfd4da487f928298cea626b3842842c
+    environment: *mongo-env
+    command: [mongosh, --nodb, --quiet, /setup.js]
+    volumes: [./infra/mongo-replica.js:/setup.js:ro]
+    depends_on:
+      mongo1: { condition: service_healthy }
+      mongo2: { condition: service_healthy }
+      mongo3: { condition: service_healthy }
+  redis:
+    image: redis:7.4.12-alpine@sha256:7b1753b4c5ad8458906c272a8132b8c15f5557b000379eb115fb239706a384b7
+    restart: unless-stopped
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?Generate .env.production}
+    command: [/bin/sh, -c, 'exec redis-server --appendonly yes --requirepass "$$REDIS_PASSWORD"']
+    volumes: [./.data/docker/redis:/data]
     healthcheck:
-      test: [CMD, mongosh, --quiet, --eval, "db.adminCommand('ping').ok"]
-      interval: 10s
+      test: [CMD-SHELL, 'REDISCLI_AUTH="$$REDIS_PASSWORD" redis-cli ping | grep -q PONG']
+      interval: 5s
       timeout: 5s
       retries: 10
-  redis:
-    image: redis:7.4.2-alpine
-    restart: unless-stopped
-    command: [redis-server, --appendonly, 'yes']
-    volumes:
-      - ./.data/docker/redis:/data
-    healthcheck:
-      test: [CMD, redis-cli, ping]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-  api:
+  storage-init:
     build: { context: ., target: service }
-    restart: unless-stopped
-    init: true
-    environment:
-      NODE_ENV: production
-      HOST: 0.0.0.0
-      JWT_SECRET: ${JWT_SECRET:?Run scripts/setup.ps1 or set JWT_SECRET}
-      MONGODB_URI: mongodb://mongo:27017/syncteam
-      REDIS_URL: redis://redis:6379
-      WEB_ORIGIN: ${PUBLIC_ORIGIN:-http://localhost:8080}
-    depends_on:
-      mongo: { condition: service_healthy }
-      redis: { condition: service_healthy }
+    user: '0:0'
+    command:
+      [
+        node,
+        -e,
+        "const fs=require('fs');for(const [p,uid] of [['/data/assets',1000],['/data/backups',1000],['/data/prometheus',65534],['/data/grafana',472],['/data/alertmanager',65534]]){fs.mkdirSync(p,{recursive:true});fs.chownSync(p,uid,uid);fs.chmodSync(p,0o700)}for(const [name,uid] of [['grafana-password',472],['alertmanager.yml',65534]]){const p='/data/observability/'+name;if(fs.existsSync(p)){fs.chownSync(p,uid,uid);fs.chmodSync(p,0o400)}}",
+      ]
+    volumes:
+      - ./.data/canvas-assets:/data/assets
+      - ./.data/backups:/data/backups
+      - ./.data/docker/prometheus:/data/prometheus
+      - ./.data/docker/grafana:/data/grafana
+      - ./.data/docker/alertmanager:/data/alertmanager
+      - ./.data/observability:/data/observability
+  api:
+    <<: *app
+    volumes: [./.data/canvas-assets:/app/.data/canvas-assets]
     healthcheck:
       test:
         [
@@ -44,26 +139,12 @@ services:
           -e,
           "fetch('http://127.0.0.1:4000/readyz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
         ]
-      interval: 15s
+      interval: 10s
       timeout: 5s
       retries: 5
-    read_only: true
-    tmpfs: [/tmp]
   sync:
-    build: { context: ., target: service }
+    <<: *app
     command: [node, apps/sync/dist/index.js]
-    restart: unless-stopped
-    init: true
-    environment:
-      NODE_ENV: production
-      HOST: 0.0.0.0
-      JWT_SECRET: ${JWT_SECRET:?Run scripts/setup.ps1 or set JWT_SECRET}
-      MONGODB_URI: mongodb://mongo:27017/syncteam
-      REDIS_URL: redis://redis:6379
-      WEB_ORIGIN: ${PUBLIC_ORIGIN:-http://localhost:8080}
-    depends_on:
-      mongo: { condition: service_healthy }
-      redis: { condition: service_healthy }
     healthcheck:
       test:
         [
@@ -72,23 +153,102 @@ services:
           -e,
           "fetch('http://127.0.0.1:4001/readyz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
         ]
-      interval: 15s
+      interval: 10s
       timeout: 5s
       retries: 5
-    read_only: true
-    tmpfs: [/tmp]
   web:
     build: { context: ., target: web }
     restart: unless-stopped
-    ports: ['127.0.0.1:8080:8080']
-    depends_on: [api, sync]
+    depends_on:
+      api: { condition: service_healthy }
+      sync: { condition: service_healthy }
     volumes:
       - ./.data/docker/nginx-cache:/var/cache/nginx
       - ./.data/docker/nginx-run:/var/run
+  gateway:
+    image: caddy:2.10.2-alpine@sha256:4c6e91c6ed0e2fa03efd5b44747b625fec79bc9cd06ac5235a779726618e530d
+    restart: unless-stopped
+    environment:
+      PUBLIC_DOMAIN: ${PUBLIC_DOMAIN:?Set a public domain}
+      ACME_EMAIL: ${ACME_EMAIL:?Set certificate contact email}
+    ports: ['80:80', '443:443']
+    volumes:
+      - ./infra/Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./.data/docker/caddy-data:/data
+      - ./.data/docker/caddy-config:/config
+    depends_on: [web]
+  backup:
+    <<: *app
+    command: [node, scripts/backup.mjs, schedule]
+    environment:
+      <<: *app-env
+      BACKUP_KEY: ${BACKUP_KEY:?Generate .env.production}
+      BACKUP_DIR: /app/.data/backups
+      BACKUP_BUCKET: ${BACKUP_BUCKET:-}
+      RESTORE_MONGODB_URI: ${RESTORE_MONGODB_URI:-}
+      RESTORE_DATABASE: ${RESTORE_DATABASE:-}
+    volumes:
+      - ./.data/backups:/app/.data/backups
+      - ./.data/canvas-assets:/app/.data/canvas-assets:ro
+  restore:
+    <<: *app
+    profiles: [maintenance]
+    restart: 'no'
+    command:
+      [
+        node,
+        scripts/backup.mjs,
+        restore,
+        '${RESTORE_FILE:-/app/.data/backups/CHOOSE_BACKUP.stbackup}',
+      ]
+    environment:
+      <<: *app-env
+      BACKUP_KEY: ${BACKUP_KEY:?Generate .env.production}
+      BACKUP_DIR: /app/.data/backups
+      RESTORE_MONGODB_URI: ${RESTORE_MONGODB_URI:-}
+      RESTORE_DATABASE: ${RESTORE_DATABASE:-}
+    volumes:
+      - ./.data/backups:/app/.data/backups:ro
+      - ./.data/canvas-assets:/app/.data/canvas-assets
   prometheus:
-    image: prom/prometheus:v3.2.1
+    image: prom/prometheus:v3.16.0@sha256:e04987641b57704f408e31f6373ba4138ecf27cb4a165d24aabb6c38fddd0f06
     profiles: [observability]
+    depends_on:
+      storage-init: { condition: service_completed_successfully }
     volumes:
       - ./infra/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./infra/alerts.yml:/etc/prometheus/alerts.yml:ro
       - ./.data/docker/prometheus:/prometheus
     ports: ['127.0.0.1:9090:9090']
+  alertmanager:
+    image: prom/alertmanager:v0.35.0@sha256:e638797febd034838eca8b98cdbd46f951e9bf7f178777aa8669167406a9946c
+    profiles: [observability]
+    restart: unless-stopped
+    depends_on:
+      storage-init: { condition: service_completed_successfully }
+    command: [--config.file=/etc/alertmanager/alertmanager.yml,--storage.path=/alertmanager,--cluster.listen-address=]
+    volumes:
+      - ./.data/observability/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
+      - ./.data/docker/alertmanager:/alertmanager
+    ports: ['127.0.0.1:9093:9093']
+  grafana:
+    image: grafana/grafana:13.3.1@sha256:0615ec4fbd4072004b7d86b46ded63013a74b7d6eb1119273dd89e8fa25c13cf
+    profiles: [observability]
+    restart: unless-stopped
+    depends_on:
+      storage-init: { condition: service_completed_successfully }
+      prometheus: { condition: service_started }
+    environment:
+      GF_SECURITY_ADMIN_USER: owner
+      GF_SECURITY_ADMIN_PASSWORD__FILE: /run/secrets/grafana-password
+      GF_USERS_ALLOW_SIGN_UP: 'false'
+      GF_AUTH_ANONYMOUS_ENABLED: 'false'
+      GF_ANALYTICS_REPORTING_ENABLED: 'false'
+      GF_ANALYTICS_CHECK_FOR_UPDATES: 'false'
+      GF_PLUGINS_PREINSTALL_DISABLED: 'true'
+    volumes:
+      - ./.data/docker/grafana:/var/lib/grafana
+      - ./infra/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./infra/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - ./.data/observability/grafana-password:/run/secrets/grafana-password:ro
+    ports: ['127.0.0.1:3001:3000']

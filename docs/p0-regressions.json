@@ -1,0 +1,161 @@
+{
+  "date": "2026-11-07",
+  "browser": "Chromium",
+  "passed": true,
+  "checks": 83,
+  "suites": [
+    {
+      "suite": "p0",
+      "checks": 7,
+      "passed": true,
+      "uncaughtBrowserErrors": 0,
+      "runTime": "2026-11-07T11:50:39.485Z",
+      "localEvidence": ".cache/p0-verification/results.json",
+      "checksPassed": [
+        "Standalone backwards arrow renders its head, transforms, exports, syncs and reloads",
+        "Offscreen shapes, lines, arrows, connectors and selected objects unmount during pan",
+        "Touch pinch zooms around its midpoint without drawing and single-finger pen still works",
+        "Owner changes an existing member to viewer and back while both stay on the board",
+        "Offline and online edits to the same stroke retain both choices and resolve for both clients",
+        "Cached board reopens during outage or throttling while the browser reports online",
+        "An explicit board denial does not restore stale cached edit access"
+      ]
+    },
+    {
+      "suite": "canvas",
+      "checks": 37,
+      "passed": true,
+      "uncaughtBrowserErrors": 0,
+      "runTime": "2026-11-07T11:45:42.608Z",
+      "localEvidence": ".cache/canvas-audit/results.json",
+      "checksPassed": [
+        "Rectangle preset/custom fill and stroke visibly render",
+        "Color undo/redo restores just the color change",
+        "Shape label color is independent of fill",
+        "Text color changes visibly, during editing, and in SVG",
+        "Sticky note uses chosen fill when created and recolored",
+        "Pen palette changes the visible stroke, not an unused fill",
+        "Multi-selection applies the visible color to each kind",
+        "Colors synchronize to another user and survive reload",
+        "Offline color edits reconnect and persist",
+        "Mobile style controls change the selected color",
+        "Draw Rectangle",
+        "Draw Ellipse",
+        "Draw Decision",
+        "Draw Rounded",
+        "Draw Start / end",
+        "Draw Input / output",
+        "Draw Database",
+        "Draw Document",
+        "Draw Triangle",
+        "Draw Line",
+        "Object eraser removes a shape",
+        "Move, resize, and rotate a shape",
+        "Shift multi-select and move",
+        "Marquee selection",
+        "Duplicate, copy/paste, and delete shortcuts",
+        "Bring to front and send to back",
+        "Thickness and opacity",
+        "Text label editing, size, bold, italic, and alignment",
+        "Snap to grid when creating and moving shapes",
+        "Zoom buttons, wheel zoom, hand pan, space pan, fit",
+        "Connect nodes, routing, anchors, and connector stroke color",
+        "Connectors follow moved nodes and detach when deleted",
+        "Line can be moved by dragging",
+        "Pen resizing scales the visible stroke",
+        "SVG preserves database silhouettes",
+        "SVG includes connector labels and opacity",
+        "PNG and JSON export produce usable files"
+      ]
+    },
+    {
+      "suite": "canvasEdges",
+      "checks": 10,
+      "passed": true,
+      "uncaughtBrowserErrors": 0,
+      "runTime": "2026-11-07T11:46:17.053Z",
+      "localEvidence": ".cache/canvas-audit/edge-results.json",
+      "checksPassed": [
+        "Choosing a drawing tool edits its default color without recoloring the old selection",
+        "Multiple selected shapes resize and rotate",
+        "Larger standalone text remains visible after changing font size",
+        "Line resize changes saved endpoints",
+        "Fit to content includes lines drawn backwards",
+        "Connector label bold/italic changes rendered text",
+        "Connector label editing opens over the label",
+        "Copy and paste across canvases in one tab",
+        "Viewer cannot change canvas colors",
+        "Keyboard shortcut help opens and closes"
+      ]
+    },
+    {
+      "suite": "canvasRepairs",
+      "checks": 7,
+      "passed": true,
+      "uncaughtBrowserErrors": 0,
+      "runTime": "2026-11-07T11:50:40.741Z",
+      "localEvidence": ".cache/canvas-fixes-verification/results.json",
+      "checksPassed": [
+        "Line drag, resize, undo/redo and reload persist and synchronize",
+        "Line rotation is saved as actual endpoints and survives reload",
+        "Horizontal, vertical, and backward lines can resize and move",
+        "Pen resizing scales every point, matches rendered pixels, and persists",
+        "Connector bold/italic and left/right alignment visibly render and sync",
+        "SVG preserves specialized paths, curves, labels, opacity and measured wrapping",
+        "Fit includes actual backward-line and rotated-shape pixels"
+      ]
+    },
+    {
+      "suite": "threeEditors",
+      "checks": 10,
+      "passed": true,
+      "uncaughtBrowserErrors": 0,
+      "runTime": "2026-11-07T11:46:35.704Z",
+      "localEvidence": ".cache/three-user-verification/results.json",
+      "checksPassed": [
+        "Three separate accounts and isolated browser stores",
+        "Three editors join one real board and see three-person presence",
+        "Three rounds of overlapping rectangle, ellipse and pen drawing converge",
+        "Three simultaneous color changes reach every canvas",
+        "Three simultaneous object drags propagate to all users",
+        "Three people edit the same object in parallel without losing fields",
+        "Three users type concurrently into the same Y.Text label",
+        "All three cursors and selections are relayed live",
+        "One offline user reloads while two teammates keep editing, then all three merge",
+        "All three reload and recover identical saved canvases"
+      ]
+    },
+    {
+      "suite": "homepageInvitations",
+      "checks": 4,
+      "passed": true,
+      "uncaughtBrowserErrors": 0,
+      "runTime": null,
+      "localEvidence": ".cache/home-invitations-verification/results.json",
+      "checksPassed": [
+        "Public homepage, desktop/mobile layout, sign-in/signup routes and create-canvas intent through registration",
+        "Pre-signup email invitation persists across reload; accepting grants access and joins the real collaborative canvas",
+        "New invitations pop up automatically while editing another canvas, and decline removes them without granting access",
+        "Owner cancellation clears the recipient badge; no uncaught browser errors"
+      ]
+    },
+    {
+      "suite": "offlineSmoke",
+      "checks": 8,
+      "passed": true,
+      "uncaughtBrowserErrors": 0,
+      "runTime": null,
+      "localEvidence": ".cache/verification/browser-results.json",
+      "checksPassed": [
+        "Account registration and dashboard",
+        "Invite acceptance and two-user presence",
+        "Canvas edit delivered to another browser",
+        "Offline refresh restores the app shell and unsynced IndexedDB edits",
+        "Offline editing and automatic reconnect convergence",
+        "Reload restores durable board",
+        "Revoked offline access rejects upload and preserves an exportable local copy",
+        "Mobile canvas layout and zero uncaught browser errors"
+      ]
+    }
+  ]
+}

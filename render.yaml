@@ -1,0 +1,38 @@
+# Single free web service: API, WebSockets and the React build share one origin.
+# Read docs/free-tier-deployment.md before deploying; account setup is required.
+services:
+  - type: web
+    name: syncteam
+    runtime: node
+    plan: free
+    region: singapore
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm run start:free
+    healthCheckPath: /readyz
+    envVars:
+      - key: NODE_VERSION
+        value: 22.23.4
+      - key: NODE_ENV
+        value: production
+      - key: HOST
+        value: 0.0.0.0
+      - key: TRUST_PROXY
+        value: loopback, uniquelocal
+      - key: JWT_SECRET
+        generateValue: true
+      - key: HOST_METRICS_TOKEN
+        generateValue: true
+      - key: MONGODB_URI
+        sync: false
+      - key: ADMIN_SETUP_HASH
+        sync: false
+      - key: CANVAS_ASSET_STORE
+        value: mongodb
+      - key: REDIS_URL
+        value: ''
+      - key: REQUIRE_EMAIL_VERIFICATION
+        value: '1'
+      - key: BREVO_API_KEY
+        sync: false
+      - key: INVITE_FROM
+        sync: false

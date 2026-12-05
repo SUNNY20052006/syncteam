@@ -1,0 +1,670 @@
+{
+  "recordedAt": "2026-11-28T07:52:56.625Z",
+  "scope": "One local compact production HTTPS host and authenticated MongoDB 7.0.24 replica set. No public deployment, Atlas, Internet delay, physical display scanout or CPU cgroup. Host CPU/RSS include all its worker threads and exclude databases, browsers, proxy and generator.",
+  "machine": {
+    "cpu": "12th Gen Intel(R) Core(TM) i5-1235U",
+    "memory": 16850198528,
+    "node": "v22.23.4"
+  },
+  "comparison": "Preserved earlier baseline followed by three independent new 15-minute trials. Same local machine and workload; different run times/dates, not interleaved, hosted or CPU-cgroup constrained. Baseline collection stopped before durable replay after its missing-observation failure; its synthetic 20-second timeout penalties are not measured maximum latencies.",
+  "workload": {
+    "editors": 3,
+    "objects": 200,
+    "aggregateNativePositionEditsPerSecond": 6,
+    "secondsPerTrial": 900,
+    "metricsSampleIntervalMs": 5000,
+    "operational": "Password login and encrypted reset-email outbox during editing; HTTPS provider response mocked, no external email."
+  },
+  "before": {
+    "observations": 10800,
+    "meanMs": 381.1131712962963,
+    "p50Ms": 354.550537109375,
+    "p95Ms": 456.33251953125,
+    "p99Ms": 765.949462890625,
+    "maxMs": 20000
+  },
+  "after": {
+    "observations": 32400,
+    "meanMs": 303.76019993158036,
+    "p50Ms": 302.8935546875,
+    "p95Ms": 428.6064453125,
+    "p99Ms": 449.864501953125,
+    "maxMs": 648.725830078125
+  },
+  "p95ImprovementPercent": 6.075848867231847,
+  "uncertainty": {
+    "method": "300 deterministic five-second block bootstrap resamples within trials; approximate 95% percentile intervals, conditional on this local workload. Does not estimate public Internet/host variability.",
+    "p95": {
+      "lowerMs": 427.289306640625,
+      "upperMs": 429.731201171875
+    },
+    "p99": {
+      "lowerMs": 448.875244140625,
+      "upperMs": 451.23486328125
+    },
+    "maximumPairClockErrorBoundMs": 5.4287109375
+  },
+  "trials": [
+    {
+      "label": "before-15m",
+      "hostEntrySha256": "185fa5fbe875852c79c36e91f6ce08a986e619a787fbd49079c5813f7111ab5e",
+      "startedAt": "2026-11-27T15:59:45.634Z",
+      "finishedAt": "2026-11-27T16:15:33.579Z",
+      "passed": false,
+      "offered": 5400,
+      "planned": 5400,
+      "observations": 10800,
+      "missing": 23,
+      "latency": {
+        "samples": 10800,
+        "meanMs": 381.1131712962963,
+        "p50Ms": 354.550537109375,
+        "p95Ms": 456.33251953125,
+        "p99Ms": 765.949462890625,
+        "maxMs": 20000
+      },
+      "averageCpuCores": 0.21311628182649772,
+      "peakApplicationRssMiB": 188.73828125,
+      "databaseUnitsPerSecond": 38.53298229199203,
+      "maximumGeneratorLatenessMs": 279.2418666665908,
+      "offeringElapsedMs": 899924.8563999999,
+      "operational": {
+        "enabled": true,
+        "attempted": 12,
+        "completed": 12,
+        "scope": "Password login and encrypted password-reset email outbox; HTTPS provider response mocked in the isolated child host. No external email is sent."
+      },
+      "transports": [
+        {
+          "inflight": 1,
+          "maximum": 2,
+          "sent": 1799,
+          "acknowledged": 1798,
+          "errors": [],
+          "ready": 1
+        },
+        {
+          "inflight": 1,
+          "maximum": 2,
+          "sent": 1797,
+          "acknowledged": 1796,
+          "errors": [],
+          "ready": 1
+        },
+        {
+          "inflight": 0,
+          "maximum": 1,
+          "sent": 1795,
+          "acknowledged": 1795,
+          "errors": [],
+          "ready": 1
+        }
+      ],
+      "stageTotals": {
+        "syncteam_stage_seconds_sum{stage=\"database_pool_wait\"}": 3.324999999999788,
+        "syncteam_stage_seconds_count{stage=\"database_pool_wait\"}": 34612,
+        "syncteam_stage_seconds_sum{stage=\"queue\"}": 1012.4211096999976,
+        "syncteam_stage_seconds_count{stage=\"queue\"}": 5392,
+        "syncteam_stage_seconds_sum{stage=\"authorization\"}": 19.551454800001082,
+        "syncteam_stage_seconds_count{stage=\"authorization\"}": 2653,
+        "syncteam_stage_seconds_sum{stage=\"encoding\"}": 15.810268699999305,
+        "syncteam_stage_seconds_count{stage=\"encoding\"}": 2653,
+        "syncteam_stage_seconds_sum{stage=\"validation\"}": 58.154132400001224,
+        "syncteam_stage_seconds_count{stage=\"validation\"}": 2653,
+        "syncteam_stage_seconds_sum{stage=\"validation_cpu\"}": 54.27474449999809,
+        "syncteam_stage_seconds_count{stage=\"validation_cpu\"}": 2653,
+        "syncteam_stage_seconds_sum{stage=\"commit\"}": 52.30228989999575,
+        "syncteam_stage_seconds_count{stage=\"commit\"}": 2652,
+        "syncteam_stage_seconds_sum{stage=\"fanout\"}": 21.722118600002418,
+        "syncteam_stage_seconds_count{stage=\"fanout\"}": 2652,
+        "syncteam_batch_messages_sum": 5389,
+        "syncteam_batch_messages_count": 2652
+      },
+      "source": ".cache/render-atlas-before-15m/results.json"
+    },
+    {
+      "label": "after-15m-1",
+      "hostEntrySha256": "e051bc5345c4654ff941107e3769d5f4dca45f0b50b1b1bb2830a0e2eaadde27",
+      "startedAt": "2026-11-28T06:55:06.887Z",
+      "finishedAt": "2026-11-28T07:11:16.030Z",
+      "passed": true,
+      "offered": 5400,
+      "planned": 5400,
+      "observations": 10800,
+      "missing": 0,
+      "latency": {
+        "samples": 10800,
+        "meanMs": 302.78913009078417,
+        "p50Ms": 308.306396484375,
+        "p95Ms": 426.3935546875,
+        "p99Ms": 449.506591796875,
+        "maxMs": 600.928466796875
+      },
+      "averageCpuCores": 0.15429816251193343,
+      "peakApplicationRssMiB": 173.09765625,
+      "databaseUnitsPerSecond": 38.835812844089155,
+      "maximumGeneratorLatenessMs": 17.473600000026636,
+      "offeringElapsedMs": 899949.8531000001,
+      "encodedDocumentBytes": 46223,
+      "operational": {
+        "enabled": true,
+        "attempted": 12,
+        "completed": 12,
+        "scope": "Password login and encrypted password-reset email outbox; HTTPS provider response mocked in the isolated child host. No external email is sent."
+      },
+      "transports": [
+        {
+          "inflight": 0,
+          "maximum": 1,
+          "sent": 1800,
+          "acknowledged": 1800,
+          "errors": [],
+          "ready": 0,
+          "socketSerial": 1,
+          "closes": [],
+          "renewals": 1
+        },
+        {
+          "inflight": 0,
+          "maximum": 1,
+          "sent": 1800,
+          "acknowledged": 1800,
+          "errors": [],
+          "ready": 0,
+          "socketSerial": 1,
+          "closes": [],
+          "renewals": 1
+        },
+        {
+          "inflight": 0,
+          "maximum": 1,
+          "sent": 1800,
+          "acknowledged": 1800,
+          "errors": [],
+          "ready": 0,
+          "socketSerial": 1,
+          "closes": [],
+          "renewals": 1
+        }
+      ],
+      "gates": {
+        "subsecond": true,
+        "engineeringTarget": true,
+        "cpu": false,
+        "memory": true,
+        "database": true,
+        "complete": true
+      },
+      "durableReplayAndRestart": true,
+      "stageTotals": {
+        "syncteam_stage_seconds_sum{stage=\"database_pool_wait\"}": 3.1439999999997843,
+        "syncteam_stage_seconds_count{stage=\"database_pool_wait\"}": 34885,
+        "syncteam_stage_seconds_sum{stage=\"queue\"}": 944.6547749999968,
+        "syncteam_stage_seconds_count{stage=\"queue\"}": 5400,
+        "syncteam_stage_seconds_sum{stage=\"authorization\"}": 17.41585579999932,
+        "syncteam_stage_seconds_count{stage=\"authorization\"}": 2690,
+        "syncteam_stage_seconds_sum{stage=\"encoding\"}": 0,
+        "syncteam_stage_seconds_count{stage=\"encoding\"}": 0,
+        "syncteam_stage_seconds_sum{stage=\"validation\"}": 18.224362999997805,
+        "syncteam_stage_seconds_count{stage=\"validation\"}": 2690,
+        "syncteam_stage_seconds_sum{stage=\"validation_cpu\"}": 12.134000000000038,
+        "syncteam_stage_seconds_count{stage=\"validation_cpu\"}": 2690,
+        "syncteam_stage_seconds_sum{stage=\"commit\"}": 51.07120139999968,
+        "syncteam_stage_seconds_count{stage=\"commit\"}": 2690,
+        "syncteam_stage_seconds_sum{stage=\"fanout\"}": 21.89457399999924,
+        "syncteam_stage_seconds_count{stage=\"fanout\"}": 2690,
+        "syncteam_batch_messages_sum": 5400,
+        "syncteam_batch_messages_count": 2690
+      },
+      "source": ".cache/render-atlas-after-15m-1/results.json"
+    },
+    {
+      "label": "after-15m-2",
+      "hostEntrySha256": "e051bc5345c4654ff941107e3769d5f4dca45f0b50b1b1bb2830a0e2eaadde27",
+      "startedAt": "2026-11-28T07:11:18.757Z",
+      "finishedAt": "2026-11-28T07:27:27.069Z",
+      "passed": true,
+      "offered": 5400,
+      "planned": 5400,
+      "observations": 10800,
+      "missing": 0,
+      "latency": {
+        "samples": 10800,
+        "meanMs": 305.3662498417607,
+        "p50Ms": 301.33544921875,
+        "p95Ms": 429.475341796875,
+        "p99Ms": 448.9892578125,
+        "maxMs": 646.289306640625
+      },
+      "averageCpuCores": 0.16037781362648523,
+      "peakApplicationRssMiB": 177.7265625,
+      "databaseUnitsPerSecond": 38.85068331616784,
+      "maximumGeneratorLatenessMs": 18.674233333353186,
+      "offeringElapsedMs": 899922.6971,
+      "encodedDocumentBytes": 46222,
+      "operational": {
+        "enabled": true,
+        "attempted": 12,
+        "completed": 12,
+        "scope": "Password login and encrypted password-reset email outbox; HTTPS provider response mocked in the isolated child host. No external email is sent."
+      },
+      "transports": [
+        {
+          "inflight": 0,
+          "maximum": 1,
+          "sent": 1800,
+          "acknowledged": 1800,
+          "errors": [],
+          "ready": 0,
+          "socketSerial": 1,
+          "closes": [],
+          "renewals": 1
+        },
+        {
+          "inflight": 0,
+          "maximum": 1,
+          "sent": 1800,
+          "acknowledged": 1800,
+          "errors": [],
+          "ready": 0,
+          "socketSerial": 1,
+          "closes": [],
+          "renewals": 1
+        },
+        {
+          "inflight": 0,
+          "maximum": 1,
+          "sent": 1800,
+          "acknowledged": 1800,
+          "errors": [],
+          "ready": 0,
+          "socketSerial": 1,
+          "closes": [],
+          "renewals": 1
+        }
+      ],
+      "gates": {
+        "subsecond": true,
+        "engineeringTarget": true,
+        "cpu": false,
+        "memory": true,
+        "database": true,
+        "complete": true
+      },
+      "durableReplayAndRestart": true,
+      "stageTotals": {
+        "syncteam_stage_seconds_sum{stage=\"database_pool_wait\"}": 3.777999999999745,
+        "syncteam_stage_seconds_count{stage=\"database_pool_wait\"}": 34888,
+        "syncteam_stage_seconds_sum{stage=\"queue\"}": 945.3545102999962,
+        "syncteam_stage_seconds_count{stage=\"queue\"}": 5400,
+        "syncteam_stage_seconds_sum{stage=\"authorization\"}": 18.712956500001066,
+        "syncteam_stage_seconds_count{stage=\"authorization\"}": 2689,
+        "syncteam_stage_seconds_sum{stage=\"encoding\"}": 0,
+        "syncteam_stage_seconds_count{stage=\"encoding\"}": 0,
+        "syncteam_stage_seconds_sum{stage=\"validation\"}": 19.92910390000242,
+        "syncteam_stage_seconds_count{stage=\"validation\"}": 2689,
+        "syncteam_stage_seconds_sum{stage=\"validation_cpu\"}": 12.816000000000045,
+        "syncteam_stage_seconds_count{stage=\"validation_cpu\"}": 2689,
+        "syncteam_stage_seconds_sum{stage=\"commit\"}": 52.25354339999673,
+        "syncteam_stage_seconds_count{stage=\"commit\"}": 2689,
+        "syncteam_stage_seconds_sum{stage=\"fanout\"}": 22.92871460000085,
+        "syncteam_stage_seconds_count{stage=\"fanout\"}": 2689,
+        "syncteam_batch_messages_sum": 5400,
+        "syncteam_batch_messages_count": 2689
+      },
+      "source": ".cache/render-atlas-after-15m-2/results.json"
+    },
+    {
+      "label": "after-15m-3",
+      "hostEntrySha256": "e051bc5345c4654ff941107e3769d5f4dca45f0b50b1b1bb2830a0e2eaadde27",
+      "startedAt": "2026-11-28T07:27:29.102Z",
+      "finishedAt": "2026-11-28T07:43:36.025Z",
+      "passed": true,
+      "offered": 5400,
+      "planned": 5400,
+      "observations": 10800,
+      "missing": 0,
+      "latency": {
+        "samples": 10800,
+        "meanMs": 303.12521986219616,
+        "p50Ms": 302.174072265625,
+        "p95Ms": 429.705322265625,
+        "p99Ms": 451.174072265625,
+        "maxMs": 648.725830078125
+      },
+      "averageCpuCores": 0.15647648851546272,
+      "peakApplicationRssMiB": 177.234375,
+      "databaseUnitsPerSecond": 38.85499869435019,
+      "maximumGeneratorLatenessMs": 53.41673333325889,
+      "offeringElapsedMs": 899941.9512,
+      "encodedDocumentBytes": 46220,
+      "operational": {
+        "enabled": true,
+        "attempted": 12,
+        "completed": 12,
+        "scope": "Password login and encrypted password-reset email outbox; HTTPS provider response mocked in the isolated child host. No external email is sent."
+      },
+      "transports": [
+        {
+          "inflight": 0,
+          "maximum": 1,
+          "sent": 1800,
+          "acknowledged": 1800,
+          "errors": [],
+          "ready": 0,
+          "socketSerial": 1,
+          "closes": [],
+          "renewals": 1
+        },
+        {
+          "inflight": 0,
+          "maximum": 1,
+          "sent": 1800,
+          "acknowledged": 1800,
+          "errors": [],
+          "ready": 0,
+          "socketSerial": 1,
+          "closes": [],
+          "renewals": 1
+        },
+        {
+          "inflight": 0,
+          "maximum": 1,
+          "sent": 1800,
+          "acknowledged": 1800,
+          "errors": [],
+          "ready": 0,
+          "socketSerial": 1,
+          "closes": [],
+          "renewals": 1
+        }
+      ],
+      "gates": {
+        "subsecond": true,
+        "engineeringTarget": true,
+        "cpu": false,
+        "memory": true,
+        "database": true,
+        "complete": true
+      },
+      "durableReplayAndRestart": true,
+      "stageTotals": {
+        "syncteam_stage_seconds_sum{stage=\"database_pool_wait\"}": 3.1379999999998023,
+        "syncteam_stage_seconds_count{stage=\"database_pool_wait\"}": 34892,
+        "syncteam_stage_seconds_sum{stage=\"queue\"}": 942.8541342999972,
+        "syncteam_stage_seconds_count{stage=\"queue\"}": 5400,
+        "syncteam_stage_seconds_sum{stage=\"authorization\"}": 18.159960600001448,
+        "syncteam_stage_seconds_count{stage=\"authorization\"}": 2689,
+        "syncteam_stage_seconds_sum{stage=\"encoding\"}": 0,
+        "syncteam_stage_seconds_count{stage=\"encoding\"}": 0,
+        "syncteam_stage_seconds_sum{stage=\"validation\"}": 18.91233380000105,
+        "syncteam_stage_seconds_count{stage=\"validation\"}": 2689,
+        "syncteam_stage_seconds_sum{stage=\"validation_cpu\"}": 11.421000000000024,
+        "syncteam_stage_seconds_count{stage=\"validation_cpu\"}": 2689,
+        "syncteam_stage_seconds_sum{stage=\"commit\"}": 51.2131268999987,
+        "syncteam_stage_seconds_count{stage=\"commit\"}": 2689,
+        "syncteam_stage_seconds_sum{stage=\"fanout\"}": 22.392803900001102,
+        "syncteam_stage_seconds_count{stage=\"fanout\"}": 2689,
+        "syncteam_batch_messages_sum": 5400,
+        "syncteam_batch_messages_count": 2689
+      },
+      "source": ".cache/render-atlas-after-15m-3/results.json"
+    }
+  ],
+  "gates": {
+    "localSubsecond": true,
+    "engineeringTarget": true,
+    "sustained": true,
+    "cpu": false,
+    "memory": true,
+    "databaseDiagnostic": true,
+    "durable": true,
+    "hosted": false
+  },
+  "additionalChecks": {
+    "fixedDefaultLatency": {
+      "passed": true,
+      "durationSeconds": 60,
+      "configuration": {
+        "SYNC_VALIDATION_CACHE": "1",
+        "SYNC_VALIDATION_WORKERS": "1",
+        "SYNC_ADAPTIVE_BATCHING": "0",
+        "SYNC_BATCH_DELAY_MS": "250"
+      },
+      "offered": 360,
+      "observations": 720,
+      "missing": 0,
+      "latency": {
+        "samples": 720,
+        "meanMs": 315.6380445692274,
+        "p50Ms": 315.03662109375,
+        "p95Ms": 439.085205078125,
+        "p99Ms": 464.014892578125,
+        "maxMs": 499.38525390625
+      },
+      "durableReplayAndRestart": true,
+      "source": ".cache/render-atlas-default-profile/results.json"
+    },
+    "mixedEditing": {
+      "passed": true,
+      "checks": [
+        {
+          "name": "Three separate accounts and isolated browser stores",
+          "passed": true,
+          "durationMs": 2939
+        },
+        {
+          "name": "Three editors join one real board and see three-person presence",
+          "passed": true,
+          "durationMs": 3832
+        },
+        {
+          "name": "Three rounds of overlapping rectangle, ellipse and pen drawing converge",
+          "passed": true,
+          "durationMs": 25973
+        },
+        {
+          "name": "Three simultaneous color changes reach every canvas",
+          "passed": true,
+          "durationMs": 856
+        },
+        {
+          "name": "Three simultaneous object drags propagate to all users",
+          "passed": true,
+          "durationMs": 3137
+        },
+        {
+          "name": "Three people edit the same object in parallel without losing fields",
+          "passed": true,
+          "durationMs": 1340
+        },
+        {
+          "name": "Three users type concurrently into the same Y.Text label",
+          "passed": true,
+          "durationMs": 5231
+        },
+        {
+          "name": "All three cursors and selections are relayed live",
+          "passed": true,
+          "durationMs": 590
+        },
+        {
+          "name": "One offline user reloads while two teammates keep editing, then all three merge",
+          "passed": true,
+          "durationMs": 9647
+        },
+        {
+          "name": "All three reload and recover identical saved canvases",
+          "passed": true,
+          "durationMs": 4419
+        }
+      ],
+      "offeredInput": {
+        "drawCalls": 12,
+        "penStrokes": 3,
+        "pointerMoves": 1440,
+        "penPointerMoves": 360,
+        "concurrentTextCharacters": 1152
+      },
+      "curvedPen": false,
+      "finalObjectCount": 12,
+      "finalPenPoints": [
+        {
+          "id": "7fcbb12c-2ccc-4b8c-b2dd-0f7aac23ab41",
+          "retainedPoints": 2
+        },
+        {
+          "id": "b0988b61-9116-4efe-b133-fce944681e8d",
+          "retainedPoints": 2
+        },
+        {
+          "id": "7ff4e8cb-fe45-432a-ad01-00685247768b",
+          "retainedPoints": 2
+        }
+      ],
+      "finalJsonBytes": 5359,
+      "finalStateHashes": [
+        "23955d9103be271ddf34b331d204682b93f133033e3bc493c284a04c1787922e",
+        "23955d9103be271ddf34b331d204682b93f133033e3bc493c284a04c1787922e",
+        "23955d9103be271ddf34b331d204682b93f133033e3bc493c284a04c1787922e"
+      ],
+      "errors": []
+    },
+    "denseCurvedPen": {
+      "passed": true,
+      "checks": [
+        {
+          "name": "Three separate accounts and isolated browser stores",
+          "passed": true,
+          "durationMs": 1731
+        },
+        {
+          "name": "Three editors join one real board and see three-person presence",
+          "passed": true,
+          "durationMs": 2405
+        },
+        {
+          "name": "Three rounds of overlapping rectangle, ellipse and pen drawing converge",
+          "passed": true,
+          "durationMs": 22762
+        },
+        {
+          "name": "Three simultaneous color changes reach every canvas",
+          "passed": true,
+          "durationMs": 875
+        },
+        {
+          "name": "Three simultaneous object drags propagate to all users",
+          "passed": true,
+          "durationMs": 2627
+        },
+        {
+          "name": "Three people edit the same object in parallel without losing fields",
+          "passed": true,
+          "durationMs": 1186
+        },
+        {
+          "name": "Three users type concurrently into the same Y.Text label",
+          "passed": true,
+          "durationMs": 4971
+        },
+        {
+          "name": "All three cursors and selections are relayed live",
+          "passed": true,
+          "durationMs": 418
+        },
+        {
+          "name": "One offline user reloads while two teammates keep editing, then all three merge",
+          "passed": true,
+          "durationMs": 11370
+        },
+        {
+          "name": "All three reload and recover identical saved canvases",
+          "passed": true,
+          "durationMs": 2442
+        }
+      ],
+      "offeredInput": {
+        "drawCalls": 12,
+        "penStrokes": 3,
+        "pointerMoves": 1440,
+        "penPointerMoves": 360,
+        "concurrentTextCharacters": 1152
+      },
+      "curvedPen": true,
+      "finalObjectCount": 12,
+      "finalPenPoints": [
+        {
+          "id": "5f6027af-9d03-46ea-b60a-03243018975f",
+          "retainedPoints": 42
+        },
+        {
+          "id": "9080c233-fb21-435f-a17e-d38c56842924",
+          "retainedPoints": 42
+        },
+        {
+          "id": "52e74a82-7c29-4169-8c36-ed46b7cb26e4",
+          "retainedPoints": 42
+        }
+      ],
+      "finalJsonBytes": 9328,
+      "finalStateHashes": [
+        "5824851e1e65927d6ffe4e2e162d802226d2df47cbbd5cf58104743e704e6c72",
+        "5824851e1e65927d6ffe4e2e162d802226d2df47cbbd5cf58104743e704e6c72",
+        "5824851e1e65927d6ffe4e2e162d802226d2df47cbbd5cf58104743e704e6c72"
+      ],
+      "errors": []
+    },
+    "imageAndReconnect": {
+      "passed": true,
+      "checks": [
+        "Three real browser accounts: concurrent editing, Y.Text, offline reload/reconnect, durable reload",
+        "All offered protocol edits acknowledged and converged with durable MongoDB replay",
+        "Hard process restart retained authenticated image retrieval and durable canvas objects without a persistent app disk"
+      ],
+      "image": {
+        "width": 1000,
+        "height": 1000,
+        "encodedBytes": 4002288,
+        "uploadPeakRssMiB": 188,
+        "restartPeakRssMiB": 162.86328125
+      },
+      "reconnectedAfterRestart": 3,
+      "peakApplicationRssMiB": 188,
+      "protocol": [
+        {
+          "offered": 360,
+          "acknowledged": 360,
+          "pendingImmediatelyAfterOffering": 1,
+          "allAcknowledgedAfterDrain": true
+        }
+      ],
+      "errors": []
+    },
+    "requiredVerificationAccount": {
+      "passed": true,
+      "checks": [
+        "Required verification creates no authenticated session",
+        "Reload and direct dashboard navigation cannot bypass pending verification",
+        "Warm offline shell reload retains the visible code-entry form",
+        "Correct password still requires a code for an unverified account",
+        "Wrong codes fail and a real cooldown-protected resend replaces the previous code",
+        "Emailed code completes unverified sign-in and opens the dashboard automatically",
+        "Verified account signs in using secure HttpOnly cookies",
+        "Forgot password opens a code box; wrong codes fail and a valid reset signs in automatically",
+        "Password recovery revokes old sessions and rejects the old password",
+        "Password reset proof cannot be replayed",
+        "Verification preserves the requested create-canvas destination",
+        "Standalone resend page accepts the emailed code and password in another browser"
+      ],
+      "errors": [],
+      "deployment": "compact",
+      "scope": "Real browser + one compact production host + secure loopback SMTP. No external email provider or OAuth provider account used."
+    }
+  },
+  "limitations": [
+    "No deployment performed. Render CPU quota, Atlas version/latency/throttling, Internet RTT and real HTTPS-email delivery remain unmeasured.",
+    "Warm small-board acceptance is separate from sleep/cold start, failover, large catch-up, the historical heavy workload and large-board rendering.",
+    "Bootstrap intervals and sampled RSS are measurements of this experiment, not worst-case guarantees."
+  ]
+}

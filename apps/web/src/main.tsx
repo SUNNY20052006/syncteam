@@ -1,3 +1,4 @@
+import { FormField, ErrorNotice } from './form-controls';
 import React, { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import {
@@ -9,30 +10,77 @@ import {
   Clock3,
   Archive,
   LogOut,
-  ChevronDown,
   MoreHorizontal,
   Shapes,
   Loader2,
   Check,
 } from 'lucide-react';
-import { api, refresh, setToken, type User, type Board } from './api';
+import { api, refresh, setToken, readCache, isUnavailable, type User, type Board } from './api';
 import { Editor } from './Editor';
 import { Logo } from './Logo';
 import { Home } from './Home';
+import { Admin } from './Admin';
+import { BoardThumbnail } from './BoardThumbnail';
+import { Guest } from './Guest';
+import { Account, ProviderButtons } from './Account';
+import { ForgotPassword } from './ForgotPassword';
+import {
+  VerifyEmail,
+  readPendingVerification,
+  savePendingVerification,
+  type PendingVerification,
+} from './VerifyEmail';
 import { InvitationsProvider, InvitationsButton } from './Invitations';
 import './styles.css';
 import './home.css';
 import './invitations.css';
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
-  void navigator.serviceWorker.register('/sw.js').catch(() => {
-    /* Offline persistence still retains the document if shell caching is unavailable. */
+  const hadController = !!navigator.serviceWorker.controller;
+  let refreshingShell = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (
+      hadController &&
+      !refreshingShell &&
+      [
+        '/signin',
+        '/signup',
+        '/verify-email',
+        '/resend-verification',
+        '/forgot-password',
+        '/reset-password',
+      ].includes(location.pathname)
+    ) {
+      refreshingShell = true;
+      location.reload();
+    }
   });
+  void navigator.serviceWorker
+    .register('/sw.js')
+    .then((registration) => registration.update())
+    .catch(() => {
+      /* Offline persistence still retains the document if shell caching is unavailable. */
+    });
 }
 function App() {
+  const [pending, setPending] = useState<PendingVerification | null>(readPendingVerification);
+  function pendingVerification(value: PendingVerification | null) {
+    savePendingVerification(value);
+    setPending(value);
+  }
   const [user, setUser] = useState<User | null>(null),
     [loading, setLoading] = useState(true),
     [route, setRoute] = useState(location.pathname + location.search);
   const path = route.split('?')[0];
+  useEffect(() => {
+    if (!user || !path.startsWith('/board/')) return;
+    const key = `syncteam-recent:${user.id}`;
+    const id = path.split('/')[2];
+    const opened = readCache<string[]>(key) ?? [];
+    localStorage.setItem(
+      key,
+      JSON.stringify([id, ...opened.filter((item) => item !== id)].slice(0, 100)),
+    );
+  }, [user, path]);
   function navigate(url: string) {
     history.pushState(null, '', url);
     setRoute(location.pathname + location.search);
@@ -40,19 +88,28 @@ function App() {
   useEffect(() => {
     const onPop = () => setRoute(location.pathname + location.search);
     window.addEventListener('popstate', onPop);
-    refresh().then((u) => {
-      if (!u && !navigator.onLine) {
-        try {
-          u = JSON.parse(localStorage.getItem('syncteam-user') ?? 'null');
-        } catch {
-          /* No offline identity yet. */
-        }
-      }
-      setUser(u);
-      setLoading(false);
-    });
+    refresh()
+      .then((u) => {
+        if (!u) localStorage.removeItem('syncteam-user');
+        setUser(u);
+      })
+      .catch((error) => {
+        if (isUnavailable(error)) setUser(readCache<User>('syncteam-user'));
+      })
+      .finally(() => setLoading(false));
     return () => window.removeEventListener('popstate', onPop);
   }, []);
+  useEffect(() => {
+    if (!user?.id) return;
+    const heartbeat = () => void api('/presence', { method: 'POST' }).catch(() => {});
+    heartbeat();
+    const timer = setInterval(heartbeat, 20_000);
+    window.addEventListener('online', heartbeat);
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener('online', heartbeat);
+    };
+  }, [user?.id]);
   async function logout() {
     await api('/auth/logout', { method: 'POST' });
     setToken('');
@@ -69,17 +126,65 @@ function App() {
       </div>
     );
   const requested = new URLSearchParams(route.split('?')[1] ?? '').get('next') ?? '/dashboard';
-  const destination = /^\/(?:dashboard|create|board\/[a-zA-Z0-9-]+|invite\/[a-zA-Z0-9_-]+)$/.test(
-    requested,
-  )
-    ? requested
-    : '/dashboard';
+  const destination =
+    /^\/(?:dashboard|account|create|board\/[a-zA-Z0-9-]+|invite\/[a-zA-Z0-9_-]+)$/.test(requested)
+      ? requested
+      : '/dashboard';
   const protectedPath =
     path.startsWith('/board/') ||
     path.startsWith('/invite/') ||
-    ['/dashboard', '/create'].includes(path);
+    ['/dashboard', '/create', '/account'].includes(path);
   let content: React.ReactNode;
-  if (path === '/' || (!user && !protectedPath && !['/signup', '/signin'].includes(path)))
+  if (
+    ['/verify-email', '/resend-verification', '/reset-password'].includes(path) ||
+    (pending && !user?.emailVerified && !['/forgot-password', '/reset-password'].includes(path))
+  )
+    content = (
+      <VerifyEmail
+        key={path === '/reset-password' || pending?.purpose === 'reset' ? 'reset' : 'verify'}
+        mode={path === '/reset-password' || pending?.purpose === 'reset' ? 'reset' : 'verify'}
+        pending={pending}
+        onSent={(email) => {
+          const purpose =
+            path === '/reset-password' || pending?.purpose === 'reset' ? 'reset' : 'verify';
+          pendingVerification({
+            email,
+            next: pending?.next ?? destination,
+            sentAt: Date.now(),
+            purpose,
+            canSignIn: pending?.email === email && pending?.canSignIn,
+          });
+          navigate(
+            `/${purpose === 'reset' ? 'reset-password' : 'verify-email'}?next=${encodeURIComponent(pending?.next ?? destination)}`,
+          );
+        }}
+        onComplete={(result) => {
+          setToken(result.accessToken);
+          localStorage.setItem('syncteam-user', JSON.stringify(result.user));
+          pendingVerification(null);
+          setUser(result.user);
+          navigate(pending?.next ?? destination);
+        }}
+        onBack={() => {
+          pendingVerification(null);
+          navigate('/signin');
+        }}
+      />
+    );
+  else if (path === '/forgot-password')
+    content = (
+      <ForgotPassword
+        onSent={(email) => {
+          pendingVerification({ email, next: destination, sentAt: Date.now(), purpose: 'reset' });
+          navigate(`/reset-password?next=${encodeURIComponent(destination)}`);
+        }}
+        onBack={() => {
+          pendingVerification(null);
+          navigate('/signin');
+        }}
+      />
+    );
+  else if (path === '/' || (!user && !protectedPath && !['/signup', '/signin'].includes(path)))
     content = <Home user={user} navigate={navigate} />;
   else if (!user) {
     const next = protectedPath ? path : destination;
@@ -88,16 +193,31 @@ function App() {
         key={`${path}:${next}`}
         register={path === '/signup'}
         onHome={() => navigate('/')}
+        onNavigate={navigate}
+        next={next}
         onSwitch={() =>
           navigate(`${path === '/signup' ? '/signin' : '/signup'}?next=${encodeURIComponent(next)}`)
         }
         onLogin={(u) => {
+          pendingVerification(null);
           setUser(u);
           navigate(next);
         }}
+        onVerification={(email, sent, canSignIn) => {
+          pendingVerification({
+            email,
+            next,
+            sentAt: sent ? Date.now() : 0,
+            canSignIn,
+            purpose: 'verify',
+          });
+          navigate(`/verify-email?next=${encodeURIComponent(next)}`);
+        }}
       />
     );
-  } else if (path === '/create')
+  } else if (path === '/account')
+    content = <Account user={user} onBack={() => navigate('/dashboard')} />;
+  else if (path === '/create')
     content = (
       <CreateCanvas
         onCreated={(id) => navigate(`/board/${id}`)}
@@ -116,7 +236,14 @@ function App() {
       />
     );
   else
-    content = <Dashboard user={user} onOpen={(id) => navigate(`/board/${id}`)} onLogout={logout} />;
+    content = (
+      <Dashboard
+        user={user}
+        onOpen={(id) => navigate(`/board/${id}`)}
+        onLogout={logout}
+        onAccount={() => navigate('/account')}
+      />
+    );
   return (
     <InvitationsProvider key={user?.id ?? 'anonymous'} user={user} navigate={navigate}>
       {content}
@@ -170,16 +297,34 @@ function CreateCanvas({
 }
 function Auth({
   onLogin,
+  onVerification,
   register,
   onSwitch,
   onHome,
+  onNavigate,
+  next,
 }: {
   onLogin: (u: User) => void;
+  onVerification: (email: string, sent: boolean, canSignIn: boolean) => void;
   register: boolean;
   onSwitch: () => void;
   onHome: () => void;
+  onNavigate: (path: string) => void;
+  next: string;
 }) {
-  const [error, setError] = useState(''),
+  const oauthErrors: Record<string, string> = {
+    OAUTH_LINK_REQUIRED:
+      'Sign in with your password, then link the provider from Account settings.',
+    OAUTH_STATE_INVALID: 'This sign-in request expired. Please try again.',
+    OAUTH_EMAIL_CHANGED:
+      'Your provider email has changed. Use the verified email linked to your SyncTeam account, or sign in with your password.',
+    EMAIL_UNVERIFIED: 'Verify your email with the sign-in provider first.',
+    OAUTH_PROVIDER_ERROR: 'The sign-in provider could not complete this request. Please try again.',
+    cancelled: 'Sign-in was cancelled.',
+  };
+  const [error, setError] = useState(
+      () => oauthErrors[new URLSearchParams(location.search).get('oauthError') ?? ''] ?? '',
+    ),
     [busy, setBusy] = useState(false);
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -191,6 +336,19 @@ function Auth({
         method: 'POST',
         body: JSON.stringify(data),
       });
+      if (
+        result.verificationRequired ||
+        (!result.accessToken && result.user?.emailVerified === false)
+      ) {
+        onVerification(
+          String(result.email ?? result.user?.email ?? data.email),
+          result.verificationSent === true,
+          result.verificationSession === true,
+        );
+        return;
+      }
+      if (!result.accessToken || !result.user?.id)
+        throw new Error('Sign-in could not be completed. Please try again.');
       setToken(result.accessToken);
       localStorage.setItem('syncteam-user', JSON.stringify(result.user));
       onLogin(result.user);
@@ -251,44 +409,35 @@ function Auth({
           </p>
           <form onSubmit={submit}>
             {register && (
-              <label>
-                Your name
-                <input
-                  name="displayName"
-                  autoComplete="name"
-                  placeholder="Alex Morgan"
-                  maxLength={60}
-                  required
-                />
-              </label>
-            )}
-            <label>
-              Email address
-              <input
-                name="email"
-                type="email"
-                autoComplete="email"
-                placeholder="you@yourteam.com"
+              <FormField
+                label="Your name"
+                name="displayName"
+                autoComplete="name"
+                placeholder="Alex Morgan"
+                maxLength={60}
                 required
               />
-            </label>
-            <label>
-              Password
-              <input
-                name="password"
-                type="password"
-                autoComplete={register ? 'new-password' : 'current-password'}
-                placeholder="At least 10 characters"
-                minLength={10}
-                maxLength={72}
-                required
-              />
-            </label>
-            {error && (
-              <div className="error" role="alert">
-                {error}
-              </div>
             )}
+            <FormField
+              label="Email address"
+              name="email"
+              defaultValue={new URLSearchParams(location.search).get('email') ?? ''}
+              type="email"
+              autoComplete="email"
+              placeholder="you@yourteam.com"
+              required
+            />
+            <FormField
+              label="Password"
+              name="password"
+              type="password"
+              autoComplete={register ? 'new-password' : 'current-password'}
+              placeholder="At least 10 characters"
+              minLength={10}
+              maxLength={72}
+              required
+            />
+            <ErrorNotice as="div">{error}</ErrorNotice>
             <button className="button primary" disabled={busy}>
               {busy ? (
                 <Loader2 size={17} className="spin" />
@@ -300,6 +449,18 @@ function Auth({
               <ArrowRight size={17} />
             </button>
           </form>
+          <ProviderButtons next={next} />
+          {!register && (
+            <button className="button secondary" onClick={() => onNavigate('/forgot-password')}>
+              Forgot password?
+            </button>
+          )}
+          <button
+            className="button secondary"
+            onClick={() => onNavigate(`/resend-verification?next=${encodeURIComponent(next)}`)}
+          >
+            Resend verification email
+          </button>
           <p className="auth-switch">
             {register ? 'Already part of a team?' : 'New around here?'}{' '}
             <button onClick={onSwitch}>{register ? 'Sign in' : 'Create an account'}</button>
@@ -342,17 +503,22 @@ function Dashboard({
   user,
   onOpen,
   onLogout,
+  onAccount,
 }: {
   user: User;
   onOpen: (id: string) => void;
   onLogout: () => void;
+  onAccount: () => void;
 }) {
+  type Workspace = { id: string; name: string; ownerId: string };
   const [boards, setBoards] = useState<Board[]>([]),
     [query, setQuery] = useState(''),
     [filter, setFilter] = useState('all'),
     [error, setError] = useState(''),
     [creating, setCreating] = useState(false),
     [menu, setMenu] = useState<string | null>(null);
+  const [workspaces, setWorkspaces] = useState<Workspace[]>([]);
+  const [workspace, setWorkspace] = useState('all');
   const load = () =>
     api<{ boards: Board[] }>('/boards')
       .then((data) => {
@@ -365,13 +531,45 @@ function Dashboard({
       });
   useEffect(() => {
     void load();
+    void api<{ workspaces: Workspace[] }>('/workspaces')
+      .then(({ workspaces }) => setWorkspaces(workspaces))
+      .catch(() => {});
   }, []);
+  async function newWorkspace() {
+    const name = prompt('Workspace name');
+    if (!name?.trim()) return;
+    try {
+      const { workspace } = await api<{ workspace: Workspace }>('/workspaces', {
+        method: 'POST',
+        body: JSON.stringify({ name }),
+      });
+      setWorkspaces((prev) => [...prev, workspace]);
+      setWorkspace(workspace.id);
+    } catch (error) {
+      setError((error as Error).message);
+    }
+  }
+  async function moveBoard(board: Board, workspaceId: string) {
+    setMenu(null);
+    try {
+      await api(`/boards/${board.id}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ workspaceId: workspaceId || null }),
+      });
+      await load();
+    } catch (error) {
+      setError((error as Error).message);
+    }
+  }
   async function create(template = 'blank') {
     setCreating(true);
     try {
       const { board } = await api('/boards', {
         method: 'POST',
         body: JSON.stringify({
+          workspaceId: workspaces.some((item) => item.id === workspace && item.ownerId === user.id)
+            ? workspace
+            : undefined,
           title:
             template === 'flow'
               ? 'The next big thing'
@@ -410,24 +608,29 @@ function Dashboard({
       setError((e as Error).message);
     }
   }
+  const opened = readCache<string[]>(`syncteam-recent:${user.id}`) ?? [];
   const filtered = boards.filter(
     (b) =>
-      b.archived === (filter === 'archived') && b.title.toLowerCase().includes(query.toLowerCase()),
+      b.archived === (filter === 'archived') &&
+      b.title.toLowerCase().includes(query.toLowerCase()) &&
+      (filter !== 'recent' || opened.includes(b.id)) &&
+      (workspace === 'all' ||
+        (workspace === 'personal' ? !b.workspaceId : b.workspaceId === workspace)),
   );
+  if (filter === 'recent') filtered.sort((a, b) => opened.indexOf(a.id) - opened.indexOf(b.id));
   return (
     <div className="dashboard">
       <aside className="sidebar">
         <Logo />
-        <button className="workspace-picker">
-          <span className="workspace-icon">{user.displayName[0].toUpperCase()}</span>
-          <span>
-            <strong>My workspace</strong>
-            <small>A place to think together</small>
-          </span>
-          <ChevronDown size={15} />
-        </button>
         <div className="sidebar-label">WORKSPACE</div>
         <nav>
+          <button
+            aria-label="New workspace"
+            title="New workspace"
+            onClick={() => void newWorkspace()}
+          >
+            <Plus size={18} /> New workspace
+          </button>
           <button className={filter === 'all' ? 'active' : ''} onClick={() => setFilter('all')}>
             <LayoutGrid size={18} />
             All canvases<span>{boards.filter((b) => !b.archived).length}</span>
@@ -462,6 +665,9 @@ function Dashboard({
             <span>Up to 4 minds, in sync.</span>
           </div>
         </div>
+        <button className="button secondary" onClick={onAccount}>
+          Account settings
+        </button>
         <button className="profile" onClick={onLogout} title="Sign out">
           <span className="avatar" style={{ background: user.avatarColor }}>
             {user.displayName[0]}
@@ -572,22 +778,33 @@ function Dashboard({
                 </h2>
                 <p>A shared home for work in progress.</p>
               </div>
-              <label className="search">
-                <Search size={17} />
-                <input
-                  placeholder="Find a canvas…"
-                  aria-label="Search canvases"
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                />
-                <span>⌕</span>
-              </label>
-            </div>
-            {error && (
-              <div className="error" role="alert">
-                {error}
+              <div className="board-filters">
+                <select
+                  aria-label="Workspace filter"
+                  value={workspace}
+                  onChange={(event) => setWorkspace(event.target.value)}
+                >
+                  <option value="all">All workspaces</option>
+                  <option value="personal">Personal canvases</option>
+                  {workspaces.map((item) => (
+                    <option key={item.id} value={item.id}>
+                      {item.name}
+                    </option>
+                  ))}
+                </select>
+                <label className="search">
+                  <Search size={17} />
+                  <input
+                    placeholder="Find a canvas…"
+                    aria-label="Search canvases"
+                    value={query}
+                    onChange={(e) => setQuery(e.target.value)}
+                  />
+                  <span>⌕</span>
+                </label>
               </div>
-            )}
+            </div>
+            <ErrorNotice as="div">{error}</ErrorNotice>
             <div className="board-grid">
               {filtered.map((board, index) => (
                 <article className="board-card" key={board.id}>
@@ -596,11 +813,7 @@ function Dashboard({
                     onClick={() => onOpen(board.id)}
                     aria-label={`Open ${board.title}`}
                   >
-                    <div className="cover-objects">
-                      <span className="cover-node">{board.title.slice(0, 24)}</span>
-                      <span className="cover-connector">⤳</span>
-                      <span className="cover-note">Next big idea ✦</span>
-                    </div>
+                    <BoardThumbnail board={board} userId={user.id} />
                     <span className="board-open">
                       <ArrowUpRight size={19} />
                     </span>
@@ -624,6 +837,22 @@ function Dashboard({
                             <button onClick={() => action(board, 'archive')}>
                               {board.archived ? 'Unarchive' : 'Archive'}
                             </button>
+                            <label className="board-workspace-label">
+                              Move to workspace
+                              <select
+                                value={board.workspaceId ?? ''}
+                                onChange={(event) => void moveBoard(board, event.target.value)}
+                              >
+                                <option value="">Personal canvases</option>
+                                {workspaces
+                                  .filter((item) => item.ownerId === user.id)
+                                  .map((item) => (
+                                    <option key={item.id} value={item.id}>
+                                      {item.name}
+                                    </option>
+                                  ))}
+                              </select>
+                            </label>
                             <button className="danger" onClick={() => action(board, 'delete')}>
                               Delete canvas
                             </button>
@@ -665,4 +894,8 @@ function Dashboard({
     </div>
   );
 }
-createRoot(document.getElementById('root')!).render(<App />);
+const adminPage = ['/admin', '/admin/setup', '/admin/accept'].includes(location.pathname);
+const guestPage = location.pathname === '/guest' || location.pathname.startsWith('/guest/');
+createRoot(document.getElementById('root')!).render(
+  adminPage ? <Admin /> : guestPage ? <Guest /> : <App />,
+);

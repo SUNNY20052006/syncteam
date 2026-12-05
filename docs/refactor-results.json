@@ -1,0 +1,1235 @@
+{
+  "verifiedAt": "2026-11-29T05:13:20.023Z",
+  "scope": "Behavior-preserving refactor in D:\\SyncTeam; local production-mode HTTPS with real MongoDB, isolated mail fixtures and project-local browser profiles. No public deployment, real identity provider or public Internet capacity measurement.",
+  "sourceAndBundleSizes": {
+    "scope": "Physical TypeScript/TSX lines in apps/*/src and packages/*/src; includes comments, blank lines and new helper files; excludes tests, scripts, generated output and CSS. Bundle gzip is the sum of separately gzipped JS/CSS files, not a page-load transfer measurement.",
+    "source": {
+      "before": {
+        "files": 61,
+        "lines": 15411,
+        "bytes": 542897
+      },
+      "after": {
+        "files": 64,
+        "lines": 15365,
+        "bytes": 542914
+      },
+      "changedFiles": [
+        {
+          "path": "apps/api/src/account-auth.ts",
+          "beforeLines": 680,
+          "afterLines": 667,
+          "byteDelta": -302
+        },
+        {
+          "path": "apps/api/src/admin.ts",
+          "beforeLines": 287,
+          "afterLines": 284,
+          "byteDelta": -119
+        },
+        {
+          "path": "apps/api/src/app.ts",
+          "beforeLines": 842,
+          "afterLines": 827,
+          "byteDelta": -357
+        },
+        {
+          "path": "apps/api/src/board-extras.ts",
+          "beforeLines": 258,
+          "afterLines": 253,
+          "byteDelta": -181
+        },
+        {
+          "path": "apps/api/src/credentials.ts",
+          "beforeLines": 0,
+          "afterLines": 13,
+          "byteDelta": 379
+        },
+        {
+          "path": "apps/api/src/http.ts",
+          "beforeLines": 0,
+          "afterLines": 8,
+          "byteDelta": 364
+        },
+        {
+          "path": "apps/api/src/invitations.ts",
+          "beforeLines": 297,
+          "afterLines": 291,
+          "byteDelta": -238
+        },
+        {
+          "path": "apps/web/src/Admin.tsx",
+          "beforeLines": 355,
+          "afterLines": 347,
+          "byteDelta": -156
+        },
+        {
+          "path": "apps/web/src/canvas-images.ts",
+          "beforeLines": 151,
+          "afterLines": 151,
+          "byteDelta": 4
+        },
+        {
+          "path": "apps/web/src/canvas-presentation.ts",
+          "beforeLines": 54,
+          "afterLines": 61,
+          "byteDelta": 144
+        },
+        {
+          "path": "apps/web/src/canvas-selection.ts",
+          "beforeLines": 169,
+          "afterLines": 171,
+          "byteDelta": 235
+        },
+        {
+          "path": "apps/web/src/canvas-transfer.ts",
+          "beforeLines": 266,
+          "afterLines": 250,
+          "byteDelta": -310
+        },
+        {
+          "path": "apps/web/src/CanvasComments.tsx",
+          "beforeLines": 166,
+          "afterLines": 163,
+          "byteDelta": -13
+        },
+        {
+          "path": "apps/web/src/Editor.tsx",
+          "beforeLines": 3646,
+          "afterLines": 3653,
+          "byteDelta": 469
+        },
+        {
+          "path": "apps/web/src/ForgotPassword.tsx",
+          "beforeLines": 62,
+          "afterLines": 57,
+          "byteDelta": -71
+        },
+        {
+          "path": "apps/web/src/form-controls.tsx",
+          "beforeLines": 0,
+          "afterLines": 26,
+          "byteDelta": 478
+        },
+        {
+          "path": "apps/web/src/Guest.tsx",
+          "beforeLines": 80,
+          "afterLines": 74,
+          "byteDelta": -55
+        },
+        {
+          "path": "apps/web/src/main.tsx",
+          "beforeLines": 912,
+          "afterLines": 899,
+          "byteDelta": -239
+        },
+        {
+          "path": "apps/web/src/rich-text-layout.ts",
+          "beforeLines": 122,
+          "afterLines": 121,
+          "byteDelta": -33
+        },
+        {
+          "path": "apps/web/src/RichLabel.tsx",
+          "beforeLines": 48,
+          "afterLines": 40,
+          "byteDelta": -131
+        },
+        {
+          "path": "apps/web/src/svg.ts",
+          "beforeLines": 130,
+          "afterLines": 134,
+          "byteDelta": 59
+        },
+        {
+          "path": "apps/web/src/VerifyEmail.tsx",
+          "beforeLines": 197,
+          "afterLines": 188,
+          "byteDelta": -181
+        },
+        {
+          "path": "packages/shared/src/index.ts",
+          "beforeLines": 763,
+          "afterLines": 761,
+          "byteDelta": 271
+        }
+      ]
+    },
+    "bundle": {
+      "before": {
+        "js": {
+          "files": 6,
+          "bytes": 1247039,
+          "gzipBytes": 428163
+        },
+        "css": {
+          "files": 1,
+          "bytes": 53097,
+          "gzipBytes": 12225
+        }
+      },
+      "after": {
+        "js": {
+          "files": 6,
+          "bytes": 1246379,
+          "gzipBytes": 428394
+        },
+        "css": {
+          "files": 1,
+          "bytes": 53097,
+          "gzipBytes": 12225
+        }
+      }
+    }
+  },
+  "automated": {
+    "passed": true,
+    "files": 15,
+    "tests": 125,
+    "typecheck": true,
+    "lint": true,
+    "builds": true,
+    "clientSecretScan": true,
+    "log": ".cache/refactor-audit/check-complete-final.log",
+    "focusedLog": ".cache/refactor-audit/focused-final.log"
+  },
+  "browser": {
+    "startedAt": "2026-11-29T04:59:30.323Z",
+    "deployment": "compact",
+    "suites": [
+      {
+        "name": "followup",
+        "exitCode": 0,
+        "durationMs": 70843.1094,
+        "checks": [
+          "Native structured clipboard transfers objects between independent tabs with fresh IDs",
+          "Native clipboard text and PNG images paste directly onto the canvas",
+          "Character-range bold, size and color sync, undo, reload and export as rich text",
+          "Alignment and distribution affect actual shared geometry and remain undoable",
+          "Whole-board PNG includes offscreen content and stays within its raster budget",
+          "Camera cache preserves live edits and exports, and refuses oversized raster allocations",
+          "Offline images and comments survive reload, then upload once and appear for a teammate",
+          "Offline comment deletion survives reload and does not resurrect after replay"
+        ]
+      },
+      {
+        "name": "p2",
+        "exitCode": 0,
+        "durationMs": 65660.0526,
+        "checks": [
+          "A workspace groups multiple boards without granting access to unshared boards",
+          "An accountless guest joins by name, reloads, and receives live read-only edits",
+          "Layered auto-layout moves connected shapes as one undoable synced change",
+          "Highlighter and laser appear for teammates, expire, and leave no canvas objects",
+          "Minimap pans the canvas and follow mode tracks a teammate until stopped",
+          "Comment pins persist, appear for a guest, and can be deleted by the author",
+          "A teammate sees a temporary highlight when an offline edit arrives",
+          "PDF exports a full-board page and JSON imports geometry and embedded images",
+          "Board search, rename, archive, restore, and delete work across account sign-out and sign-in"
+        ]
+      },
+      {
+        "name": "smoke",
+        "exitCode": 0,
+        "durationMs": 23430.86360000001,
+        "checks": [
+          "Account registration and dashboard",
+          "Invite acceptance and two-user presence",
+          "Canvas edit delivered to another browser",
+          "Offline refresh restores the app shell and unsynced IndexedDB edits",
+          "Offline editing and automatic reconnect convergence",
+          "Reload restores durable board",
+          "Revoked offline access rejects upload and preserves an exportable local copy",
+          "Mobile canvas layout and zero uncaught browser errors"
+        ]
+      },
+      {
+        "name": "home-invites",
+        "exitCode": 0,
+        "durationMs": 31271.785700000008,
+        "checks": [
+          "Public homepage, desktop/mobile layout, sign-in/signup routes and create-canvas intent through registration",
+          "Pre-signup email invitation persists across reload; accepting grants access and joins the real collaborative canvas",
+          "New invitations pop up automatically while editing another canvas, and decline removes them without granting access",
+          "Owner cancellation clears the recipient badge; no uncaught browser errors"
+        ]
+      },
+      {
+        "name": "admin",
+        "exitCode": 0,
+        "durationMs": 43871.58499999999,
+        "checks": [
+          "Owner enrolls once and regular browsers cannot see a dashboard",
+          "A second browser cannot use the correct password, while the approved browser can sign back in",
+          "An invited email can enroll another browser as a view-only admin",
+          "Online counts come from signed-in users and duplicate canvas tabs count once",
+          "Two users on different canvases become collaborators only when they share a canvas"
+        ]
+      },
+      {
+        "name": "three-users",
+        "exitCode": 0,
+        "durationMs": 36536.850599999976,
+        "checks": [
+          {
+            "name": "Three separate accounts and isolated browser stores",
+            "passed": true,
+            "durationMs": 3466
+          },
+          {
+            "name": "Three editors join one real board and see three-person presence",
+            "passed": true,
+            "durationMs": 3901
+          },
+          {
+            "name": "Three rounds of overlapping rectangle, ellipse and pen drawing converge",
+            "passed": true,
+            "durationMs": 8336
+          },
+          {
+            "name": "Three simultaneous color changes reach every canvas",
+            "passed": true,
+            "durationMs": 1027
+          },
+          {
+            "name": "Three simultaneous object drags propagate to all users",
+            "passed": true,
+            "durationMs": 3226
+          },
+          {
+            "name": "Three people edit the same object in parallel without losing fields",
+            "passed": true,
+            "durationMs": 1162
+          },
+          {
+            "name": "Three users type concurrently into the same Y.Text label",
+            "passed": true,
+            "durationMs": 3767
+          },
+          {
+            "name": "All three cursors and selections are relayed live",
+            "passed": true,
+            "durationMs": 294
+          },
+          {
+            "name": "One offline user reloads while two teammates keep editing, then all three merge",
+            "passed": true,
+            "durationMs": 3013
+          },
+          {
+            "name": "All three reload and recover identical saved canvases",
+            "passed": true,
+            "durationMs": 2108
+          }
+        ]
+      },
+      {
+        "name": "p0",
+        "exitCode": 0,
+        "durationMs": 44906.423699999985,
+        "checks": [
+          {
+            "name": "Standalone backwards arrow renders its head, transforms, exports, syncs and reloads",
+            "passed": true
+          },
+          {
+            "name": "Offscreen shapes, lines, free and attached arrows, and selected objects unmount during pan",
+            "passed": true
+          },
+          {
+            "name": "Touch pinch zooms around its midpoint without drawing and single-finger pen still works",
+            "passed": true,
+            "evidence": {
+              "pinchScale": 1.8,
+              "objectsAfterPinch": 5,
+              "objectsAfterSingleTouch": 6
+            }
+          },
+          {
+            "name": "Owner changes an existing member to viewer and back while both stay on the board",
+            "passed": true
+          },
+          {
+            "name": "Offline and online edits to the same stroke retain both choices and resolve for both clients",
+            "passed": true
+          },
+          {
+            "name": "Cached board reopens during outage or throttling while the browser reports online",
+            "passed": true
+          },
+          {
+            "name": "An explicit board denial does not restore stale cached edit access",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "name": "p1-canvas",
+        "exitCode": 0,
+        "durationMs": 73646.31460000004,
+        "checks": [
+          "The shape library auto-closes, and panels hide and return around a move or resize",
+          "Groups sync and reload, move as a unit, duplicate independently, and ungroup",
+          "Smart guides appear during a near alignment and snap the saved geometry",
+          "Teammates see editing separately from selection, and the label clears on finish",
+          "An automatic checkpoint previews and restores across two editors, with local undo"
+        ]
+      },
+      {
+        "name": "canvas-tools",
+        "exitCode": 0,
+        "durationMs": 33826.73869999999,
+        "checks": [
+          "Grid visibility and snapping work independently for drawing, moving, and resizing",
+          "The Connect two nodes tool and its shortcut are removed",
+          "Every flowchart icon selects and draws its matching shape or edge",
+          "Text is immediately editable over a shape, on empty space, and by touch",
+          "Arrow previews both anchors, honors them over the grid, and follows either shape",
+          "A line snaps just outside anchor points and exports without an arrowhead",
+          "An attached arrow can be extended, detached, reattached and undone",
+          "A single-finger drag can connect two shapes"
+        ]
+      },
+      {
+        "name": "canvas-fixes",
+        "exitCode": 0,
+        "durationMs": 42573.77289999998,
+        "checks": [
+          {
+            "name": "Line drag, resize, undo/redo and reload persist and synchronize",
+            "passed": true
+          },
+          {
+            "name": "Line rotation is saved as actual endpoints and survives reload",
+            "passed": true
+          },
+          {
+            "name": "Horizontal, vertical, and backward lines can resize and move",
+            "passed": true
+          },
+          {
+            "name": "Pen resizing scales every point, matches rendered pixels, and persists",
+            "passed": true
+          },
+          {
+            "name": "Saved connector bold/italic and left/right alignment visibly render and sync",
+            "passed": true
+          },
+          {
+            "name": "SVG preserves specialized paths, curves, labels, opacity and measured wrapping",
+            "passed": true
+          },
+          {
+            "name": "Fit includes actual backward-line and rotated-shape pixels",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "name": "canvas-assets",
+        "exitCode": 0,
+        "durationMs": 28108.55310000002,
+        "checks": [
+          "New arrows and lines support elbow and curved routing before and after drawing",
+          "Image picker places a real image that moves, syncs, and embeds in SVG",
+          "An offline image reload works and a newly drawn edge detaches from a deleted shape on reconnect",
+          "Dashboard thumbnail renders saved shapes and images from the current canvas",
+          "Pasting an image to another board creates its own stored asset",
+          "PNG and WebP uploads keep transparent pixels on the canvas"
+        ]
+      },
+      {
+        "name": "canvas-audit",
+        "exitCode": 0,
+        "durationMs": 56147.693699999945,
+        "checks": [
+          {
+            "name": "Rectangle preset/custom fill and stroke visibly render",
+            "status": "passed"
+          },
+          {
+            "name": "Color undo/redo restores just the color change",
+            "status": "passed"
+          },
+          {
+            "name": "Shape label color is independent of fill",
+            "status": "passed"
+          },
+          {
+            "name": "Text color changes visibly, during editing, and in SVG",
+            "status": "passed"
+          },
+          {
+            "name": "Sticky note uses chosen fill when created and recolored",
+            "status": "passed"
+          },
+          {
+            "name": "Pen palette changes the visible stroke, not an unused fill",
+            "status": "passed"
+          },
+          {
+            "name": "Multi-selection applies the visible color to each kind",
+            "status": "passed"
+          },
+          {
+            "name": "Colors synchronize to another user and survive reload",
+            "status": "passed"
+          },
+          {
+            "name": "Offline color edits reconnect and persist",
+            "status": "passed"
+          },
+          {
+            "name": "Mobile style controls change the selected color",
+            "status": "passed"
+          },
+          {
+            "name": "Draw Rectangle",
+            "status": "passed"
+          },
+          {
+            "name": "Draw Ellipse",
+            "status": "passed"
+          },
+          {
+            "name": "Draw Decision",
+            "status": "passed"
+          },
+          {
+            "name": "Draw Rounded",
+            "status": "passed"
+          },
+          {
+            "name": "Draw Start / end",
+            "status": "passed"
+          },
+          {
+            "name": "Draw Input / output",
+            "status": "passed"
+          },
+          {
+            "name": "Draw Database",
+            "status": "passed"
+          },
+          {
+            "name": "Draw Document",
+            "status": "passed"
+          },
+          {
+            "name": "Draw Triangle",
+            "status": "passed"
+          },
+          {
+            "name": "Draw Line",
+            "status": "passed"
+          },
+          {
+            "name": "Object eraser removes a shape",
+            "status": "passed"
+          },
+          {
+            "name": "Move, resize, and rotate a shape",
+            "status": "passed"
+          },
+          {
+            "name": "Shift multi-select and move",
+            "status": "passed"
+          },
+          {
+            "name": "Marquee selection",
+            "status": "passed"
+          },
+          {
+            "name": "Duplicate, copy/paste, and delete shortcuts",
+            "status": "passed"
+          },
+          {
+            "name": "Bring to front and send to back",
+            "status": "passed"
+          },
+          {
+            "name": "Thickness and opacity",
+            "status": "passed"
+          },
+          {
+            "name": "Text label editing, size, bold, italic, and alignment",
+            "status": "passed"
+          },
+          {
+            "name": "Snap to grid when creating and moving shapes",
+            "status": "passed"
+          },
+          {
+            "name": "Zoom buttons, wheel zoom, hand pan, space pan, fit",
+            "status": "passed"
+          },
+          {
+            "name": "Arrow attachment, anchors, and stroke color",
+            "status": "passed"
+          },
+          {
+            "name": "Connectors follow moved nodes and detach when deleted",
+            "status": "passed"
+          },
+          {
+            "name": "Line can be moved by dragging",
+            "status": "passed"
+          },
+          {
+            "name": "Pen resizing scales the visible stroke",
+            "status": "passed"
+          },
+          {
+            "name": "SVG preserves database silhouettes",
+            "status": "passed"
+          },
+          {
+            "name": "SVG includes arrow labels and opacity",
+            "status": "passed"
+          },
+          {
+            "name": "PNG and JSON export produce usable files",
+            "status": "passed"
+          }
+        ]
+      },
+      {
+        "name": "canvas-edge-audit",
+        "exitCode": 0,
+        "durationMs": 26717.76780000003,
+        "checks": [
+          {
+            "name": "Choosing a drawing tool edits its default color without recoloring the old selection",
+            "status": "passed"
+          },
+          {
+            "name": "Multiple selected shapes resize and rotate",
+            "status": "passed"
+          },
+          {
+            "name": "Larger standalone text remains visible after changing font size",
+            "status": "passed"
+          },
+          {
+            "name": "Line resize changes saved endpoints",
+            "status": "passed"
+          },
+          {
+            "name": "Fit to content includes lines drawn backwards",
+            "status": "passed"
+          },
+          {
+            "name": "Arrow label bold/italic changes rendered text",
+            "status": "passed"
+          },
+          {
+            "name": "Arrow label editing opens over the label",
+            "status": "passed"
+          },
+          {
+            "name": "Copy and paste across canvases in one tab",
+            "status": "passed"
+          },
+          {
+            "name": "Viewer cannot change canvas colors",
+            "status": "passed"
+          },
+          {
+            "name": "Keyboard shortcut help opens and closes",
+            "status": "passed"
+          }
+        ]
+      }
+    ],
+    "passed": true,
+    "finishedAt": "2026-11-29T05:09:19.126Z",
+    "scenarios": 124
+  },
+  "account": {
+    "passed": true,
+    "checks": [
+      "Required verification creates no authenticated session",
+      "Reload and direct dashboard navigation cannot bypass pending verification",
+      "Warm offline shell reload retains the visible code-entry form",
+      "Correct password still requires a code for an unverified account",
+      "Wrong codes fail and a real cooldown-protected resend replaces the previous code",
+      "Emailed code completes unverified sign-in and opens the dashboard automatically",
+      "Verified account signs in using secure HttpOnly cookies",
+      "Forgot password opens a code box; wrong codes fail and a valid reset signs in automatically",
+      "Password recovery revokes old sessions and rejects the old password",
+      "Password reset proof cannot be replayed",
+      "Verification preserves the requested create-canvas destination",
+      "Standalone resend page accepts the emailed code and password in another browser"
+    ],
+    "errors": [],
+    "deployment": "compact",
+    "scope": "Real browser + one compact production host + secure loopback SMTP. No external email provider or OAuth provider account used.",
+    "evidence": ".cache/refactor-audit/account/results.json",
+    "note": "Ran after the account/form refactor. Only the independent auto-layout algorithm changed subsequently; the final complete HTTPS pass tests that change."
+  },
+  "compatibility": {
+    "startedAt": "2026-11-28T16:43:01.344Z",
+    "scope": "Windows headless engines, isolated HTTPS; Firefox/WebKit trust the fixture certificate per test context only. Not physical Safari/Edge/mobile certification.",
+    "engines": [
+      {
+        "engine": "chromium",
+        "checks": [
+          "Signup, secure cookie session and dashboard",
+          "Canvas pointer drawing and durable sync",
+          "Text placed directly over a shape",
+          "Local undo and redo",
+          "Session and document reload",
+          "SVG download"
+        ],
+        "errors": [],
+        "passed": true
+      },
+      {
+        "engine": "firefox",
+        "checks": [
+          "Signup, secure cookie session and dashboard",
+          "Canvas pointer drawing and durable sync",
+          "Text placed directly over a shape",
+          "Local undo and redo",
+          "Session and document reload",
+          "SVG download"
+        ],
+        "errors": [],
+        "passed": true
+      },
+      {
+        "engine": "webkit",
+        "checks": [
+          "Signup, secure cookie session and dashboard",
+          "Canvas pointer drawing and durable sync",
+          "Text placed directly over a shape",
+          "Local undo and redo",
+          "Session and document reload",
+          "SVG download"
+        ],
+        "errors": [],
+        "passed": true
+      }
+    ],
+    "passed": true,
+    "finishedAt": "2026-11-28T16:43:40.534Z",
+    "evidence": ".cache/refactor-audit/compatibility/results.json",
+    "note": "Same account, drawing, text, undo, reload and export code as final build; auto-layout is covered by the final complete HTTPS pass."
+  },
+  "differential": {
+    "date": "2026-11-29T05:13:03.563Z",
+    "correctness": {
+      "passed": true,
+      "rounds": 100,
+      "comparisons": 7850,
+      "svg": "byte-identical across all shape kinds, rotations, rich Unicode labels and attached edges"
+    },
+    "microbenchmarks": [
+      {
+        "name": "Automatic layout, 1000-node chain",
+        "beforeMedianMs": 28.072200000000066,
+        "afterMedianMs": 3.0841999999997824,
+        "ratio": 9.101938914467949,
+        "beforeMs": [
+          31.146299999999883, 28.072200000000066, 28.9371000000001, 52.19980000000032,
+          26.508499999999913, 23.997400000000198, 25.08199999999988
+        ],
+        "afterMs": [
+          4.877100000000155, 3.0841999999997824, 3.6250999999997475, 4.071399999999812,
+          3.0131000000001222, 1.4481000000000677, 1.3238000000001193
+        ]
+      },
+      {
+        "name": "SVG export, 1500 nodes + 3000 attached labelled edges",
+        "beforeMedianMs": 195.0092999999997,
+        "afterMedianMs": 40.848099999999704,
+        "ratio": 4.7740115207317135,
+        "beforeMs": [
+          113.26909999999998, 88.55789999999979, 119.63149999999996, 195.0092999999997,
+          220.13959999999997, 225.45929999999998, 222.92329999999993
+        ],
+        "afterMs": [
+          40.20659999999998, 27.04110000000037, 50.24539999999979, 40.848099999999704,
+          43.47120000000041, 45.11670000000004, 40.44170000000031
+        ]
+      },
+      {
+        "name": "Align 9000 objects across three groups",
+        "beforeMedianMs": 79.4961000000003,
+        "afterMedianMs": 13.035399999999754,
+        "ratio": 6.09847799070238,
+        "beforeMs": [
+          96.84190000000035, 95.23310000000038, 70.98510000000078, 79.4961000000003,
+          93.1202000000003, 61.59490000000005, 72.68369999999959
+        ],
+        "afterMs": [
+          23.158000000000357, 19.35530000000017, 13.035399999999754, 11.266899999999623,
+          10.147300000000541, 12.860399999999572, 15.934499999999389
+        ]
+      },
+      {
+        "name": "Read 2000 text objects",
+        "beforeMedianMs": 11.541900000000169,
+        "afterMedianMs": 9.072499999999309,
+        "ratio": 1.2721851749794486,
+        "beforeMs": [
+          11.832000000000335, 10.47609999999986, 9.562399999999798, 8.910100000000057,
+          12.813799999999901, 16.662900000000263, 11.541900000000169
+        ],
+        "afterMs": [
+          9.433100000000195, 9.153900000000249, 5.495600000000195, 5.76509999999962,
+          9.072499999999309, 8.485599999999977, 10.631500000000415
+        ]
+      }
+    ],
+    "scope": "Same workstation, source modules, deterministic text measure, seven interleaved rounds. These are operation microbenchmarks, not website latency or hosted capacity.",
+    "endpointArrayFindCalls": {
+      "before": 12000,
+      "after": 0
+    }
+  },
+  "denseAndRestart": {
+    "passed": true,
+    "checks": [
+      "Three real browser accounts: concurrent editing, Y.Text, offline reload/reconnect, durable reload",
+      "All offered protocol edits acknowledged and converged with durable MongoDB replay",
+      "Hard process restart retained authenticated image retrieval and durable canvas objects without a persistent app disk"
+    ],
+    "browser": {
+      "date": "2026-11-29T05:10:27.640Z",
+      "passed": true,
+      "environment": "Built app; one local API/sync node and workspace MongoDB; three isolated Chromium sessions, not separate physical devices",
+      "base": "https://syncteam.test:6143",
+      "boardUrl": "https://syncteam.test:6143/board/59763665-2dbb-4b23-9b8c-cb61d7d1bd18",
+      "users": [
+        {
+          "name": "Live Alice",
+          "connections": 2,
+          "receivedBinary": 184,
+          "presenceMessages": 354
+        },
+        {
+          "name": "Live Ben",
+          "connections": 2,
+          "receivedBinary": 182,
+          "presenceMessages": 353
+        },
+        {
+          "name": "Live Cara",
+          "connections": 3,
+          "receivedBinary": 139,
+          "presenceMessages": 283
+        }
+      ],
+      "results": [
+        {
+          "name": "Three separate accounts and isolated browser stores",
+          "passed": true,
+          "durationMs": 3285
+        },
+        {
+          "name": "Three editors join one real board and see three-person presence",
+          "passed": true,
+          "durationMs": 3515
+        },
+        {
+          "name": "Three rounds of overlapping rectangle, ellipse and pen drawing converge",
+          "passed": true,
+          "durationMs": 25943
+        },
+        {
+          "name": "Three simultaneous color changes reach every canvas",
+          "passed": true,
+          "durationMs": 791
+        },
+        {
+          "name": "Three simultaneous object drags propagate to all users",
+          "passed": true,
+          "durationMs": 2438
+        },
+        {
+          "name": "Three people edit the same object in parallel without losing fields",
+          "passed": true,
+          "durationMs": 1192
+        },
+        {
+          "name": "Three users type concurrently into the same Y.Text label",
+          "passed": true,
+          "durationMs": 4452
+        },
+        {
+          "name": "All three cursors and selections are relayed live",
+          "passed": true,
+          "durationMs": 335
+        },
+        {
+          "name": "One offline user reloads while two teammates keep editing, then all three merge",
+          "passed": true,
+          "durationMs": 9007
+        },
+        {
+          "name": "All three reload and recover identical saved canvases",
+          "passed": true,
+          "durationMs": 2342
+        }
+      ],
+      "overlaps": [
+        {
+          "name": "draw-round-1",
+          "overlapMs": 7161,
+          "windows": [
+            {
+              "user": "Live Alice",
+              "start": 1795928980890,
+              "end": 1795928988557
+            },
+            {
+              "user": "Live Ben",
+              "start": 1795928980891,
+              "end": 1795928988484
+            },
+            {
+              "user": "Live Cara",
+              "start": 1795928980892,
+              "end": 1795928988053
+            }
+          ]
+        },
+        {
+          "name": "draw-round-2",
+          "overlapMs": 4154,
+          "windows": [
+            {
+              "user": "Live Alice",
+              "start": 1795928990079,
+              "end": 1795928995272
+            },
+            {
+              "user": "Live Ben",
+              "start": 1795928990079,
+              "end": 1795928995377
+            },
+            {
+              "user": "Live Cara",
+              "start": 1795928990079,
+              "end": 1795928994233
+            }
+          ]
+        },
+        {
+          "name": "draw-round-3",
+          "overlapMs": 7741,
+          "windows": [
+            {
+              "user": "Live Alice",
+              "start": 1795928996834,
+              "end": 1795929005959
+            },
+            {
+              "user": "Live Ben",
+              "start": 1795928996835,
+              "end": 1795929005840
+            },
+            {
+              "user": "Live Cara",
+              "start": 1795928996835,
+              "end": 1795929004576
+            }
+          ]
+        },
+        {
+          "name": "colors",
+          "overlapMs": 22,
+          "windows": [
+            {
+              "user": "Live Alice",
+              "start": 1795929006833,
+              "end": 1795929006856
+            },
+            {
+              "user": "Live Ben",
+              "start": 1795929006834,
+              "end": 1795929006860
+            },
+            {
+              "user": "Live Cara",
+              "start": 1795929006834,
+              "end": 1795929006859
+            }
+          ]
+        },
+        {
+          "name": "move-three-objects",
+          "overlapMs": 833,
+          "windows": [
+            {
+              "user": "Live Alice",
+              "start": 1795929008107,
+              "end": 1795929009007
+            },
+            {
+              "user": "Live Ben",
+              "start": 1795929008108,
+              "end": 1795929008941
+            },
+            {
+              "user": "Live Cara",
+              "start": 1795929008108,
+              "end": 1795929009095
+            }
+          ]
+        },
+        {
+          "name": "same-object-fields",
+          "overlapMs": 59,
+          "windows": [
+            {
+              "user": "Live Alice",
+              "start": 1795929010457,
+              "end": 1795929010536
+            },
+            {
+              "user": "Live Ben",
+              "start": 1795929010458,
+              "end": 1795929010518
+            },
+            {
+              "user": "Live Cara",
+              "start": 1795929010459,
+              "end": 1795929010522
+            }
+          ]
+        },
+        {
+          "name": "same-text-round-1",
+          "overlapMs": 20,
+          "windows": [
+            {
+              "user": "Live Alice",
+              "start": 1795929012286,
+              "end": 1795929012307
+            },
+            {
+              "user": "Live Ben",
+              "start": 1795929012287,
+              "end": 1795929012307
+            },
+            {
+              "user": "Live Cara",
+              "start": 1795929012287,
+              "end": 1795929012307
+            }
+          ]
+        },
+        {
+          "name": "same-text-round-2",
+          "overlapMs": 12,
+          "windows": [
+            {
+              "user": "Live Alice",
+              "start": 1795929013657,
+              "end": 1795929013670
+            },
+            {
+              "user": "Live Ben",
+              "start": 1795929013658,
+              "end": 1795929013670
+            },
+            {
+              "user": "Live Cara",
+              "start": 1795929013658,
+              "end": 1795929013684
+            }
+          ]
+        },
+        {
+          "name": "same-text-round-3",
+          "overlapMs": 10,
+          "windows": [
+            {
+              "user": "Live Alice",
+              "start": 1795929014960,
+              "end": 1795929014977
+            },
+            {
+              "user": "Live Ben",
+              "start": 1795929014962,
+              "end": 1795929014976
+            },
+            {
+              "user": "Live Cara",
+              "start": 1795929014963,
+              "end": 1795929014973
+            }
+          ]
+        }
+      ],
+      "finalObjectCount": 12,
+      "offeredInput": {
+        "drawCalls": 12,
+        "penStrokes": 3,
+        "pointerMoves": 1440,
+        "penPointerMoves": 360,
+        "concurrentTextCharacters": 1152
+      },
+      "curvedPen": true,
+      "finalPenPoints": [
+        {
+          "id": "ce42df3b-cb3e-4c70-a588-492b09a49fa1",
+          "retainedPoints": 42
+        },
+        {
+          "id": "1b2618a9-96ce-4ce9-8eaf-e9f757c7c47f",
+          "retainedPoints": 42
+        },
+        {
+          "id": "a591579c-2771-4add-9070-591fad253484",
+          "retainedPoints": 42
+        }
+      ],
+      "finalJsonBytes": 9328,
+      "finalStateHashes": [
+        "97ff480385c1fc5895a74069fa9608c3d6a05dc604090fce5eb4c82d8aa08095",
+        "97ff480385c1fc5895a74069fa9608c3d6a05dc604090fce5eb4c82d8aa08095",
+        "97ff480385c1fc5895a74069fa9608c3d6a05dc604090fce5eb4c82d8aa08095"
+      ],
+      "errors": []
+    },
+    "phases": [
+      {
+        "name": "Sustained protocol edits",
+        "editors": 3,
+        "objects": 200,
+        "durationSeconds": 10,
+        "rate": 6,
+        "offered": 60,
+        "acknowledged": 60,
+        "pendingAtEnd": 2,
+        "maximumGeneratorLatenessMs": 15.666133333332255,
+        "ackMeanMs": 219.81438666666583,
+        "ackP95Ms": 317.80509999999776,
+        "ackP99Ms": 347.14989999998943,
+        "averageCpuCores": 0.1046353762606669,
+        "databaseOperationUnitsPerSecond": 29.09231962761831,
+        "stageTotals": {
+          "syncteam_stage_seconds_sum{stage=\"database_pool_wait\"}": 0.015000000000000013,
+          "syncteam_stage_seconds_count{stage=\"database_pool_wait\"}": 290,
+          "syncteam_stage_seconds_sum{stage=\"queue\"}": 10.566099299999983,
+          "syncteam_stage_seconds_count{stage=\"queue\"}": 60,
+          "syncteam_stage_seconds_sum{stage=\"authorization\"}": 0.1903129000000261,
+          "syncteam_stage_seconds_count{stage=\"authorization\"}": 30,
+          "syncteam_stage_seconds_sum{stage=\"encoding\"}": 0,
+          "syncteam_stage_seconds_count{stage=\"encoding\"}": 0,
+          "syncteam_stage_seconds_sum{stage=\"validation\"}": 0.17256509999997105,
+          "syncteam_stage_seconds_count{stage=\"validation\"}": 30,
+          "syncteam_stage_seconds_sum{stage=\"validation_cpu\"}": 0.062000000000000055,
+          "syncteam_stage_seconds_count{stage=\"validation_cpu\"}": 30,
+          "syncteam_stage_seconds_sum{stage=\"commit\"}": 0.637490400000023,
+          "syncteam_stage_seconds_count{stage=\"commit\"}": 30,
+          "syncteam_stage_seconds_sum{stage=\"fanout\"}": 0.20405200000001034,
+          "syncteam_stage_seconds_count{stage=\"fanout\"}": 30,
+          "syncteam_batch_messages_sum": 60,
+          "syncteam_batch_messages_count": 30
+        }
+      }
+    ],
+    "imageStress": {
+      "width": 1000,
+      "height": 1000,
+      "encodedBytes": 4002288,
+      "uploadPeakRssMiB": 154.953125,
+      "restartPeakRssMiB": 167.51953125
+    },
+    "reconnectedAfterRestart": 3,
+    "errors": [],
+    "evidence": ".cache/free-tier-refactor-final"
+  },
+  "defaultLatencySmoke": {
+    "passed": true,
+    "metric": "Native pointerdown to receiving Konva scene draw at the unique expected position, including browser flow-control wait",
+    "scope": "One local compact production HTTPS host and authenticated MongoDB 7.0.24 replica set. No public deployment, Atlas, Internet delay, physical display scanout or CPU cgroup. Host CPU/RSS include all its worker threads and exclude databases, browsers, proxy and generator.",
+    "editors": 3,
+    "objects": 200,
+    "durationSeconds": 60,
+    "rate": 6,
+    "planned": 360,
+    "offered": 360,
+    "latency": {
+      "samples": 720,
+      "meanMs": 310.16680874294707,
+      "p50Ms": 309.215087890625,
+      "p95Ms": 431.06298828125,
+      "p99Ms": 455.762939453125,
+      "maxMs": 479.184814453125
+    },
+    "missing": 0,
+    "gates": {
+      "subsecond": true,
+      "engineeringTarget": true,
+      "cpu": false,
+      "memory": true,
+      "database": true,
+      "complete": true
+    },
+    "averageCpuCores": 0.2143704584955367,
+    "peakApplicationRssMiB": 135.05078125,
+    "databaseUnitsPerSecond": 38.55230467789146,
+    "operational": {
+      "enabled": true,
+      "attempted": 1,
+      "completed": 1,
+      "scope": "Password login and encrypted password-reset email outbox; HTTPS provider response mocked in the isolated child host. No external email is sent."
+    },
+    "durableReplayAndRestart": true,
+    "configuration": {
+      "SYNC_VALIDATION_CACHE": "1",
+      "SYNC_VALIDATION_WORKERS": "1",
+      "SYNC_ADAPTIVE_BATCHING": "0",
+      "SYNC_BATCH_DELAY_MS": "250"
+    },
+    "clockUncertaintyMs": 1.56982421875,
+    "maximumGeneratorLatenessMs": 15.819499999997788,
+    "previousShortCheck": {
+      "evidence": ".cache/render-atlas-default-profile/results.json",
+      "durationSeconds": 60,
+      "latency": {
+        "samples": 720,
+        "meanMs": 315.6380445692274,
+        "p50Ms": 315.03662109375,
+        "p95Ms": 439.085205078125,
+        "p99Ms": 464.014892578125,
+        "maxMs": 499.38525390625
+      },
+      "configuration": {
+        "SYNC_VALIDATION_CACHE": "1",
+        "SYNC_VALIDATION_WORKERS": "1",
+        "SYNC_ADAPTIVE_BATCHING": "0",
+        "SYNC_BATCH_DELAY_MS": "250"
+      },
+      "note": "Sequential checks at different times, not interleaved or sustained performance acceptance; no causal end-to-end speedup inferred."
+    },
+    "errors": [],
+    "evidence": ".cache/render-atlas-refactor-default/results.json"
+  },
+  "retainedIncompleteEvidence": [
+    {
+      "path": ".cache/refactor-audit/final-https",
+      "reason": "Overnight execution interruption: admin navigation timed out after an approximately eight-hour gap, then the next MongoDB fixture failed its 10-second startup. This incomplete run is not counted as a pass; verified-https is the fresh completed rerun."
+    },
+    {
+      "path": ".cache/refactor-audit/equivalence-during-browser-run.json",
+      "reason": "Concurrent browser regression activity; operation timings excluded from performance claims."
+    },
+    {
+      "path": ".cache/refactor-audit/check-complete.log",
+      "reason": "Initial added Unicode formatting fixture used an incorrect character-range length. The fixture was corrected; complete final checks pass."
+    }
+  ],
+  "limitations": [
+    "This audit does not prove that every remaining line is indispensable or globally optimal.",
+    "Operation microbenchmarks do not establish whole-site speedups, Internet latency or capacity.",
+    "Provider OAuth, actual inbox delivery and live hosting were not tested in this refactor.",
+    "The prior compact-host CPU budget and large-board/real-crowd capacity limitations remain open.",
+    "No deployment, credentials, persistence durability, undo origins or local recovery policy were changed."
+  ]
+}

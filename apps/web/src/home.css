@@ -25,10 +25,9 @@
 .home-header .logo {
   font-size: 27px;
 }
-.home-about-link {
+.home-tagline {
   font-size: 11px;
   color: #8c8495;
-  text-decoration: none;
   margin-right: auto;
   margin-left: 30px;
 }
@@ -104,29 +103,8 @@
   line-height: 1.95;
   max-width: 440px;
 }
-.home-hero-actions {
-  display: flex;
-  align-items: center;
-  gap: 26px;
-  margin: 30px 0 24px;
-}
-.home-hero-actions > .button {
-  font-size: 12px;
-  padding: 14px 18px;
-  gap: 16px;
-}
-.home-hero-actions > a {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  font-size: 11px;
-  color: #8e7d9d;
-  text-decoration: none;
-}
-.home-hero-actions > a:hover {
-  color: var(--purple);
-}
 .home-reassurance {
+  margin-top: 28px;
   display: flex;
   gap: 20px;
   font-size: 9px;
@@ -514,7 +492,7 @@
   .home-header {
     padding: 26px 35px;
   }
-  .home-about-link {
+  .home-tagline {
     display: none;
   }
   .home-hero {
@@ -532,18 +510,6 @@
   .home-eyebrow {
     font-size: 8px;
     letter-spacing: 1.2px;
-  }
-  .home-hero-actions {
-    gap: 17px;
-  }
-  .home-hero-actions > .button {
-    font-size: 10px;
-    padding: 13px;
-    gap: 12px;
-  }
-  .home-hero-actions > a {
-    font-size: 9px;
-    gap: 6px;
   }
   .home-reassurance {
     gap: 12px;
@@ -634,13 +600,6 @@
   .home-eyebrow {
     font-size: 8px;
   }
-  .home-hero-actions > .button {
-    font-size: 11px;
-    padding: 13px 16px;
-  }
-  .home-hero-actions > a {
-    font-size: 10px;
-  }
   .home-reassurance {
     font-size: 9px;
     gap: 18px;
@@ -727,12 +686,6 @@
     font-size: 9px;
     padding: 9px;
   }
-  .home-account-actions .button.primary {
-    gap: 4px;
-  }
-  .home-account-actions .button.primary > svg {
-    width: 12px;
-  }
   .home-signin {
     font-size: 9px;
     padding: 8px 1px;
@@ -749,17 +702,6 @@
   }
   .home-copy-break {
     display: none;
-  }
-  .home-hero-actions {
-    gap: 16px;
-  }
-  .home-hero-actions > .button {
-    font-size: 10px;
-    padding: 13px;
-    gap: 9px;
-  }
-  .home-hero-actions > a {
-    font-size: 9px;
   }
   .home-reassurance {
     font-size: 8px;
@@ -799,7 +741,9 @@
     padding: 9px 7px;
   }
   .preview-pink {
-    font-size: 8px;
+    font-size: 7px;
+    line-height: 1.35;
+    padding: 6px;
   }
   .preview-yellow > span {
     font-size: 15px;

@@ -1,13 +1,14 @@
+import { browserArgs } from './browser-options.mjs';
 import { chromium, expect } from '@playwright/test';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
-const artifacts = resolve('.cache/home-invitations-verification');
+const artifacts = resolve(process.env.BROWSER_ARTIFACTS ?? '.cache/home-invitations-verification');
 await mkdir(artifacts, { recursive: true });
 const origin = process.env.BASE_URL ?? 'http://localhost:5173';
 const browser = await chromium.launch({
   headless: true,
   downloadsPath: resolve('.tmp'),
-  args: ['--disable-breakpad', '--disable-crash-reporter'],
+  args: browserArgs(),
 });
 const deadline = setTimeout(() => {
   console.error('Feature verification timed out.');
@@ -38,7 +39,7 @@ async function invite(email, role = 'editor') {
   await owner.getByLabel('Teammate email').fill(email);
   await owner.getByLabel('Invite role').selectOption(role);
   await owner.getByRole('button', { name: 'Invite', exact: true }).click();
-  await expect(owner.locator('.invite-success')).toContainText('Invitation sent');
+  await expect(owner.locator('.invite-success')).toContainText('Invitation saved');
   await expect(owner.getByRole('region', { name: 'Pending invitations' })).toContainText(email);
   await owner.getByRole('button', { name: 'Close dialog', exact: true }).click();
 }
@@ -48,12 +49,22 @@ try {
   await expect(owner.getByLabel('Email address')).toHaveCount(0);
   await expect(owner.getByRole('img', { name: /Example SyncTeam canvas/ })).toBeVisible();
   await owner.screenshot({ path: resolve(artifacts, 'homepage-desktop.png'), fullPage: true });
-  await owner.setViewportSize({ width: 390, height: 844 });
-  await expect(owner.getByRole('button', { name: 'Sign up', exact: true })).toBeVisible();
-  await expect(owner.getByRole('button', { name: 'Create a canvas', exact: true })).toBeVisible();
-  if (!(await owner.evaluate(() => document.documentElement.scrollWidth <= innerWidth)))
-    throw new Error('Homepage overflows horizontally on mobile');
-  await owner.screenshot({ path: resolve(artifacts, 'homepage-mobile.png'), fullPage: true });
+  for (const width of [320, 390, 768]) {
+    await owner.setViewportSize({ width, height: 844 });
+    await expect(owner.getByRole('button', { name: 'Sign in', exact: true })).toBeVisible();
+    await expect(owner.getByRole('button', { name: 'Sign up', exact: true })).toBeVisible();
+    await expect(owner.locator('.home-page button')).toHaveCount(2);
+    await expect(owner.locator('.home-page a')).toHaveCount(0);
+    if (!(await owner.evaluate(() => document.documentElement.scrollWidth <= innerWidth)))
+      throw new Error(`Homepage overflows horizontally at ${width}px`);
+    if (
+      await owner
+        .locator('.preview-pink')
+        .evaluate((note) => note.scrollHeight > note.clientHeight + 1)
+    )
+      throw new Error(`Canvas preview note clips its text at ${width}px`);
+    await owner.screenshot({ path: resolve(artifacts, `homepage-${width}.png`), fullPage: true });
+  }
   await owner.setViewportSize({ width: 1440, height: 1000 });
   await owner.getByRole('button', { name: 'Sign in', exact: true }).click();
   await expect(owner.getByRole('heading', { name: 'Welcome back.' })).toBeVisible();
@@ -61,17 +72,26 @@ try {
   await owner.getByRole('button', { name: 'Back to SyncTeam home', exact: true }).click();
   await owner.getByRole('button', { name: 'Sign up', exact: true }).click();
   await expect(owner.getByLabel('Your name')).toBeVisible();
-  await owner.getByRole('button', { name: 'Back to SyncTeam home', exact: true }).click();
-  await owner.getByRole('button', { name: 'Create a canvas', exact: true }).click();
-  await expect(owner).toHaveURL(/\/signup\?next=/);
+  await expect(owner).toHaveURL(`${origin}/signup`);
   await register(owner, 'Homepage Owner', `homepage-owner+${run}@example.com`);
+  await expect(owner).toHaveURL(`${origin}/dashboard`, { timeout: 15000 });
+  await expect(owner.locator('.board-card')).toHaveCount(0);
+  await owner.goto(origin);
+  await expect(owner.getByRole('button', { name: 'My workspace', exact: true })).toBeVisible();
+  await expect(owner.locator('.home-page a')).toHaveCount(0);
+  await expect(
+    owner.getByRole('button', { name: /Create a canvas|Make room for an idea/ }),
+  ).toHaveCount(0);
+  await owner.getByRole('button', { name: 'My workspace', exact: true }).click();
+  await expect(owner).toHaveURL(`${origin}/dashboard`);
+  await owner.getByRole('button', { name: /A blank canvas/ }).click();
   await expect(owner).toHaveURL(/\/board\//, { timeout: 15000 });
   await expect(owner.locator('.sync-status')).toContainText('All changes synced', {
     timeout: 20000,
   });
   const firstBoard = new URL(owner.url()).pathname;
   results.push(
-    'Public homepage, desktop/mobile layout, sign-in/signup routes and create-canvas intent through registration',
+    'Simplified homepage at desktop/320/390/768px; distinct sign-in/signup routes; signup opens an empty workspace and canvas creation remains inside it',
   );
 
   // Send to an address that has not registered, then prove the invite appears after signup.

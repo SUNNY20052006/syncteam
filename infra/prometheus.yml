@@ -1,9 +1,20 @@
 global:
   scrape_interval: 15s
+rule_files: [/etc/prometheus/alerts.yml]
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets: ['alertmanager:9093']
 scrape_configs:
   - job_name: syncteam-api
-    static_configs:
-      - targets: [api:4000]
+    dns_sd_configs:
+      - names: [api]
+        type: A
+        port: 4000
+        refresh_interval: 15s
   - job_name: syncteam-sync
-    static_configs:
-      - targets: [sync:4001]
+    dns_sd_configs:
+      - names: [sync]
+        type: A
+        port: 4001
+        refresh_interval: 15s

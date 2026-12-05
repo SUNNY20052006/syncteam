@@ -1,0 +1,131 @@
+.admin-page {
+  min-height: 100dvh;
+  background: #faf9f6;
+}
+.admin-header {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding: 18px clamp(16px, 5vw, 70px);
+  background: #fff;
+  border-bottom: 1px solid var(--line);
+}
+.admin-header > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--purple-dark);
+  background: var(--lavender);
+  border-radius: 20px;
+  padding: 6px 10px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.admin-header > a {
+  margin-left: auto;
+}
+.admin-auth {
+  width: min(430px, calc(100% - 32px));
+  margin: clamp(22px, 8vh, 82px) auto;
+}
+.admin-card {
+  padding: clamp(18px, 3vw, 28px);
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+.admin-card h1,
+.admin-dashboard h1 {
+  margin: 12px 0 6px;
+  font-size: clamp(27px, 4vw, 36px);
+  letter-spacing: -0.04em;
+}
+.admin-card p {
+  line-height: 1.55;
+  color: #686572;
+}
+.admin-card p.error {
+  color: #a34d44;
+}
+.admin-card form,
+.admin-card label {
+  display: grid;
+  gap: 7px;
+}
+.admin-card form {
+  gap: 14px;
+  margin: 18px 0 12px;
+}
+.admin-card label {
+  font-weight: 600;
+  font-size: 13px;
+  min-width: 0;
+}
+.admin-card input {
+  width: 100%;
+  font-weight: 400;
+}
+.admin-icon {
+  display: grid;
+  place-items: center;
+  background: var(--lavender);
+  color: var(--purple-dark);
+  width: 42px;
+  height: 42px;
+  border-radius: 11px;
+}
+.admin-dashboard {
+  max-width: 1110px;
+  margin: 0 auto;
+  padding: clamp(20px, 5vw, 58px) 16px;
+}
+.admin-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 28px;
+}
+.admin-eyebrow {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--purple-dark);
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+}
+.admin-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 225px), 1fr));
+  gap: 12px;
+}
+.admin-stat strong {
+  font-size: 38px;
+  font-variant-numeric: tabular-nums;
+}
+.admin-stat p {
+  margin-bottom: 0;
+}
+.admin-invite {
+  margin-top: 18px;
+}
+.admin-invite form {
+  grid-template-columns: minmax(0, 370px) max-content;
+  align-items: end;
+}
+.admin-invite-result {
+  max-width: 660px;
+  padding: 4px 14px 14px;
+  border-radius: 10px;
+  background: #f7f4fd;
+}
+.admin-invite-result > a {
+  display: inline-block;
+  margin-top: 10px;
+}
+@media (max-width: 480px) {
+  .admin-invite form {
+    grid-template-columns: 1fr;
+  }
+}

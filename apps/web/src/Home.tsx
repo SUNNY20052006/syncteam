@@ -1,12 +1,9 @@
 import {
-  ArrowRight,
-  ArrowUpRight,
   Check,
   Cloud,
   GitBranch,
   MousePointer2,
   Pencil,
-  Plus,
   Shapes,
   StickyNote,
   Type,
@@ -21,17 +18,15 @@ export function Home({ user, navigate }: { user: User | null; navigate: (path: s
   return (
     <div className="home-page">
       <header className="home-header">
-        <button className="home-logo" onClick={() => navigate('/')} aria-label="SyncTeam home">
+        <div className="home-logo">
           <Logo />
-        </button>
-        <a className="home-about-link" href="#what-is-syncteam">
-          A space to think together
-        </a>
+        </div>
+        <span className="home-tagline">A space to think together</span>
         <nav className="home-account-actions" aria-label="Account navigation">
           {user ? (
             <>
               <InvitationsButton />
-              <button className="home-signin" onClick={() => navigate('/dashboard')}>
+              <button className="button primary" onClick={() => navigate('/dashboard')}>
                 My workspace
               </button>
             </>
@@ -40,21 +35,15 @@ export function Home({ user, navigate }: { user: User | null; navigate: (path: s
               <button className="home-signin" onClick={() => navigate('/signin')}>
                 Sign in
               </button>
-              <button className="button secondary" onClick={() => navigate('/signup')}>
+              <button className="button primary" onClick={() => navigate('/signup')}>
                 Sign up
               </button>
             </>
           )}
-          <button
-            className="button primary"
-            onClick={() => navigate(user ? '/create' : '/signup?next=%2Fcreate')}
-          >
-            Create a canvas <Plus size={16} />
-          </button>
         </nav>
       </header>
       <main>
-        <section className="home-hero" id="what-is-syncteam">
+        <section className="home-hero">
           <div className="home-copy">
             <span className="home-eyebrow">
               <span /> A SHARED SPACE FOR YOUR NEXT BIG IDEA
@@ -76,17 +65,6 @@ export function Home({ user, navigate }: { user: User | null; navigate: (path: s
               <br className="home-copy-break" /> Sketch a thought, map a plan, or leave a sticky
               note — and watch the ideas come together in real time.
             </p>
-            <div className="home-hero-actions">
-              <button
-                className="button primary"
-                onClick={() => navigate(user ? '/create' : '/signup?next=%2Fcreate')}
-              >
-                Make room for an idea <ArrowUpRight size={18} />
-              </button>
-              <a href="#canvas-preview">
-                Take a little look <ArrowRight size={16} />
-              </a>
-            </div>
             <div className="home-reassurance">
               <span>
                 <Check size={14} /> Up to 4 editors, in sync
@@ -96,7 +74,7 @@ export function Home({ user, navigate }: { user: User | null; navigate: (path: s
               </span>
             </div>
           </div>
-          <div className="home-visual" id="canvas-preview">
+          <div className="home-visual">
             <div className="home-preview-caption">
               <span className="preview-caption-spark">✧</span> A little messy. A lot of possibility.
             </div>
