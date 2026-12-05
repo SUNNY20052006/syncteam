@@ -12,6 +12,8 @@ The WebSocket dependency and lockfile were updated to `ws` 8.23.1, addressing th
 
 Subsequent runner testing exposed a differential-validation test that relied on random concurrent Yjs conflict winners to trigger malformed-state recovery. Its hostile peer now observes the valid edit before writing the invalid field, making that rejection causally ordered. The test requires all twelve intended reloads among eighty batches and unchanged valid committed state. Production validation/cache limits and coverage thresholds remain unchanged. Artifact upload explicitly includes hidden paths within the selected coverage/results/log directories.
 
+The offline replay browser test now waits for visible IndexedDB save confirmation before refreshing after a delete. Queue-drain checks recognize both singular and plural pending-action text, so one remaining action cannot be mistaken for an empty queue. Reload survival and remote replay assertions remain in place; the eight-check distributed HTTPS follow-up suite passed locally after the correction.
+
 ## Simplified homepage navigation — December 5, 2026
 
 The public homepage now offers one Sign in action and one Sign up action. Repeated Create a canvas / Make room for an idea actions and the Take a little look link were removed. The logo and descriptive tagline are static on the homepage. Signed-in visitors have My workspace and invitations. Normal homepage signup opens the dashboard; canvas creation starts inside the workspace, while explicit canvas/invitation deep links keep their existing account-flow destinations.

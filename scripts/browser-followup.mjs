@@ -358,10 +358,9 @@ try {
       await expect(owner.getByText(/2 upload\/comment changes saved on this device/)).toBeVisible();
       await ownerContext.setOffline(false);
       await synced(owner);
-      await expect(owner.getByText(/\d+ upload\/comment changes saved on this device/)).toHaveCount(
-        0,
-        { timeout: 30000 },
-      );
+      await expect(
+        owner.getByText(/\d+ upload\/comment changes? saved on this device/),
+      ).toHaveCount(0, { timeout: 30000 });
       await expect.poll(() => pins(peer), { timeout: 20000 }).toBe(1);
       await expect
         .poll(
@@ -379,6 +378,7 @@ try {
     async () => {
       await ownerContext.setOffline(true);
       await owner.reload();
+      await expect(owner.locator('.sync-status')).toContainText('Offline');
       await expect.poll(() => pins(owner)).toBe(1);
       const p = await owner.evaluate(() => {
         const stage = window.Konva.stages[0],
@@ -389,10 +389,18 @@ try {
       });
       await owner.mouse.click(p.x, p.y);
       await button(owner, 'Delete comment').click();
+      // Pin removal follows the IndexedDB commit. A click alone does not await
+      // the async handler, so reloading immediately can cancel an unsaved action.
+      await expect.poll(() => pins(owner)).toBe(0);
+      await expect(owner.getByText(/1 upload\/comment change saved on this device/)).toBeVisible();
       await owner.reload();
       await expect.poll(() => pins(owner)).toBe(0);
+      await expect(owner.getByText(/1 upload\/comment change saved on this device/)).toBeVisible();
       await ownerContext.setOffline(false);
       await synced(owner);
+      await expect(
+        owner.getByText(/\d+ upload\/comment changes? saved on this device/),
+      ).toHaveCount(0, { timeout: 30000 });
       await expect.poll(() => pins(peer), { timeout: 20000 }).toBe(0);
     },
   );
