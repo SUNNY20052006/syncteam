@@ -2,6 +2,12 @@
 
 The original PRD remains the source of requirements. This document distinguishes working functionality from follow-up engineering; no resume performance or coverage figures are assumed.
 
+## Cross-platform CI startup and failover checks — December 5, 2026
+
+The HTTPS fixture accepts LF and CRLF when inserting Caddy's isolated-test settings, so Windows checkout line endings cannot silently retain its default admin endpoint/HTTP redirects. Startup probes now watch their own child processes, report proxy/service log tails on early exit and retain the last readiness error. CI artifacts include fixture service logs and browser result JSON, excluding credential/certificate files. The MongoDB primary-kill test waits for the same client to discover an elected replacement before its post-failover write; acknowledged-state equality and majority/journaled persistence remain enforced.
+
+The container build now includes the compact host workspace manifest before `npm ci` and copies its runtime into the service image. Local startup regression tests are part of the Linux CI job. Both existing Quality jobs, coverage thresholds, dependency audit and container build checks remain enabled. Local fixture/failover validation is recorded in [verification](verification.md); hosted runner results are available through the [Quality workflow](https://github.com/SUNNY20052006/syncteam/actions/workflows/ci.yml). No local Docker daemon or deployment was started.
+
 ## Simplified homepage navigation — December 5, 2026
 
 The public homepage now offers one Sign in action and one Sign up action. Repeated Create a canvas / Make room for an idea actions and the Take a little look link were removed. The logo and descriptive tagline are static on the homepage. Signed-in visitors have My workspace and invitations. Normal homepage signup opens the dashboard; canvas creation starts inside the workspace, while explicit canvas/invitation deep links keep their existing account-flow destinations.

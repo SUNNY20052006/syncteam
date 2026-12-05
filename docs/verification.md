@@ -1,5 +1,11 @@
 # Verification record
 
+## Cross-platform CI repair validation — December 5, 2026
+
+The first push of `ca4ad9a` failed Linux's primary-kill test with an ended MongoDB socket and Windows's HTTPS fixture readiness probe. The affected five-test production suite passed locally after adding a replacement-primary readiness barrier on the existing client. It still verifies both pre-crash and post-election objects. A distributed fixture with three MongoDB replicas also reached certificate-validated HTTPS successfully.
+
+A controlled CRLF-input fixture reproduced Caddy startup failure when its default admin port 2019 was occupied; the same fixture reached HTTPS 200 after the newline fix while that port remained occupied. Typecheck and ESLint passed. Evidence is retained in `.cache/ci-fix` (failed job logs, before/after CRLF probes, distributed startup, production suite and check logs). These local checks do not substitute for the actual Linux coverage/container builds or the complete Windows runner suites; consult the [Quality workflow](https://github.com/SUNNY20052006/syncteam/actions/workflows/ci.yml) for their status. Durability assertions and CI gates were retained; no real application database or local Docker setup was changed.
+
 ## Homepage simplification verification — December 5, 2026
 
 Typecheck, ESLint, all workspace production builds and the client-secret scan passed. After the final narrow-screen illustration adjustment, the web production build/secret scan and the HTTPS `home-invites` suite passed again. Its four workflow groups cover distinct sign-in/signup routes, signup opening an empty dashboard, signed-in homepage/workspace navigation, explicit canvas creation, pre-signup invitations, collaborative editing, invitation acceptance/decline and owner cancellation. No uncaught browser errors occurred. These checks used isolated accounts/databases with external mail disabled.

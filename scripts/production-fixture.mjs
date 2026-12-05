@@ -40,26 +40,45 @@ export async function productionFixture({
     child.stdout.pipe(log, { end: false });
     child.stderr.pipe(log, { end: false });
     const exit = new Promise((done) => {
-      child.once('error', () => done(1));
+      child.once('error', (error) => {
+        log.end(`${error.message}\n`);
+        done(1);
+      });
       child.once('exit', (code) => {
         log.end();
         done(code);
       });
     });
-    const item = { child, exit };
+    const item = { child, exit, name };
     children.push(item);
     return item;
   }
-  async function waitFor(check, label) {
+  async function waitFor(check, label, watched = []) {
+    let lastError;
     for (let n = 0; n < 480; n++) {
+      for (const service of watched) {
+        if (!service.child.pid || service.child.exitCode !== null || service.child.signalCode) {
+          const log = await readFile(filePath(`${service.name}.log`), 'utf8').catch(() => '');
+          const proxyLog =
+            service.name === 'nginx'
+              ? await readFile(filePath('nginx-error.log'), 'utf8').catch(() => '')
+              : '';
+          throw new Error(
+            `${service.name} exited before ${label} became ready. Logs: ${dir}\n${log.slice(-4000)}\n${proxyLog.slice(-4000)}`,
+          );
+        }
+      }
       try {
         if (await check()) return;
-      } catch {
+      } catch (error) {
+        lastError = error;
         /* Wait for service startup. */
       }
       await setTimeout(250);
     }
-    throw new Error(`${label} did not become ready. Logs are in ${dir}`);
+    throw new Error(
+      `${label} did not become ready. Logs are in ${dir}. Last probe: ${lastError?.message ?? 'not ready'}`,
+    );
   }
   async function close() {
     for (const { child } of [...children].reverse()) child.kill();
@@ -228,19 +247,23 @@ export async function productionFixture({
         'redis',
       );
       const { createClient } = await import('redis');
-      await waitFor(async () => {
-        const probe = createClient({
-          url: env.REDIS_URL,
-          socket: { connectTimeout: 500, reconnectStrategy: false },
-        });
-        probe.on('error', () => {});
-        try {
-          await probe.connect();
-          return (await probe.ping()) === 'PONG';
-        } finally {
-          if (probe.isOpen) await probe.disconnect();
-        }
-      }, 'Redis');
+      await waitFor(
+        async () => {
+          const probe = createClient({
+            url: env.REDIS_URL,
+            socket: { connectTimeout: 500, reconnectStrategy: false },
+          });
+          probe.on('error', () => {});
+          try {
+            await probe.connect();
+            return (await probe.ping()) === 'PONG';
+          } finally {
+            if (probe.isOpen) await probe.disconnect();
+          }
+        },
+        'Redis',
+        [redis],
+      );
     }
     if (deployment !== 'compact') await startRedis();
     const apiPorts = [port + 10, port + 11],
@@ -271,6 +294,7 @@ export async function productionFixture({
       await waitFor(
         async () => (await fetch(`http://127.0.0.1:${servicePort}/readyz`)).ok,
         `${kind}-${index}`,
+        [child],
       );
       return child;
     }
@@ -298,15 +322,18 @@ export async function productionFixture({
     await writeFile(filePath('nginx.conf'), config);
     const nginxExe =
       process.env.NGINX_TEST_EXECUTABLE ?? resolve('.tools/nginx-test/nginx-1.30.6/nginx.exe');
+    const proxies = [];
     if (deployment !== 'compact')
-      await launch(
-        nginxExe,
-        ['-p', dir.replaceAll('\\', '/') + '/', '-c', filePath('nginx.conf')],
-        env,
-        'nginx',
+      proxies.push(
+        await launch(
+          nginxExe,
+          ['-p', dir.replaceAll('\\', '/') + '/', '-c', filePath('nginx.conf')],
+          env,
+          'nginx',
+        ),
       );
     const caddyConfig = (await readFile('infra/Caddyfile', 'utf8'))
-      .replace('{\n', '{\n  admin off\n  auto_https disable_redirects\n')
+      .replace(/^\{\r?\n/, '{\n  admin off\n  auto_https disable_redirects\n')
       .replace(
         '{$PUBLIC_DOMAIN} {',
         `{$PUBLIC_DOMAIN} {\n  bind 127.0.0.1\n  tls ${filePath('cert.pem')} ${filePath('key.pem')}`,
@@ -318,19 +345,21 @@ export async function productionFixture({
     await writeFile(filePath('Caddyfile'), caddyConfig);
     for (const folder of ['caddy-data', 'caddy-config', 'caddy-appdata', 'caddy-localappdata'])
       await mkdir(filePath(folder));
-    await launch(
-      process.env.CADDY_TEST_EXECUTABLE ?? resolve('.tools/caddy-test/caddy.exe'),
-      ['run', '--config', filePath('Caddyfile'), '--adapter', 'caddyfile'],
-      {
-        ...env,
-        PUBLIC_DOMAIN: `${host}:${port}`,
-        ACME_EMAIL: 'test@example.invalid',
-        XDG_DATA_HOME: filePath('caddy-data'),
-        XDG_CONFIG_HOME: filePath('caddy-config'),
-        APPDATA: filePath('caddy-appdata'),
-        LOCALAPPDATA: filePath('caddy-localappdata'),
-      },
-      'caddy',
+    proxies.push(
+      await launch(
+        process.env.CADDY_TEST_EXECUTABLE ?? resolve('.tools/caddy-test/caddy.exe'),
+        ['run', '--config', filePath('Caddyfile'), '--adapter', 'caddyfile'],
+        {
+          ...env,
+          PUBLIC_DOMAIN: `${host}:${port}`,
+          ACME_EMAIL: 'test@example.invalid',
+          XDG_DATA_HOME: filePath('caddy-data'),
+          XDG_CONFIG_HOME: filePath('caddy-config'),
+          APPDATA: filePath('caddy-appdata'),
+          LOCALAPPDATA: filePath('caddy-localappdata'),
+        },
+        'caddy',
+      ),
     );
     function https(path, { method = 'GET', body, headers = {} } = {}) {
       return new Promise((done, reject) => {
@@ -378,7 +407,7 @@ export async function productionFixture({
         req.end(data);
       });
     }
-    await waitFor(async () => (await https('/')).status === 200, 'HTTPS Nginx');
+    await waitFor(async () => (await https('/')).status === 200, 'HTTPS proxy', proxies);
     return {
       dir,
       env,

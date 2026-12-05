@@ -4,6 +4,7 @@ COPY package*.json ./
 COPY apps/api/package.json apps/api/package.json
 COPY apps/sync/package.json apps/sync/package.json
 COPY apps/web/package.json apps/web/package.json
+COPY apps/host/package.json apps/host/package.json
 COPY packages/shared/package.json packages/shared/package.json
 COPY packages/server/package.json packages/server/package.json
 ENV MONGOMS_DISABLE_POSTINSTALL=1
@@ -19,6 +20,7 @@ COPY --from=build --chown=node:node /app/package*.json ./
 COPY --from=build --chown=node:node /app/node_modules ./node_modules
 COPY --from=build --chown=node:node /app/apps/api ./apps/api
 COPY --from=build --chown=node:node /app/apps/sync ./apps/sync
+COPY --from=build --chown=node:node /app/apps/host ./apps/host
 COPY --from=build --chown=node:node /app/packages ./packages
 COPY --from=build --chown=node:node /app/scripts ./scripts
 USER node

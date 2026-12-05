@@ -17,6 +17,7 @@ jobs:
         with:
           node-version: '22.23.4'
       - run: npm ci
+      - run: npm run test:local-startup
       - run: npm run check
       - run: npm run test:coverage
       - uses: actions/upload-artifact@v4
@@ -56,4 +57,9 @@ jobs:
         if: always()
         with:
           name: https-verification
-          path: .cache/*verification/*.json
+          path: |
+            .cache/*verification/**/*.json
+            .cache/https-regression/**/*.json
+            .cache/browser-compatibility/*.json
+            .cache/account-browser/*.json
+            .tmp/production-*/*.log

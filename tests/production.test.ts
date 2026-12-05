@@ -174,6 +174,17 @@ describe('production consistency', () => {
     await exited;
     // The test harness retains this reference after an external process kill.
     instance.mongodProcess = undefined;
+    // Let this same client's topology discover the elected replacement before
+    // testing post-failover writes. The kill invalidates an existing socket.
+    await expect
+      .poll(
+        async () => {
+          const elected = await client.db().command({ hello: 1 });
+          return elected.isWritablePrimary && elected.primary !== hello.primary;
+        },
+        { timeout: 60000, interval: 100 },
+      )
+      .toBe(true);
     await persistUpdate(client.db(), id, update('after-primary-crash'), 'test');
     const doc = await loadBoardDocument(client.db(), id);
     try {
