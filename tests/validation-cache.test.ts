@@ -133,6 +133,9 @@ describe('versioned validation cache', () => {
         if (i % 7 === 0) {
           const bad = new Y.Doc();
           Y.applyUpdateV2(bad, Y.encodeStateAsUpdateV2(committed));
+          // Make the malformed edit causally later, so random Yjs client IDs
+          // cannot let the valid concurrent value hide the invalid field.
+          Y.applyUpdateV2(bad, updates[0].payload);
           let payload!: Uint8Array;
           bad.on('updateV2', (u) => {
             payload = u;
@@ -148,6 +151,7 @@ describe('versioned validation cache', () => {
         });
         const batch = key(revision, `batch-${i}`),
           prepared = cache.prepare(batch, updates, true);
+        expect(prepared.status).toBe(i % 7 === 0 ? 'reload' : 'prepared');
         if (prepared.status === 'reload') {
           expect(expected.rejected.length).toBeGreaterThan(0);
           Y.applyUpdateV2(committed, expected.update);
@@ -162,7 +166,7 @@ describe('versioned validation cache', () => {
         }
         expect(readObjects(committed)[0].x).toBe(i + 100);
       }
-      expect(cache.stats.reloads).toBeGreaterThan(0);
+      expect(cache.stats.reloads).toBe(Math.ceil(80 / 7));
     } finally {
       cache.close();
       committed.destroy();

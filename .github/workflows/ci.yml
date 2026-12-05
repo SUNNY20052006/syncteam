@@ -25,6 +25,7 @@ jobs:
         with:
           name: backend-coverage
           path: .cache/coverage/backend
+          include-hidden-files: true
       - run: npm audit --omit=dev --audit-level=high
       - run: docker build --target service .
       - run: docker build --target web .
@@ -57,9 +58,13 @@ jobs:
         if: always()
         with:
           name: https-verification
+          include-hidden-files: true
           path: |
             .cache/*verification/**/*.json
             .cache/https-regression/**/*.json
+            .cache/https-regression/**/*.png
             .cache/browser-compatibility/*.json
+            .cache/browser-compatibility/**/*.png
             .cache/account-browser/*.json
+            .cache/account-browser/*.png
             .tmp/production-*/*.log

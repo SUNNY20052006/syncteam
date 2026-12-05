@@ -10,6 +10,8 @@ The container build now includes the compact host workspace manifest before `npm
 
 The WebSocket dependency and lockfile were updated to `ws` 8.23.1, addressing the [automatic-pong memory-exhaustion advisory](https://github.com/advisories/GHSA-37g9-w4hg-h9qr). The fresh full local check passed 137 tests, typecheck, ESLint, all production builds and client-secret scanning; the production dependency audit reported zero known vulnerabilities.
 
+Subsequent runner testing exposed a differential-validation test that relied on random concurrent Yjs conflict winners to trigger malformed-state recovery. Its hostile peer now observes the valid edit before writing the invalid field, making that rejection causally ordered. The test requires all twelve intended reloads among eighty batches and unchanged valid committed state. Production validation/cache limits and coverage thresholds remain unchanged. Artifact upload explicitly includes hidden paths within the selected coverage/results/log directories.
+
 ## Simplified homepage navigation — December 5, 2026
 
 The public homepage now offers one Sign in action and one Sign up action. Repeated Create a canvas / Make room for an idea actions and the Take a little look link were removed. The logo and descriptive tagline are static on the homepage. Signed-in visitors have My workspace and invitations. Normal homepage signup opens the dashboard; canvas creation starts inside the workspace, while explicit canvas/invitation deep links keep their existing account-flow destinations.
