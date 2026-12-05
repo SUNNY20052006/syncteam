@@ -8,6 +8,8 @@ The HTTPS fixture accepts LF and CRLF when inserting Caddy's isolated-test setti
 
 The container build now includes the compact host workspace manifest before `npm ci` and copies its runtime into the service image. Local startup regression tests are part of the Linux CI job. Both existing Quality jobs, coverage thresholds, dependency audit and container build checks remain enabled. Local fixture/failover validation is recorded in [verification](verification.md); hosted runner results are available through the [Quality workflow](https://github.com/SUNNY20052006/syncteam/actions/workflows/ci.yml). No local Docker daemon or deployment was started.
 
+The WebSocket dependency and lockfile were updated to `ws` 8.23.1, addressing the [automatic-pong memory-exhaustion advisory](https://github.com/advisories/GHSA-37g9-w4hg-h9qr). The fresh full local check passed 137 tests, typecheck, ESLint, all production builds and client-secret scanning; the production dependency audit reported zero known vulnerabilities.
+
 ## Simplified homepage navigation — December 5, 2026
 
 The public homepage now offers one Sign in action and one Sign up action. Repeated Create a canvas / Make room for an idea actions and the Take a little look link were removed. The logo and descriptive tagline are static on the homepage. Signed-in visitors have My workspace and invitations. Normal homepage signup opens the dashboard; canvas creation starts inside the workspace, while explicit canvas/invitation deep links keep their existing account-flow destinations.
