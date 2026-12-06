@@ -6,7 +6,7 @@ SyncTeam is an online collaborative whiteboard for small teams to brainstorm, ex
 
 It is designed for students, developers, designers, and project teams who need a shared visual workspace for planning, discussion, and review.
 
-![SyncTeam homepage showing a preview of a shared canvas](docs/images/homepage.png)
+![Three teammates collaborating on a SyncTeam canvas with shared text, shapes, selections, and live cursors](docs/images/three-users.png)
 
 ## From a workspace to a shared canvas
 
