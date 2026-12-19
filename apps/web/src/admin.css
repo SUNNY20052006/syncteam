@@ -1,6 +1,6 @@
 .admin-page {
   min-height: 100dvh;
-  background: #faf9f6;
+  background: #faf7ef;
 }
 .admin-header {
   display: flex;
@@ -8,19 +8,20 @@
   flex-wrap: wrap;
   gap: 14px;
   padding: 18px clamp(16px, 5vw, 70px);
-  background: #fff;
-  border-bottom: 1px solid var(--line);
+  background: #faf7ef;
+  border-bottom: 2px solid #171715;
 }
 .admin-header > span {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  color: var(--purple-dark);
-  background: var(--lavender);
-  border-radius: 20px;
+  color: #171715;
+  background: #7edcb5;
+  border-radius: 8px;
   padding: 6px 10px;
   font-size: 12px;
   font-weight: 600;
+  border: 1px solid #171715;
 }
 .admin-header > a {
   margin-left: auto;
@@ -31,19 +32,21 @@
 }
 .admin-card {
   padding: clamp(18px, 3vw, 28px);
-  background: #fff;
-  border: 1px solid var(--line);
-  border-radius: 16px;
+  background: #faf7ef;
+  border: 2px solid #171715;
+  border-radius: 18px;
+  box-shadow: 5px 5px 0 #171715;
 }
 .admin-card h1,
 .admin-dashboard h1 {
   margin: 12px 0 6px;
   font-size: clamp(27px, 4vw, 36px);
   letter-spacing: -0.04em;
+  font-weight: 800;
 }
 .admin-card p {
   line-height: 1.55;
-  color: #686572;
+  color: #171715;
 }
 .admin-card p.error {
   color: #a34d44;
@@ -69,11 +72,13 @@
 .admin-icon {
   display: grid;
   place-items: center;
-  background: var(--lavender);
-  color: var(--purple-dark);
+  background: #ffdc58;
+  color: #171715;
   width: 42px;
   height: 42px;
   border-radius: 11px;
+  border: 2px solid #171715;
+  box-shadow: 2px 2px 0 #171715;
 }
 .admin-dashboard {
   max-width: 1110px;
@@ -91,7 +96,7 @@
   margin: 0;
   font-size: 12px;
   font-weight: 700;
-  color: var(--purple-dark);
+  color: var(--action-hover);
   text-transform: uppercase;
   letter-spacing: 0.09em;
 }
@@ -118,7 +123,8 @@
   max-width: 660px;
   padding: 4px 14px 14px;
   border-radius: 10px;
-  background: #f7f4fd;
+  background: #def2e9;
+  border: 1px solid #171715;
 }
 .admin-invite-result > a {
   display: inline-block;

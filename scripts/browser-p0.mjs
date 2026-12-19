@@ -34,7 +34,7 @@ async function signup(p, name) {
   await p.getByLabel('Email address').fill(`p0-${name}-${Date.now()}@example.com`);
   await p.getByLabel('Password', { exact: true }).fill('p0 verification passphrase');
   await btn('Create your account', p).click();
-  await expect(btn('New canvas', p)).toBeVisible();
+  await expect(btn('Create a new canvas', p)).toBeVisible();
 }
 async function file(format, p = page) {
   await btn('Export canvas', p).click();
@@ -65,10 +65,9 @@ const rendered = (p) =>
       .filter(Boolean),
   );
 const count = async (p, n) =>
-  expect(p.locator('.canvas-bottom-center')).toContainText(
-    `${n} ${n === 1 ? 'object' : 'objects'}`,
-    { timeout: 15000 },
-  );
+  expect(p.locator('.canvas-shell')).toHaveAttribute('data-object-count', String(n), {
+    timeout: 15000,
+  });
 const arrowCenter = (p, id) =>
   p.evaluate((id) => {
     const stage = window.Konva.stages[0],
@@ -98,7 +97,7 @@ async function step(name, fn) {
 let arrowId, boardUrl;
 try {
   await Promise.all([signup(page, 'P0Owner'), signup(peer, 'P0Member')]);
-  await btn('New canvas').click();
+  await btn('Create a new canvas').click();
   await sync();
   boardUrl = page.url();
   await btn('Share canvas').click();

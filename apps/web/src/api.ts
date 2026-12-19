@@ -14,6 +14,7 @@ export interface Board {
   createdAt: string;
   updatedAt: string;
   workspaceId?: string | null;
+  cardColor?: string;
 }
 let token = '';
 let guestBoard = '';

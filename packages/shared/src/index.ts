@@ -4,6 +4,20 @@ import { clearChoices, recordChoice, validateChoices } from './field-conflicts';
 export { CONFLICT_FIELDS, fieldConflicts } from './field-conflicts';
 export type Role = 'owner' | 'editor' | 'viewer';
 export type Anchor = 'top' | 'right' | 'bottom' | 'left';
+export const BOARD_CARD_COLORS = Object.freeze([
+  '#ffdc58',
+  '#7edcb5',
+  '#f5a1d0',
+  '#a4ccef',
+  '#f6bd78',
+  '#b6dca2',
+  '#f2c5ad',
+  '#abd8d1',
+  '#d9d19b',
+  '#f4c0c5',
+  '#b7d7ec',
+  '#e8dcae',
+] as const);
 export const OBJECT_KINDS = Object.freeze([
   'rectangle',
   'rounded',
@@ -211,6 +225,39 @@ export function readObjects(doc: Y.Doc): CanvasObject[] {
   map.forEach((_object, id) => append(id));
   return result;
 }
+/** Move each selected run across one neighbouring layer, preserving its internal order. */
+export function moveObjectsOneLayer(doc: Y.Doc, selected: ReadonlySet<string>, forward: boolean) {
+  if (!selected.size) return false;
+  const order = doc.getArray<string>('order');
+  const before = order.toArray();
+  const objects = objectsMap(doc);
+  // Match the visible stack, including legacy objects and duplicate IDs left by concurrent moves.
+  const next = [...new Set([...before, ...objects.keys()])].filter((id) => objects.has(id));
+  const step = forward ? -1 : 1;
+  let moved = false;
+  for (let i = forward ? next.length - 2 : 1; i >= 0 && i < next.length; i += step) {
+    const neighbour = i - step;
+    if (selected.has(next[i]) && !selected.has(next[neighbour])) {
+      [next[i], next[neighbour]] = [next[neighbour], next[i]];
+      moved = true;
+    }
+  }
+  if (!moved) return false;
+  // Leave the unchanged prefix/suffix in Yjs so unrelated layers retain their existing entries.
+  let start = 0,
+    end = before.length,
+    nextEnd = next.length;
+  while (start < end && before[start] === next[start]) start++;
+  while (end > start && nextEnd > start && before[end - 1] === next[nextEnd - 1]) {
+    end--;
+    nextEnd--;
+  }
+  doc.transact(() => {
+    if (end > start) order.delete(start, end - start);
+    order.insert(start, next.slice(start, nextEnd));
+  }, LOCAL_ORIGIN);
+  return true;
+}
 export function readSnapshotObjects(state: Uint8Array) {
   const snapshot = new Y.Doc();
   try {
@@ -240,8 +287,8 @@ export function addObject(
       w: 180,
       h: 100,
       rotation: 0,
-      fill: '#ede9fe',
-      stroke: '#7870a8',
+      fill: '#7edcb5',
+      stroke: '#171715',
       strokeWidth: 1.5,
       opacity: 1,
       fontSize: 18,

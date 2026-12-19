@@ -393,6 +393,35 @@ export function accountAuth(
     path: '/api/v1/auth/oauth',
     maxAge: 600000,
   };
+  async function accountIdentity(req: Request) {
+    const token = req.headers.authorization?.replace(/^Bearer /, '');
+    let user: Identity;
+    try {
+      user = verifyToken(token ?? '');
+      await authorizeSession(db, user);
+    } catch {
+      throw new HttpError(401, 'UNAUTHORIZED', 'Sign in before linking a provider.');
+    }
+    if (user.guestBoardId)
+      throw new HttpError(403, 'GUEST_READ_ONLY', 'Guests cannot link accounts.');
+    return user;
+  }
+  router.get(
+    '/oauth/connections',
+    limit,
+    run(async (req, res) => {
+      const user = await accountIdentity(req);
+      const identities = await db
+        .collection('oauth_identities')
+        .find({ userId: user.id }, { projection: { _id: 0, provider: 1 } })
+        .toArray();
+      res.set('Cache-Control', 'no-store').json({
+        providers: providerSchema.options.filter((provider) =>
+          identities.some((identity) => identity.provider === provider),
+        ),
+      });
+    }),
+  );
   async function start(req: any, res: Response, linked?: Identity) {
     const provider = providerSchema.parse(req.params.provider),
       cfg = providerConfig(provider);
@@ -447,16 +476,7 @@ export function accountAuth(
     '/oauth/:provider/link',
     limit,
     run(async (req, res) => {
-      const token = req.headers.authorization?.replace(/^Bearer /, '');
-      let user: Identity;
-      try {
-        user = verifyToken(token ?? '');
-        await authorizeSession(db, user);
-      } catch {
-        throw new HttpError(401, 'UNAUTHORIZED', 'Sign in before linking a provider.');
-      }
-      if (user.guestBoardId)
-        throw new HttpError(403, 'GUEST_READ_ONLY', 'Guests cannot link accounts.');
+      const user = await accountIdentity(req);
       res.json({ url: await start(req, res, user) });
     }),
   );
@@ -511,7 +531,10 @@ export function accountAuth(
         );
       res.locals.oauthLinked = !!proof.linked;
       if (req.query.error)
-        return res.redirect(new URL('/signin?oauthError=cancelled', config.origin).href);
+        return res.redirect(
+          new URL(`${proof.linked ? '/account' : '/signin'}?oauthError=cancelled`, config.origin)
+            .href,
+        );
       const code = z.string().min(1).max(2048).parse(req.query.code);
       const result = await json(
         provider === 'google'

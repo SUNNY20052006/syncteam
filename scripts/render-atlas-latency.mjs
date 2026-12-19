@@ -322,7 +322,7 @@ try {
     await page.getByLabel('Email address').fill(email);
     await page.getByLabel('Password', { exact: true }).fill('render architecture test password');
     await page.getByRole('button', { name: 'Create your account', exact: true }).click();
-    await expect(page.getByRole('button', { name: 'New canvas', exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Create a new canvas', exact: true })).toBeVisible();
     users.push({ page, context, email, index, x: 140 + index * 300, y: 130 });
   }
   const login = await fixture.https('/api/v1/auth/login', {
@@ -375,7 +375,7 @@ try {
   for (const user of users) {
     await user.page.goto(`${fixture.origin}/board/${boardId}`);
     await expect(user.page.locator('.sync-status')).toContainText('All changes synced');
-    await expect(user.page.locator('.canvas-bottom-center')).toContainText('200 objects');
+    await expect(user.page.locator('.canvas-shell')).toHaveAttribute('data-object-count', '200');
     user.geometry = await user.page.evaluate(installProbe, { index: user.index, planned });
     const p = user.geometry;
     await user.page.mouse.click(

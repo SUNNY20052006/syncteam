@@ -247,7 +247,7 @@ try {
   await page.getByLabel('Email address').fill(`render-${Date.now()}@example.com`);
   await page.getByLabel('Password', { exact: true }).fill('rendering fixture password');
   await button('Create your account').click();
-  await expect(button('New canvas')).toBeVisible();
+  await expect(button('Create a new canvas')).toBeVisible();
   for (const count of (process.env.RENDER_OBJECT_COUNTS ?? '2000,10000').split(',').map(Number)) {
     const doc = new Y.Doc();
     doc.transact(() => {
@@ -288,13 +288,17 @@ try {
       await route.fulfill({ status: 201, contentType: 'application/json', body: response.body });
     });
     const started = performance.now();
-    await button('New canvas').click();
+    await button('Create a new canvas').click();
     await expect(page.locator('.sync-status')).toContainText('All changes synced', {
       timeout: 120000,
     });
-    await expect(page.locator('.canvas-bottom-center')).toContainText(`${count} objects`, {
-      timeout: 30000,
-    });
+    await expect(page.locator('.canvas-shell')).toHaveAttribute(
+      'data-object-count',
+      String(count),
+      {
+        timeout: 30000,
+      },
+    );
     await page.unroute('**/api/v1/boards');
     doc.destroy();
     await button('Fit to content').click();
@@ -310,7 +314,7 @@ try {
     result.boards.push(board);
     console.log(JSON.stringify(board));
     await page.goto(fixture.origin + '/dashboard');
-    await expect(button('New canvas')).toBeVisible();
+    await expect(button('Create a new canvas')).toBeVisible();
   }
   expect(errors).toEqual([]);
   result.passed = true;

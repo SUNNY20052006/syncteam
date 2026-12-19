@@ -49,7 +49,7 @@ async function register(p, name) {
   await p.getByLabel('Email address').fill(`assets-${name}-${Date.now()}@example.com`);
   await p.getByLabel('Password', { exact: true }).fill('asset browser verification password');
   await button('Create your account', p).click();
-  await expect(button('New canvas', p)).toBeVisible();
+  await expect(button('Create a new canvas', p)).toBeVisible();
 }
 async function synced(p = owner) {
   await expect(p.locator('.sync-status')).toContainText('All changes synced', { timeout: 20000 });
@@ -106,7 +106,7 @@ async function chooseImage(mimeType = 'image/jpeg') {
 let passed = false;
 try {
   await Promise.all([register(owner, 'owner'), register(peer, 'peer')]);
-  await button('New canvas').click();
+  await button('Create a new canvas').click();
   await synced();
   const original = owner.url();
   const boardId = new URL(original).pathname.split('/').at(-1);
@@ -221,7 +221,7 @@ try {
     await owner.mouse.click(710, 740);
     await owner.keyboard.press('Control+c');
     await button('Back to canvases').click();
-    await button('New canvas').click();
+    await button('Create a new canvas').click();
     await synced();
     await owner.keyboard.press('Control+v');
     await expect.poll(async () => (await objects()).length).toBe(1);

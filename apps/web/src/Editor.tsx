@@ -1,4 +1,7 @@
 import { ErrorNotice } from './form-controls';
+import { useDialogs } from './Dialogs';
+import { Logo } from './Logo';
+import { CanvasToolkit, CanvasToolMenu } from './CanvasChrome';
 import { useCamera } from './canvas-camera';
 import {
   useEffect,
@@ -50,8 +53,8 @@ import {
   Group as GroupIcon,
   Ungroup,
   Trash2,
-  ArrowUpToLine,
-  ArrowDownToLine,
+  ArrowUp,
+  ArrowDown,
   WifiOff,
   Loader2,
   Keyboard,
@@ -87,6 +90,7 @@ import {
   setEdgeEndpoints,
   setObjectGroup,
   restoreCanvasObjects,
+  moveObjectsOneLayer,
   objectBounds,
   pointBounds,
   boardBounds,
@@ -178,7 +182,7 @@ type EdgePreview = {
 };
 const anchorSides = ['top', 'right', 'bottom', 'left'] as const;
 const attached = (o: CanvasObject) => isEdge(o.type) && !!(o.fromId || o.toId);
-const palette = ['#ede9fe', '#dff1eb', '#fff0bd', '#fce1db', '#e2ecfc', '#ffffff', '#32323d'];
+const palette = ['#7edcb5', '#ffdc58', '#f5a1d0', '#a4ccef', '#def2e9', '#faf7ef', '#171715'];
 const fieldLabels: Record<string, string> = {
   x: 'Horizontal position',
   y: 'Vertical position',
@@ -242,6 +246,7 @@ export function Editor({
   onBack: () => void;
 }) {
   const [collab] = useState(() => new Collaboration(boardId, user.id));
+  const dialogs = useDialogs();
   const [, refresh] = useState(0);
   const [board, setBoard] = useState<Board | null>(null),
     [error, setError] = useState(''),
@@ -280,10 +285,10 @@ export function Editor({
   const [smartSnap, setSmartSnap] = useState(false);
   const [guides, setGuides] = useState<{ x?: number; y?: number }>({});
   const [size, setSize] = useState({ w: innerWidth, h: innerHeight - 76 });
-  const [fill, setFill] = useState('#ede9fe'),
+  const [fill, setFill] = useState('#7edcb5'),
     [fillChosen, setFillChosen] = useState(false),
-    [textColor, setTextColor] = useState('#393642'),
-    [stroke, setStroke] = useState('#7870a8'),
+    [textColor, setTextColor] = useState('#171715'),
+    [stroke, setStroke] = useState('#171715'),
     [width, setWidth] = useState(2),
     [opacity, setOpacity] = useState(1),
     [showGrid, setShowGrid] = useState(false),
@@ -376,7 +381,7 @@ export function Editor({
       : channel === 'textColor'
         ? textColor
         : tool === 'sticky' && !fillChosen
-          ? '#fff0bd'
+          ? '#ffdc58'
           : fill;
   const mixedColors = selectedObjects.some((o) => primaryColorFor(o) !== primaryColor);
   const colorLabel = selectedObjects.some((o) => colorChannel(o.type) !== channel)
@@ -1105,7 +1110,7 @@ export function Editor({
       y: origin.y - (tool === 'text' ? h / 2 : 0),
       w,
       h,
-      fill: tool === 'sticky' && !fillChosen ? '#fff0bd' : fill,
+      fill: tool === 'sticky' && !fillChosen ? '#ffdc58' : fill,
       textColor: tool === 'text' ? textColor : undefined,
       stroke,
       strokeWidth: tool === 'text' || tool === 'sticky' ? 0 : width,
@@ -1459,21 +1464,22 @@ export function Editor({
     }, LOCAL_ORIGIN);
     collab.undo.stopCapturing();
   }
-  function reorder(front: boolean) {
+  function reorder(forward: boolean) {
     if (!editable) return;
-    collab.doc.transact(() => {
-      const order = collab.doc.getArray<string>('order');
-      for (let i = order.length - 1; i >= 0; i--)
-        if (selectedIds.has(order.get(i))) order.delete(i, 1);
-      order.insert(
-        front ? order.length : 0,
-        selectedObjects.map((o) => o.id),
-      );
-    }, LOCAL_ORIGIN);
+    collab.undo.stopCapturing();
+    moveObjectsOneLayer(collab.doc, selectedIds, forward);
+    collab.undo.stopCapturing();
   }
   async function rename() {
     if (board?.role !== 'owner') return;
-    const title = prompt('Canvas name', board.title);
+    const title = await dialogs.prompt({
+      title: 'Rename canvas',
+      label: 'Canvas name',
+      initialValue: board.title,
+      confirmLabel: 'Save name',
+      maxLength: 120,
+      returnFocus: document.querySelector<HTMLElement>('.title-button'),
+    });
     if (!title?.trim()) return;
     try {
       await api(`/boards/${boardId}`, { method: 'PATCH', body: JSON.stringify({ title }) });
@@ -1731,9 +1737,9 @@ export function Editor({
           <button className="back-button" onClick={onBack} aria-label="Back to canvases">
             <ArrowLeft size={18} />
           </button>
-          <div className="editor-brand">
-            s<span>✦</span>
-          </div>
+          <button className="editor-brand" onClick={onBack} aria-label="Back to dashboard">
+            <Logo markOnly />
+          </button>
           <span className="slash">/</span>
           <button className="title-button" onClick={rename}>
             <strong>{board?.title ?? 'Your canvas'}</strong>
@@ -1772,7 +1778,7 @@ export function Editor({
           </div>
         </div>
         <div className="editor-actions">
-          {!user.guestBoardId && <InvitationsButton />}
+          {!user.guestBoardId && <InvitationsButton iconOnly />}
           <button
             className="icon-button"
             title="Version history"
@@ -1819,6 +1825,8 @@ export function Editor({
       </header>
       <div
         className={`canvas-shell cursor-${space ? 'hand' : tool}${showGrid ? ' canvas-grid-visible' : ''}${manipulating ? ' canvas-manipulating' : ''}`}
+        data-object-count={all.length}
+        data-participant-count={uniquePeers.length || 1}
         ref={container}
         onPointerDownCapture={(e) => {
           if (e.target instanceof Element && e.target.closest('.konvajs-content')) {
@@ -1848,7 +1856,6 @@ export function Editor({
         }}
         data-camera-active={cameraActive}
       >
-        <div className="canvas-label">YOUR IDEAS LOOK GOOD HERE</div>
         <Stage
           ref={stage}
           width={size.w}
@@ -1949,8 +1956,8 @@ export function Editor({
                 setManipulating(false);
                 collab.undo.stopCapturing();
               }}
-              borderStroke="#8a70d6"
-              anchorStroke="#8a70d6"
+              borderStroke="#245f4d"
+              anchorStroke="#245f4d"
               anchorFill="#fff"
               anchorSize={8}
               anchorCornerRadius={2}
@@ -1992,7 +1999,7 @@ export function Editor({
                         x={p.x}
                         y={p.y}
                         radius={6 / view.scale}
-                        stroke="#8a70d6"
+                        stroke="#245f4d"
                         strokeWidth={2 / view.scale}
                       />
                     ),
@@ -2011,7 +2018,7 @@ export function Editor({
                   x={start ? handlePoints[0] : handlePoints.at(-2)!}
                   y={start ? handlePoints[1] : handlePoints.at(-1)!}
                   radius={5 / view.scale}
-                  stroke="#8a70d6"
+                  stroke="#245f4d"
                   fill="#fff"
                   strokeWidth={1.5 / view.scale}
                   hitStrokeWidth={12 / view.scale}
@@ -2046,8 +2053,8 @@ export function Editor({
                 y={Math.min(marquee.start.y, marquee.end.y)}
                 width={Math.abs(marquee.end.x - marquee.start.x)}
                 height={Math.abs(marquee.end.y - marquee.start.y)}
-                fill="#8a70d620"
-                stroke="#8a70d6"
+                fill="#245f4d20"
+                stroke="#245f4d"
                 strokeWidth={1 / view.scale}
               />
             )}
@@ -2147,7 +2154,7 @@ export function Editor({
                       setCommentPin(pin.id);
                     }}
                   >
-                    <Circle radius={12} fill="#7861c5" stroke="#fff" strokeWidth={2} />
+                    <Circle radius={12} fill="#245f4d" stroke="#faf7ef" strokeWidth={2} />
                     <Text
                       x={-11}
                       y={-11}
@@ -2221,7 +2228,7 @@ export function Editor({
                 editingObject.type === 'text'
                   ? 'transparent'
                   : editingEdge
-                    ? '#fffefa'
+                    ? '#faf7ef'
                     : editingObject.fill,
               padding: standaloneText
                 ? `${textTopPadding}px 0 0`
@@ -2331,7 +2338,11 @@ export function Editor({
           </button>
         </div>
         {extraOpen && (
-          <div className="shape-library floating-panel" aria-label="More canvas tools menu">
+          <CanvasToolMenu
+            anchor="More canvas tools"
+            className="shape-library floating-panel"
+            aria-label="More canvas tools menu"
+          >
             <div className="panel-heading">MORE TOOLS</div>
             {extraTools.map(
               (item) =>
@@ -2342,10 +2353,14 @@ export function Editor({
                   </button>
                 ),
             )}
-          </div>
+          </CanvasToolMenu>
         )}
         {library && (
-          <div className="shape-library floating-panel">
+          <CanvasToolMenu
+            anchor="Flowchart shapes"
+            className="shape-library floating-panel"
+            aria-label="Flowchart shapes menu"
+          >
             <div className="panel-heading">
               BUILD A FLOW
               <button
@@ -2371,7 +2386,7 @@ export function Editor({
                 {t.label}
               </button>
             ))}
-          </div>
+          </CanvasToolMenu>
         )}
         <button
           className="mobile-style-toggle floating-panel"
@@ -2381,7 +2396,7 @@ export function Editor({
         >
           <Palette size={17} /> Style
         </button>
-        <aside
+        <CanvasToolkit
           className={`properties floating-panel ${propertiesOpen ? 'properties-open' : ''}`}
           onPointerDown={() => {
             if (editing) editingControls.current = true;
@@ -2427,98 +2442,113 @@ export function Editor({
               : 'YOUR TOOLKIT'}
             <span className="properties-dot" />
           </div>
-          {!current && <p className="panel-description">A color, a shape, a little possibility.</p>}
-          <label className="property-label">
-            {colorLabel}
-            <span>{mixedColors ? 'Mixed' : primaryColor}</span>
-          </label>
-          <div className="color-palette">
-            {palette.map((color) => (
-              <button
-                key={color}
-                style={{ background: color }}
-                className={!mixedColors && primaryColor === color ? 'chosen' : ''}
-                aria-label={`${colorLabel.replace(' color', '')} ${color}`}
-                title={color}
-                disabled={!editable}
-                onClick={() => changeColor(color)}
-              >
-                {!mixedColors && primaryColor === color && (
-                  <Check size={13} color={color === '#32323d' ? '#fff' : '#6d59a9'} />
-                )}
-              </button>
-            ))}
-          </div>
-          <div className="property-row">
-            <label htmlFor="object-color">Custom color</label>
-            <label className="stroke-picker">
-              <input
-                id="object-color"
-                type="color"
-                aria-label={`Custom ${colorLabel.toLowerCase()}`}
-                value={primaryColor}
-                disabled={!editable}
-                onChange={(e) => changeColor(e.target.value)}
-              />
+          <div className="toolkit-group">
+            <label className="property-label">
+              {colorLabel}
               <span>{mixedColors ? 'Mixed' : primaryColor}</span>
             </label>
+            <div className="color-palette">
+              {palette.map((color) => (
+                <button
+                  key={color}
+                  style={{ background: color }}
+                  className={!mixedColors && primaryColor === color ? 'chosen' : ''}
+                  aria-label={`${colorLabel.replace(' color', '')} ${color}`}
+                  title={color}
+                  disabled={!editable}
+                  onClick={() => changeColor(color)}
+                >
+                  {!mixedColors && primaryColor === color && (
+                    <Check size={13} color={color === '#171715' ? '#fff' : '#171715'} />
+                  )}
+                </button>
+              ))}
+            </div>
+            <div className="property-row">
+              <label htmlFor="object-color">Custom color</label>
+              <label className="stroke-picker">
+                <input
+                  id="object-color"
+                  type="color"
+                  aria-label={`Custom ${colorLabel.toLowerCase()}`}
+                  value={primaryColor}
+                  disabled={!editable}
+                  onChange={(e) => changeColor(e.target.value)}
+                />
+                <span>{mixedColors ? 'Mixed' : primaryColor}</span>
+              </label>
+            </div>
           </div>
-          <div className="property-row">
-            <label htmlFor="stroke-color">Stroke</label>
-            <label className="stroke-picker">
-              <input
-                type="color"
-                id="stroke-color"
-                aria-label="Stroke color"
-                value={current?.stroke ?? stroke}
+          <div className="toolkit-group">
+            <div className="property-row">
+              <label htmlFor="stroke-color">Stroke</label>
+              <label className="stroke-picker">
+                <input
+                  type="color"
+                  id="stroke-color"
+                  aria-label="Stroke color"
+                  value={current?.stroke ?? stroke}
+                  disabled={!editable}
+                  onChange={(e) => {
+                    setStroke(e.target.value);
+                    collab.undo.stopCapturing();
+                    patchSelected({ stroke: e.target.value });
+                    collab.undo.stopCapturing();
+                  }}
+                />
+                <span>{current?.stroke ?? stroke}</span>
+              </label>
+            </div>
+            <div className="property-row">
+              <label htmlFor="stroke-width">Thickness</label>
+              <select
+                id="stroke-width"
+                value={current?.strokeWidth ?? width}
                 disabled={!editable}
                 onChange={(e) => {
-                  setStroke(e.target.value);
-                  collab.undo.stopCapturing();
-                  patchSelected({ stroke: e.target.value });
-                  collab.undo.stopCapturing();
+                  setWidth(Number(e.target.value));
+                  patchSelected({ strokeWidth: Number(e.target.value) });
+                }}
+              >
+                {[0, 1, 1.5, 2, 3, 4, 6, 8, 12].map((n) => (
+                  <option key={n} value={n}>
+                    {n} px
+                  </option>
+                ))}
+              </select>
+            </div>
+            <label className="property-label">
+              Opacity<span>{Math.round((current?.opacity ?? opacity) * 100)}%</span>
+            </label>
+            <div
+              className="opacity-control"
+              style={
+                {
+                  '--opacity-fill': `${(((current?.opacity ?? opacity) - 0.1) / 0.9) * 100}%`,
+                } as React.CSSProperties
+              }
+            >
+              <span className="opacity-track" aria-hidden="true">
+                <span />
+              </span>
+              <input
+                className="opacity-slider"
+                type="range"
+                aria-label="Opacity"
+                min="0.1"
+                max="1"
+                step="0.05"
+                value={current?.opacity ?? opacity}
+                disabled={!editable}
+                onChange={(e) => {
+                  setOpacity(Number(e.target.value));
+                  patchSelected({ opacity: Number(e.target.value) });
                 }}
               />
-              <span>{current?.stroke ?? stroke}</span>
-            </label>
+            </div>
           </div>
-          <div className="property-row">
-            <label htmlFor="stroke-width">Thickness</label>
-            <select
-              id="stroke-width"
-              value={current?.strokeWidth ?? width}
-              disabled={!editable}
-              onChange={(e) => {
-                setWidth(Number(e.target.value));
-                patchSelected({ strokeWidth: Number(e.target.value) });
-              }}
-            >
-              {[0, 1, 1.5, 2, 3, 4, 6, 8, 12].map((n) => (
-                <option key={n} value={n}>
-                  {n} px
-                </option>
-              ))}
-            </select>
-          </div>
-          <label className="property-label">
-            Opacity<span>{Math.round((current?.opacity ?? opacity) * 100)}%</span>
-          </label>
-          <input
-            className="opacity-slider"
-            type="range"
-            aria-label="Opacity"
-            min="0.1"
-            max="1"
-            step="0.05"
-            value={current?.opacity ?? opacity}
-            disabled={!editable}
-            onChange={(e) => {
-              setOpacity(Number(e.target.value));
-              patchSelected({ opacity: Number(e.target.value) });
-            }}
-          />
           {current && current.type !== 'pen' && current.type !== 'image' && (
-            <>
+            <div className="toolkit-group">
               <div className="property-divider" />
               {current.type !== 'text' && (
                 <div className="property-row">
@@ -2607,10 +2637,10 @@ export function Editor({
                   ))}
                 </div>
               )}
-            </>
+            </div>
           )}
           {((current && isEdge(current.type)) || tool === 'arrow' || tool === 'line') && (
-            <div className="property-row">
+            <div className="property-row toolkit-group">
               <label htmlFor="edge-routing">Routing</label>
               <select
                 id="edge-routing"
@@ -2640,7 +2670,7 @@ export function Editor({
           {current &&
             isEdge(current.type) &&
             (current.type === 'connector' || attached(current)) && (
-              <>
+              <div className="toolkit-group">
                 {(['fromAnchor', 'toAnchor'] as const).map((key) => (
                   <div className="property-row" key={key}>
                     <label htmlFor={`edge-${key}`}>
@@ -2662,35 +2692,37 @@ export function Editor({
                     </select>
                   </div>
                 ))}
-              </>
+              </div>
             )}
-          <div className="property-divider" />
-          <button
-            className={`grid-toggle ${showGrid ? 'enabled' : ''}`}
-            aria-pressed={showGrid}
-            onClick={() => setShowGrid(!showGrid)}
-          >
-            <span>Show grid</span>
-            <i />
-          </button>
-          <button
-            className={`grid-toggle ${snapToGrid ? 'enabled' : ''}`}
-            aria-pressed={snapToGrid}
-            onClick={() => setSnapToGrid(!snapToGrid)}
-          >
-            <span>Snap to grid</span>
-            <i />
-          </button>
-          <button
-            className={`grid-toggle ${smartSnap ? 'enabled' : ''}`}
-            aria-pressed={smartSnap}
-            onClick={() => setSmartSnap(!smartSnap)}
-          >
-            <span>Smart alignment guides</span>
-            <i />
-          </button>
+          <div className="toolkit-group">
+            <div className="property-divider" />
+            <button
+              className={`grid-toggle ${showGrid ? 'enabled' : ''}`}
+              aria-pressed={showGrid}
+              onClick={() => setShowGrid(!showGrid)}
+            >
+              <span>Show grid</span>
+              <i />
+            </button>
+            <button
+              className={`grid-toggle ${snapToGrid ? 'enabled' : ''}`}
+              aria-pressed={snapToGrid}
+              onClick={() => setSnapToGrid(!snapToGrid)}
+            >
+              <span>Snap to grid</span>
+              <i />
+            </button>
+            <button
+              className={`grid-toggle ${smartSnap ? 'enabled' : ''}`}
+              aria-pressed={smartSnap}
+              onClick={() => setSmartSnap(!smartSnap)}
+            >
+              <span>Smart alignment guides</span>
+              <i />
+            </button>
+          </div>
           {selected.length > 0 && (
-            <>
+            <div className="toolkit-group">
               <div className="property-divider" />
               <div className="object-actions">
                 {selectedObjects.length > 1 && (
@@ -2746,20 +2778,20 @@ export function Editor({
                   </button>
                 )}
                 <button
-                  title="Bring to front"
-                  aria-label="Bring to front"
+                  title="Bring forward one layer"
+                  aria-label="Bring forward"
                   disabled={!editable}
                   onClick={() => reorder(true)}
                 >
-                  <ArrowUpToLine size={17} />
+                  <ArrowUp size={17} />
                 </button>
                 <button
-                  title="Send to back"
-                  aria-label="Send to back"
+                  title="Send backward one layer"
+                  aria-label="Send backward"
                   disabled={!editable}
                   onClick={() => reorder(false)}
                 >
-                  <ArrowDownToLine size={17} />
+                  <ArrowDown size={17} />
                 </button>
                 <button
                   title="Duplicate"
@@ -2780,7 +2812,7 @@ export function Editor({
                   <Trash2 size={17} />
                 </button>
               </div>
-            </>
+            </div>
           )}
           {selectedObjects.filter((item) => !isEdge(item.type) && item.type !== 'pen').length >
             1 && (
@@ -2792,15 +2824,7 @@ export function Editor({
               <Network size={15} /> Auto-layout selected
             </button>
           )}
-          <div className="panel-tip">
-            <span>✧</span>
-            <p>
-              {snapToGrid && smartSnap
-                ? 'Grid snapping takes priority over smart alignment.'
-                : 'Good things start with a little scribble.'}
-            </p>
-          </div>
-        </aside>
+        </CanvasToolkit>
         {!!conflictObjects.length && (
           <button
             type="button"
@@ -2870,12 +2894,9 @@ export function Editor({
             {uploadingImage ? 'Uploading image…' : 'Click or tap the canvas to place the image'}
           </div>
         )}
-        <div className="canvas-bottom-center">
-          <span className="status-dot" />
-          {tool === 'arrow' || tool === 'line'
-            ? 'Drag between shapes to connect them'
-            : `${all.length} ${all.length === 1 ? 'object' : 'objects'} · ${uniquePeers.length || 1} ${(uniquePeers.length || 1) === 1 ? 'mind' : 'minds'} at work`}
-        </div>
+        {(tool === 'arrow' || tool === 'line') && (
+          <div className="canvas-edge-hint">Drag between shapes to connect them</div>
+        )}
         {offlineActions.actions.length > 0 && (
           <div className="canvas-image-hint floating-panel" role="status">
             {offlineActions.actions.length} upload/comment{' '}
@@ -2954,7 +2975,13 @@ export function Editor({
           onClose={() => setHistoryOpen(false)}
           canRestore={editable && collab.status === 'synced' && collab.pending === 0}
           onRestore={(objects) => {
-            if (!editable || collab.status !== 'synced' || collab.pending !== 0) return;
+            if (
+              !editable ||
+              collab.access?.writable === false ||
+              collab.status !== 'synced' ||
+              collab.pending !== 0
+            )
+              return;
             collab.undo.stopCapturing();
             restoreCanvasObjects(collab.doc, objects);
             collab.undo.stopCapturing();
@@ -3118,7 +3145,7 @@ function CanvasNodeView({
         />
       ) : o.type === 'image' ? (
         <>
-          <Rect width={o.w} height={o.h} {...common} fill={image ? o.fill : '#f1edf5'} />
+          <Rect width={o.w} height={o.h} {...common} fill={image ? o.fill : '#def2e9'} />
           {image ? (
             <CanvasImage width={o.w} height={o.h} image={image} listening={false} />
           ) : (
@@ -3128,7 +3155,7 @@ function CanvasNodeView({
               height={o.h}
               align="center"
               verticalAlign="middle"
-              fill="#6f6679"
+              fill="#565650"
               listening={false}
             />
           )}
@@ -3248,7 +3275,7 @@ function Modal({
             <X size={19} />
           </button>
         </header>
-        {children}
+        <div className="modal-scroll">{children}</div>
       </section>
     </div>
   );
@@ -3266,6 +3293,7 @@ function HistoryDialog({
   onRestore: (objects: CanvasObject[]) => void;
   onClose: () => void;
 }) {
+  const dialogs = useDialogs();
   type Version = { _id: string; createdAt: string; label?: string };
   const [versions, setVersions] = useState<Version[] | null>(null);
   const [version, setVersion] = useState('');
@@ -3343,10 +3371,17 @@ function HistoryDialog({
             <button
               className="button primary"
               disabled={!current || !canRestore}
-              onClick={() => {
+              onClick={async (event) => {
                 if (
                   current &&
-                  window.confirm('Restore this checkpoint for everyone on the canvas?')
+                  (await dialogs.confirm({
+                    title: 'Restore checkpoint?',
+                    description:
+                      'This replaces the current canvas for everyone. You can undo the restore after it finishes.',
+                    confirmLabel: 'Restore checkpoint',
+                    danger: true,
+                    returnFocus: event.currentTarget,
+                  }))
                 )
                   onRestore(current.objects);
               }}
@@ -3639,16 +3674,18 @@ function seedTemplate(collab: Collaboration, template: string) {
       text:
         template === 'flow'
           ? 'Every great thing starts with a what-if.'
-          : 'A few wild ideas. One great direction.',
+          : template === 'sprint'
+            ? 'A little plan. A lot of momentum.'
+            : 'A few wild ideas. One great direction.',
       fontSize: 28,
       bold: true,
       align: 'left',
     });
     if (template === 'brainstorm') {
       [
-        ['What are we\ntrying to solve?', '#fff0bd', 0, 50],
-        ['What if we\ntried something new?', '#ede9fe', 260, 80],
-        ['Small steps.\nBig possibilities.', '#dff1eb', 520, 40],
+        ['What are we\ntrying to solve?', '#ffdc58', 0, 50],
+        ['What if we\ntried something new?', '#f5a1d0', 260, 80],
+        ['Small steps.\nBig possibilities.', '#7edcb5', 520, 40],
       ].forEach(([text, fill, x, y]) =>
         addObject(collab.doc, {
           id: crypto.randomUUID(),
@@ -3664,6 +3701,54 @@ function seedTemplate(collab: Collaboration, template: string) {
           align: 'left',
         }),
       );
+    } else if (template === 'sprint') {
+      const columns = [
+        ['To do', '#f5a1d0', 'Define the goal', 'Pick a first step'],
+        ['Doing', '#ffdc58', 'Build a small version', 'Ask for feedback'],
+        ['Done', '#7edcb5', 'Share the result', 'Celebrate the win'],
+      ];
+      columns.forEach(([title, fill, first, second], index) => {
+        const x = index * 270,
+          groupId = crypto.randomUUID();
+        addObject(collab.doc, {
+          id: crypto.randomUUID(),
+          type: 'rounded',
+          x,
+          y: 50,
+          w: 240,
+          h: 410,
+          fill: '#faf7ef',
+          stroke: '#171715',
+          strokeWidth: 2,
+          groupId,
+        });
+        addObject(collab.doc, {
+          id: crypto.randomUUID(),
+          type: 'text',
+          x: x + 20,
+          y: 70,
+          w: 200,
+          h: 40,
+          text: title,
+          fontSize: 22,
+          bold: true,
+          groupId,
+        });
+        [first, second].forEach((text, row) =>
+          addObject(collab.doc, {
+            id: crypto.randomUUID(),
+            type: 'sticky',
+            x: x + 20,
+            y: 140 + row * 130,
+            w: 200,
+            h: 95,
+            text,
+            fill,
+            fontSize: 18,
+            strokeWidth: 0,
+          }),
+        );
+      });
     } else {
       const a = crypto.randomUUID(),
         b = crypto.randomUUID(),
@@ -3677,8 +3762,8 @@ function seedTemplate(collab: Collaboration, template: string) {
         w: 170,
         h: 80,
         text: 'A spark of an idea',
-        fill: '#dff1eb',
-        stroke: '#6da58c',
+        fill: '#7edcb5',
+        stroke: '#171715',
         fontSize: 16,
       });
       addObject(collab.doc, {
@@ -3689,7 +3774,7 @@ function seedTemplate(collab: Collaboration, template: string) {
         w: 210,
         h: 100,
         text: 'Explore the possibilities',
-        fill: '#ede9fe',
+        fill: '#def2e9',
         fontSize: 17,
       });
       addObject(collab.doc, {
@@ -3700,8 +3785,8 @@ function seedTemplate(collab: Collaboration, template: string) {
         w: 160,
         h: 140,
         text: 'Worth\na try?',
-        fill: '#fff0bd',
-        stroke: '#c6a75b',
+        fill: '#ffdc58',
+        stroke: '#171715',
         fontSize: 17,
       });
       addObject(collab.doc, {
@@ -3712,8 +3797,8 @@ function seedTemplate(collab: Collaboration, template: string) {
         w: 180,
         h: 100,
         text: 'Make it happen ✦',
-        fill: '#fce1db',
-        stroke: '#c68a80',
+        fill: '#f5a1d0',
+        stroke: '#171715',
         fontSize: 17,
       });
       for (const [fromId, toId, x, w] of [
@@ -3733,7 +3818,7 @@ function seedTemplate(collab: Collaboration, template: string) {
           fromAnchor: 'right',
           toAnchor: 'left',
           routing: 'elbow',
-          stroke: '#9b94ae',
+          stroke: '#171715',
         });
       addObject(collab.doc, {
         id: crypto.randomUUID(),
@@ -3743,7 +3828,7 @@ function seedTemplate(collab: Collaboration, template: string) {
         w: 230,
         h: 170,
         text: 'There’s no wrong place\nto start.\n\nWhat’s our first move?',
-        fill: '#fff0bd',
+        fill: '#ffdc58',
         strokeWidth: 0,
         fontSize: 18,
         align: 'left',

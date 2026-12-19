@@ -37,7 +37,7 @@ async function register(p, name) {
   await p.getByLabel('Email address').fill(`followup-${name}-${Date.now()}@example.com`);
   await p.getByLabel('Password', { exact: true }).fill('followup browser fixture password');
   await button(p, 'Create your account').click();
-  await expect(button(p, 'New canvas')).toBeVisible();
+  await expect(button(p, 'Create a new canvas')).toBeVisible();
 }
 async function download(p, label) {
   await button(p, 'Export canvas').click();
@@ -90,7 +90,7 @@ const pins = (p) =>
 try {
   await register(owner, 'Owner');
   await register(peer, 'Peer');
-  await button(owner, 'New canvas').click();
+  await button(owner, 'Create a new canvas').click();
   await synced(owner);
   await draw(owner, 380, 300);
   await synced(owner);

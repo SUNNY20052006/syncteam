@@ -43,18 +43,35 @@ async function invite(email, role = 'editor') {
   await expect(owner.getByRole('region', { name: 'Pending invitations' })).toContainText(email);
   await owner.getByRole('button', { name: 'Close dialog', exact: true }).click();
 }
+async function invitationAppearance(page, iconOnly) {
+  const button = page.locator('.invitations-button');
+  await expect(button.locator('svg')).toHaveCount(1);
+  await expect(button.locator('span:not(.invitation-count)')).toHaveCount(iconOnly ? 0 : 1);
+  await button.click();
+  await page.mouse.move(0, 0);
+  await expect(button).toHaveCSS('background-color', 'rgb(126, 220, 181)');
+  const panel = page.getByRole('region', { name: 'Canvas invitations' });
+  await expect(panel).toBeVisible();
+  await expect(panel.locator('.mini-label, footer')).toHaveCount(0);
+  await expect(panel).not.toContainText('GOOD IDEAS BRING PEOPLE TOGETHER');
+  await expect(panel).not.toContainText('Invitations refresh automatically.');
+  if (await page.locator('.dashboard').count())
+    expect(await panel.evaluate((element) => element.parentElement === document.body)).toBe(true);
+}
 try {
   await owner.goto(origin);
   await expect(owner.getByRole('heading', { name: /Think out loud/ })).toBeVisible();
   await expect(owner.getByLabel('Email address')).toHaveCount(0);
-  await expect(owner.getByRole('img', { name: /Example SyncTeam canvas/ })).toBeVisible();
+  await expect(
+    owner.getByRole('group', { name: 'Interactive SyncTeam canvas preview' }),
+  ).toBeVisible();
   await owner.screenshot({ path: resolve(artifacts, 'homepage-desktop.png'), fullPage: true });
   for (const width of [320, 390, 768]) {
     await owner.setViewportSize({ width, height: 844 });
     await expect(owner.getByRole('button', { name: 'Sign in', exact: true })).toBeVisible();
     await expect(owner.getByRole('button', { name: 'Sign up', exact: true })).toBeVisible();
-    await expect(owner.locator('.home-page button')).toHaveCount(2);
-    await expect(owner.locator('.home-page a')).toHaveCount(0);
+    await expect(owner.locator('.home-account-actions button')).toHaveCount(2);
+    await expect(owner.locator('.home-account-actions a')).toHaveCount(0);
     if (!(await owner.evaluate(() => document.documentElement.scrollWidth <= innerWidth)))
       throw new Error(`Homepage overflows horizontally at ${width}px`);
     if (
@@ -78,13 +95,13 @@ try {
   await expect(owner.locator('.board-card')).toHaveCount(0);
   await owner.goto(origin);
   await expect(owner.getByRole('button', { name: 'My workspace', exact: true })).toBeVisible();
-  await expect(owner.locator('.home-page a')).toHaveCount(0);
+  await expect(owner.locator('.home-account-actions a')).toHaveCount(0);
   await expect(
     owner.getByRole('button', { name: /Create a canvas|Make room for an idea/ }),
   ).toHaveCount(0);
   await owner.getByRole('button', { name: 'My workspace', exact: true }).click();
   await expect(owner).toHaveURL(`${origin}/dashboard`);
-  await owner.getByRole('button', { name: /A blank canvas/ }).click();
+  await owner.getByRole('button', { name: /Create a new canvas/ }).click();
   await expect(owner).toHaveURL(/\/board\//, { timeout: 15000 });
   await expect(owner.locator('.sync-status')).toContainText('All changes synced', {
     timeout: 20000,
@@ -109,7 +126,7 @@ try {
   await expect(
     recipient.getByRole('button', { name: 'Invitations, 1 pending', exact: true }),
   ).toBeVisible({ timeout: 15000 });
-  await recipient.getByRole('button', { name: 'Invitations, 1 pending', exact: true }).click();
+  await invitationAppearance(recipient, false);
   await expect(recipient.getByRole('region', { name: 'Canvas invitations' })).toContainText(
     'Untitled canvas',
   );
@@ -120,12 +137,38 @@ try {
     path: resolve(artifacts, 'invitations-desktop.png'),
     fullPage: true,
   });
-  await recipient.setViewportSize({ width: 390, height: 844 });
-  await expect(
-    recipient.getByRole('button', { name: 'Accept invitation', exact: true }),
-  ).toBeVisible();
-  if (!(await recipient.evaluate(() => document.documentElement.scrollWidth <= innerWidth)))
-    throw new Error('Mobile invitation menu overflows');
+  for (const width of [320, 390]) {
+    await recipient.setViewportSize({ width, height: 844 });
+    const panel = recipient.getByRole('region', { name: 'Canvas invitations' });
+    await writeFile(
+      resolve(artifacts, `invitation-layout-${width}.json`),
+      JSON.stringify(
+        await panel.evaluate((element) => ({
+          bounds: element.getBoundingClientRect().toJSON(),
+          style: element.getAttribute('style'),
+          clientWidth: document.documentElement.clientWidth,
+          root: document.documentElement.getBoundingClientRect().toJSON(),
+          body: document.body.getBoundingClientRect().toJSON(),
+          innerWidth,
+          innerHeight,
+          position: getComputedStyle(element).position,
+          maxWidth: getComputedStyle(element).maxWidth,
+        })),
+        null,
+        2,
+      ),
+    );
+    await expect(panel).toBeInViewport({ ratio: 1 });
+    await expect(
+      recipient.getByRole('button', { name: 'Accept invitation', exact: true }),
+    ).toBeInViewport();
+    if (!(await recipient.evaluate(() => document.documentElement.scrollWidth <= innerWidth)))
+      throw new Error('Mobile invitation menu overflows');
+    await recipient.screenshot({
+      path: resolve(artifacts, `invitations-${width}.png`),
+      fullPage: true,
+    });
+  }
   await recipient.screenshot({
     path: resolve(artifacts, 'invitations-mobile.png'),
     fullPage: true,
@@ -139,13 +182,13 @@ try {
   await owner.mouse.down();
   await owner.mouse.move(600, 500, { steps: 5 });
   await owner.mouse.up();
-  await expect(recipient.locator('.canvas-bottom-center')).toContainText('1 object');
+  await expect(recipient.locator('.canvas-shell')).toHaveAttribute('data-object-count', '1');
   results.push(
     'Pre-signup email invitation persists across reload; accepting grants access and joins the real collaborative canvas',
   );
 
   await owner.getByRole('button', { name: 'Back to canvases', exact: true }).click();
-  await owner.getByRole('button', { name: /A blank canvas/ }).click();
+  await owner.getByRole('button', { name: /Create a new canvas/ }).click();
   await expect(owner.locator('.sync-status')).toContainText('All changes synced', {
     timeout: 15000,
   });
@@ -155,13 +198,22 @@ try {
     recipient.getByRole('button', { name: 'Invitations, 1 pending', exact: true }),
   ).toBeVisible({ timeout: 15000 });
   await expect(recipient.locator('.invitation-notification')).toContainText('Homepage Owner');
-  await recipient.getByRole('button', { name: 'Invitations, 1 pending', exact: true }).click();
+  await invitationAppearance(recipient, true);
+  await expect(recipient.locator('.invitations-button .invitation-count')).toHaveText('1');
+  await recipient.screenshot({ path: resolve(artifacts, 'canvas-invitations-desktop.png') });
+  await recipient.setViewportSize({ width: 390, height: 844 });
+  await expect(recipient.getByRole('region', { name: 'Canvas invitations' })).toBeInViewport();
+  await recipient.screenshot({ path: resolve(artifacts, 'canvas-invitations-mobile.png') });
+  await recipient.setViewportSize({ width: 1440, height: 1000 });
+  results.push(
+    'Mint invitation controls keep the dashboard label and use only the bell in canvas; both panels omit the eyebrow and refresh footer, including phone layouts',
+  );
   await expect(recipient.getByRole('region', { name: 'Canvas invitations' })).toContainText(
     'Can view',
   );
   await recipient.getByRole('button', { name: 'Decline', exact: true }).focus();
   await recipient.keyboard.press('Delete');
-  await expect(recipient.locator('.canvas-bottom-center')).toContainText('1 object');
+  await expect(recipient.locator('.canvas-shell')).toHaveAttribute('data-object-count', '1');
   await recipient.keyboard.press('Escape');
   await expect(recipient.getByRole('region', { name: 'Canvas invitations' })).toHaveCount(0);
   await expect(

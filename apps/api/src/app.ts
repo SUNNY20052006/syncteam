@@ -6,10 +6,15 @@ import rateLimit from 'express-rate-limit';
 import pinoHttp from 'pino-http';
 import { createPasswordService } from './passwords.js';
 import { z, ZodError } from 'zod';
-import { randomUUID } from 'node:crypto';
+import { randomInt, randomUUID } from 'node:crypto';
 import { resolve } from 'node:path';
 import { ObjectId, type Binary, type Db } from 'mongodb';
-import { MAX_IMAGE_BYTES, readObjects, readSnapshotObjects } from '@syncteam/shared';
+import {
+  BOARD_CARD_COLORS,
+  MAX_IMAGE_BYTES,
+  readObjects,
+  readSnapshotObjects,
+} from '@syncteam/shared';
 import {
   accessToken,
   authorizeSession,
@@ -38,7 +43,10 @@ import { accountAuth, verificationRequired } from './account-auth.js';
 import { asyncRoute, type Authed } from './http.js';
 import { credentials } from './credentials.js';
 const colors = ['#7c5cdb', '#2d9a8d', '#d1804b', '#527ad3', '#c15a93'];
-const boardSchema = z.object({ title: z.string().trim().min(1).max(120) });
+const boardSchema = z.object({
+  title: z.string().trim().min(1).max(120),
+  cardColor: z.enum(BOARD_CARD_COLORS).optional(),
+});
 export function createApp(db: Db, options: { webRoot?: string; publicMetrics?: boolean } = {}) {
   const app = express();
   const config = settings();
@@ -470,7 +478,7 @@ export function createApp(db: Db, options: { webRoot?: string; publicMetrics?: b
   app.post(
     '/api/v1/boards',
     asyncRoute(async (req: Authed, res) => {
-      const { title, workspaceId } = boardSchema
+      const { title, workspaceId, cardColor } = boardSchema
         .extend({ workspaceId: z.uuid().optional() })
         .parse(req.body);
       await checkWorkspace(workspaceId, req.user.id);
@@ -478,6 +486,7 @@ export function createApp(db: Db, options: { webRoot?: string; publicMetrics?: b
         id: randomUUID(),
         ownerId: req.user.id,
         title,
+        cardColor: cardColor ?? BOARD_CARD_COLORS[randomInt(BOARD_CARD_COLORS.length)],
         createdAt: new Date(),
         updatedAt: new Date(),
         archived: false,

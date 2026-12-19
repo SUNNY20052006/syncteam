@@ -32,7 +32,7 @@ async function register(p, name) {
   await p.getByLabel('Email address').fill(`canvas-tools-${name}-${Date.now()}@example.com`);
   await p.getByLabel('Password', { exact: true }).fill('canvas tools test password');
   await btn('Create your account', p).click();
-  await expect(btn('New canvas', p)).toBeVisible();
+  await expect(btn('Create a new canvas', p)).toBeVisible();
 }
 async function synced(p = page) {
   await expect(p.locator('.sync-status')).toContainText('All changes synced', { timeout: 20000 });
@@ -86,7 +86,7 @@ async function canvasPoint(x, y) {
 let passed = false;
 try {
   await Promise.all([register(page, 'owner'), register(peer, 'peer')]);
-  await btn('New canvas').click();
+  await btn('Create a new canvas').click();
   await synced();
   await btn('Share canvas').click();
   await btn('Copy link').click();
@@ -103,7 +103,27 @@ try {
       const snap = btn('Snap to grid');
       await expect(shell).toHaveCSS('background-image', 'none');
       await show.click();
-      await expect(shell).toHaveCSS('background-image', /linear-gradient/);
+      await expect(shell).toHaveCSS('background-image', /url\(/);
+      const tile = await shell.evaluate(async (element) => {
+        const source =
+          getComputedStyle(element).backgroundImage.match(/^url\(["']?(.*?)["']?\)$/)?.[1];
+        const image = new Image();
+        image.src = source;
+        await image.decode();
+        const canvas = new OffscreenCanvas(image.width, image.height);
+        const context = canvas.getContext('2d');
+        context.drawImage(image, 0, 0);
+        return {
+          width: image.width,
+          height: image.height,
+          line: context.getImageData(0, 12, 1, 1).data[3],
+          interior: context.getImageData(12, 12, 1, 1).data[3],
+        };
+      });
+      expect(tile.width).toBe(24);
+      expect(tile.height).toBe(24);
+      expect(tile.line).toBeGreaterThan(0);
+      expect(tile.interior).toBe(0);
       await expect(snap).toHaveAttribute('aria-pressed', 'false');
       const start = await canvasPoint(249, 145);
       const end = await canvasPoint(351, 231);
@@ -158,7 +178,7 @@ try {
       await clear();
       await show.click();
       await btn('Zoom in').click();
-      await expect(shell).toHaveCSS('background-size', '24px 24px, 24px 24px');
+      await expect(shell).toHaveCSS('background-size', '24px 24px');
       await btn('Zoom out').click();
       await show.click();
       await page.reload();

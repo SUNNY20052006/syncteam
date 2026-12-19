@@ -3,10 +3,12 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
   type ReactNode,
 } from 'react';
+import { createPortal } from 'react-dom';
 import { ArrowRight, Bell, Check, Inbox, Loader2, Mail, X } from 'lucide-react';
 import { api, type User } from './api';
 
@@ -147,15 +149,56 @@ export function InvitationsProvider({
   );
 }
 
-export function InvitationsButton() {
+export function InvitationsButton({
+  iconOnly = false,
+  placement = 'header',
+}: {
+  iconOnly?: boolean;
+  placement?: 'header' | 'sidebar';
+}) {
   const inbox = useContext(InboxContext);
   const [open, setOpen] = useState(false);
   const container = useRef<HTMLDivElement>(null),
-    button = useRef<HTMLButtonElement>(null);
+    button = useRef<HTMLButtonElement>(null),
+    panel = useRef<HTMLElement>(null),
+    notice = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    if (placement !== 'sidebar') return;
+    const position = () => {
+      const anchor = button.current?.getBoundingClientRect();
+      if (!anchor) return;
+      // The stable scrollbar gutter can reduce the root box without changing clientWidth.
+      const width = Math.min(
+        document.documentElement.clientWidth,
+        document.documentElement.getBoundingClientRect().width,
+      );
+      for (const element of [panel.current, notice.current]) {
+        if (!element) continue;
+        element.style.maxWidth = `${Math.max(0, width - 24)}px`;
+        element.style.left = `${Math.max(12, Math.min(anchor.right + 12, width - element.offsetWidth - 12))}px`;
+        element.style.top = `${Math.max(12, Math.min(anchor.top, innerHeight - element.offsetHeight - 12))}px`;
+      }
+    };
+    position();
+    const observer = new ResizeObserver(position);
+    for (const element of [panel.current, notice.current]) if (element) observer.observe(element);
+    window.addEventListener('resize', position);
+    document.addEventListener('scroll', position, true);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('resize', position);
+      document.removeEventListener('scroll', position, true);
+    };
+  }, [placement, open, inbox?.notice]);
   useEffect(() => {
     if (!open) return;
     const outside = (event: PointerEvent) => {
-      if (!container.current?.contains(event.target as Node)) setOpen(false);
+      if (
+        !container.current?.contains(event.target as Node) &&
+        !panel.current?.contains(event.target as Node) &&
+        !notice.current?.contains(event.target as Node)
+      )
+        setOpen(false);
     };
     const escape = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
@@ -172,6 +215,8 @@ export function InvitationsButton() {
     };
   }, [open]);
   if (!inbox) return null;
+  const surface = (content: ReactNode) =>
+    placement === 'sidebar' ? createPortal(content, document.body) : content;
   return (
     <div
       className="invitations"
@@ -183,8 +228,9 @@ export function InvitationsButton() {
     >
       <button
         ref={button}
-        className={`invitations-button ${open ? 'is-open' : ''}`}
+        className={`invitations-button ${open ? 'is-open' : ''} ${iconOnly ? 'invitations-icon-only' : ''}`}
         aria-label={`Invitations${inbox.total ? `, ${inbox.total} pending` : ''}`}
+        title={iconOnly ? 'Invitations' : undefined}
         aria-expanded={open}
         aria-controls={open ? 'invitation-inbox' : undefined}
         onClick={() => {
@@ -194,137 +240,141 @@ export function InvitationsButton() {
         }}
       >
         <Bell size={17} />
-        <span>Invitations</span>
+        {!iconOnly && <span>Invitations</span>}
         {inbox.total > 0 && (
           <span className="invitation-count">{inbox.total > 99 ? '99+' : inbox.total}</span>
         )}
       </button>
-      {inbox.notice && !open && (
-        <div className="invitation-notification" role="status">
-          <span className="notification-icon">
-            <Mail size={18} />
-          </span>
-          <div>
-            <strong>You’re invited</strong>
-            <p>{inbox.notice}</p>
-            <button
-              onClick={() => {
-                setOpen(true);
-                inbox.dismissNotice();
-              }}
-            >
-              View invitation <ArrowRight size={13} />
-            </button>
-          </div>
-          <button
-            className="icon-button"
-            aria-label="Dismiss invitation notification"
-            onClick={inbox.dismissNotice}
+      {inbox.notice &&
+        !open &&
+        surface(
+          <div
+            className={`invitation-notification${placement === 'sidebar' ? ' sidebar-invitation-panel' : ''}`}
+            role="status"
+            ref={notice}
           >
-            <X size={14} />
-          </button>
-        </div>
-      )}
-      {open && (
-        <section
-          className="invitation-popover"
-          id="invitation-inbox"
-          aria-label="Canvas invitations"
-        >
-          <header>
+            <span className="notification-icon">
+              <Mail size={18} />
+            </span>
             <div>
-              <span className="mini-label">GOOD IDEAS BRING PEOPLE TOGETHER</span>
-              <h2>
-                Your invitations <span>{inbox.total}</span>
-              </h2>
+              <strong>You’re invited</strong>
+              <p>{inbox.notice}</p>
+              <button
+                onClick={() => {
+                  setOpen(true);
+                  inbox.dismissNotice();
+                }}
+              >
+                View invitation <ArrowRight size={13} />
+              </button>
             </div>
             <button
               className="icon-button"
-              onClick={() => setOpen(false)}
-              aria-label="Close invitations"
+              aria-label="Dismiss invitation notification"
+              onClick={inbox.dismissNotice}
             >
-              <X size={17} />
+              <X size={14} />
             </button>
-          </header>
-          {inbox.error && (
-            <div className="invitation-error" role="alert">
-              <p>{inbox.error}</p>
-              <button onClick={() => void inbox.reload()}>Try again</button>
-            </div>
-          )}
-          {inbox.loading ? (
-            <div className="invitations-empty">
-              <Loader2 size={23} className="spin" />
-              <p>Checking for a seat at the canvas…</p>
-            </div>
-          ) : !inbox.items.length && !inbox.error ? (
-            <div className="invitations-empty">
-              <span>
-                <Inbox size={25} />
-              </span>
-              <h3>You’re all caught up.</h3>
-              <p>
-                When someone invites you to a canvas,
-                <br />
-                you’ll find it right here.
-              </p>
-            </div>
-          ) : (
-            <div className="invitation-list">
-              {inbox.items.map((item) => (
-                <article key={item.id} className="invitation-card">
-                  <div className="invitation-sender">
-                    <span className="avatar" style={{ background: item.inviterColor }}>
-                      {item.inviterName[0]}
-                    </span>
-                    <div>
-                      <strong>{item.inviterName}</strong>
-                      <span>invited you to a shared canvas</span>
+          </div>,
+        )}
+      {open &&
+        surface(
+          <section
+            className={`invitation-popover${placement === 'sidebar' ? ' sidebar-invitation-panel' : ''}`}
+            ref={panel}
+            id="invitation-inbox"
+            aria-label="Canvas invitations"
+          >
+            <header>
+              <div>
+                <h2>
+                  Your invitations <span>{inbox.total}</span>
+                </h2>
+              </div>
+              <button
+                className="icon-button"
+                onClick={() => setOpen(false)}
+                aria-label="Close invitations"
+              >
+                <X size={17} />
+              </button>
+            </header>
+            {inbox.error && (
+              <div className="invitation-error" role="alert">
+                <p>{inbox.error}</p>
+                <button onClick={() => void inbox.reload()}>Try again</button>
+              </div>
+            )}
+            {inbox.loading ? (
+              <div className="invitations-empty">
+                <Loader2 size={23} className="spin" />
+                <p>Checking for a seat at the canvas…</p>
+              </div>
+            ) : !inbox.items.length && !inbox.error ? (
+              <div className="invitations-empty">
+                <span>
+                  <Inbox size={25} />
+                </span>
+                <h3>You’re all caught up.</h3>
+                <p>
+                  When someone invites you to a canvas,
+                  <br />
+                  you’ll find it right here.
+                </p>
+              </div>
+            ) : (
+              <div className="invitation-list">
+                {inbox.items.map((item) => (
+                  <article key={item.id} className="invitation-card">
+                    <div className="invitation-sender">
+                      <span className="avatar" style={{ background: item.inviterColor }}>
+                        {item.inviterName[0]}
+                      </span>
+                      <div>
+                        <strong>{item.inviterName}</strong>
+                        <span>invited you to a shared canvas</span>
+                      </div>
+                      <span className="invitation-role">
+                        {item.role === 'editor' ? 'Can edit' : 'Can view'}
+                      </span>
                     </div>
-                    <span className="invitation-role">
-                      {item.role === 'editor' ? 'Can edit' : 'Can view'}
-                    </span>
-                  </div>
-                  <h3>{item.boardTitle}</h3>
-                  <p>
-                    Expires{' '}
-                    {new Date(item.expiresAt).toLocaleDateString(undefined, {
-                      month: 'short',
-                      day: 'numeric',
-                    })}
-                  </p>
-                  <div className="invitation-actions">
-                    <button
-                      disabled={!!inbox.busy}
-                      className="button secondary"
-                      onClick={() => void inbox.respond(item.id, false)}
-                    >
-                      Decline
-                    </button>
-                    <button
-                      disabled={!!inbox.busy}
-                      className="button primary"
-                      onClick={async () => {
-                        if (await inbox.respond(item.id, true)) setOpen(false);
-                      }}
-                    >
-                      {inbox.busy === item.id ? (
-                        <Loader2 className="spin" size={14} />
-                      ) : (
-                        <Check size={14} />
-                      )}
-                      Accept invitation
-                    </button>
-                  </div>
-                </article>
-              ))}
-            </div>
-          )}
-          <footer>
-            <Bell size={13} /> Invitations refresh automatically.
-          </footer>
-        </section>
-      )}
+                    <h3>{item.boardTitle}</h3>
+                    <p>
+                      Expires{' '}
+                      {new Date(item.expiresAt).toLocaleDateString(undefined, {
+                        month: 'short',
+                        day: 'numeric',
+                      })}
+                    </p>
+                    <div className="invitation-actions">
+                      <button
+                        disabled={!!inbox.busy}
+                        className="button secondary"
+                        onClick={() => void inbox.respond(item.id, false)}
+                      >
+                        Decline
+                      </button>
+                      <button
+                        disabled={!!inbox.busy}
+                        className="button primary"
+                        onClick={async () => {
+                          if (await inbox.respond(item.id, true)) setOpen(false);
+                        }}
+                      >
+                        {inbox.busy === item.id ? (
+                          <Loader2 className="spin" size={14} />
+                        ) : (
+                          <Check size={14} />
+                        )}
+                        Accept invitation
+                      </button>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            )}
+          </section>,
+        )}
     </div>
   );
 }

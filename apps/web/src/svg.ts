@@ -66,17 +66,18 @@ function arrowHead(p: number[]) {
     sin = Math.sin(a);
   return `M${x} ${y} L${x - 10 * cos + 4 * sin} ${y - 10 * sin - 4 * cos} L${x - 10 * cos - 4 * sin} ${y - 10 * sin + 4 * cos} Z`;
 }
+export const SVG_PADDING = 40;
 export function exportSvg(
   objects: CanvasObject[],
   measure: MeasureLabel,
   images?: ReadonlyMap<string, string>,
-  displaySize?: { width: number; height: number },
+  options?: { width?: number; height?: number; background?: 'paper' | 'transparent' },
 ) {
   const bounds = boardBounds(objects),
-    x = bounds.x - 40,
-    y = bounds.y - 40,
-    w = bounds.w + 80,
-    h = bounds.h + 80;
+    x = bounds.x - SVG_PADDING,
+    y = bounds.y - SVG_PADDING,
+    w = bounds.w + SVG_PADDING * 2,
+    h = bounds.h + SVG_PADDING * 2;
   const lookup = new Map(objects.map((o) => [o.id, o]));
   const body = objects
     .map((o, index) => {
@@ -130,5 +131,9 @@ export function exportSvg(
         : '',
     )
     .join('');
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${x} ${y} ${w} ${h}" width="${displaySize?.width ?? w}" height="${displaySize?.height ?? h}"><defs>${shadows}</defs><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#faf9f6"/>${body}</svg>`;
+  const paper =
+    options?.background === 'transparent'
+      ? ''
+      : `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#faf9f6"/>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${x} ${y} ${w} ${h}" width="${options?.width ?? w}" height="${options?.height ?? h}"><defs>${shadows}</defs>${paper}${body}</svg>`;
 }

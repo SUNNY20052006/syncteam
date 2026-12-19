@@ -40,7 +40,7 @@ try {
   );
   await page.getByRole('button', { name: 'Create your account', exact: true }).click();
   const account = await (await registered).json();
-  await page.getByRole('button', { name: 'New canvas', exact: true }).click();
+  await page.getByRole('button', { name: 'Create a new canvas', exact: true }).click();
   await expect(page.locator('.sync-status')).toContainText('All changes synced');
   const board = new URL(page.url()).pathname.split('/').at(-1);
   const png = new PNG({ width: 20, height: 20 });

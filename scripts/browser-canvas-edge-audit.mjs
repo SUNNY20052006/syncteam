@@ -26,7 +26,7 @@ async function signup(p, name) {
   await p.getByLabel('Email address').fill(`edge-${name}-${Date.now()}@example.com`);
   await p.getByLabel('Password', { exact: true }).fill('canvas edge audit password');
   await button('Create your account', p).click();
-  await expect(button('New canvas', p)).toBeVisible();
+  await expect(button('Create a new canvas', p)).toBeVisible();
 }
 async function objects() {
   await button('Export canvas').click();
@@ -81,7 +81,7 @@ async function content() {
 }
 try {
   await signup(page, 'owner');
-  await button('New canvas').click();
+  await button('Create a new canvas').click();
   await expect(page.locator('.sync-status')).toContainText('All changes synced', {
     timeout: 20000,
   });
@@ -222,7 +222,7 @@ try {
     await page.keyboard.press('Control+a');
     await page.keyboard.press('Control+c');
     await button('Back to canvases').click();
-    await button('New canvas').click();
+    await button('Create a new canvas').click();
     await expect(page.locator('.sync-status')).toContainText('All changes synced', {
       timeout: 20000,
     });

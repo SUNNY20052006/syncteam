@@ -46,14 +46,18 @@ try {
   await page.goto(process.env.BASE_URL ?? 'http://localhost:5173');
   await page.screenshot({ path: resolve(artifacts, 'auth.png'), fullPage: true });
   await signup(page, 'Browser Owner');
-  await expect(page.getByRole('heading', { name: 'Room for your next big idea.' })).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Canvas templates' })).toBeVisible();
+  await expect(page.locator('.welcome')).toHaveCount(0);
   await page.screenshot({ path: resolve(artifacts, 'dashboard.png'), fullPage: true });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.screenshot({ path: resolve(artifacts, 'dashboard-mobile.png'), fullPage: true });
+  await page.setViewportSize({ width: 1440, height: 960 });
   results.push('Account registration and dashboard');
-  await page.getByRole('button', { name: /Connect the dots/ }).click();
+  await page.getByRole('button', { name: 'Create Flowchart canvas', exact: true }).click();
   await expect(page.locator('.sync-status')).toContainText('All changes synced', {
     timeout: 20000,
   });
-  await expect(page.locator('.canvas-bottom-center')).toContainText('9 objects', {
+  await expect(page.locator('.canvas-shell')).toHaveAttribute('data-object-count', '9', {
     timeout: 20000,
   });
   await page.getByRole('button', { name: 'Share canvas', exact: true }).click();
@@ -62,7 +66,7 @@ try {
   await page.getByRole('button', { name: 'Close dialog', exact: true }).click();
   await other.goto(invite);
   await signup(other, 'Browser Teammate');
-  await expect(other.locator('.canvas-bottom-center')).toContainText('9 objects', {
+  await expect(other.locator('.canvas-shell')).toHaveAttribute('data-object-count', '9', {
     timeout: 20000,
   });
   await expect(page.locator('.presence-avatars .avatar')).toHaveCount(2);
@@ -71,7 +75,7 @@ try {
   await page.mouse.click(760, 610);
   await page.getByLabel('Edit object text').fill('Written together. Saved automatically.');
   await page.getByLabel('Edit object text').press('Control+Enter');
-  await expect(other.locator('.canvas-bottom-center')).toContainText('10 objects');
+  await expect(other.locator('.canvas-shell')).toHaveAttribute('data-object-count', '10');
   await expect(page.locator('.sync-status')).toContainText('All changes synced');
   results.push('Canvas edit delivered to another browser');
   await b.setOffline(true);
@@ -81,14 +85,14 @@ try {
   await other.mouse.down();
   await other.mouse.move(890, 810, { steps: 8 });
   await other.mouse.up();
-  await expect(other.locator('.canvas-bottom-center')).toContainText('11 objects');
-  await expect(page.locator('.canvas-bottom-center')).toContainText('10 objects');
+  await expect(other.locator('.canvas-shell')).toHaveAttribute('data-object-count', '11');
+  await expect(page.locator('.canvas-shell')).toHaveAttribute('data-object-count', '10');
   if (process.env.TEST_OFFLINE_RELOAD === '1') {
     await other.evaluate(async () => {
       await navigator.serviceWorker.ready;
     });
     await other.reload();
-    await expect(other.locator('.canvas-bottom-center')).toContainText('11 objects', {
+    await expect(other.locator('.canvas-shell')).toHaveAttribute('data-object-count', '11', {
       timeout: 15000,
     });
     results.push('Offline refresh restores the app shell and unsynced IndexedDB edits');
@@ -96,13 +100,13 @@ try {
   // Refresh with the network disabled verifies that the app shell and IndexedDB survive offline.
   // The Vite development server has no service worker, so refresh persistence is checked on reconnect.
   await b.setOffline(false);
-  await expect(page.locator('.canvas-bottom-center')).toContainText('11 objects', {
+  await expect(page.locator('.canvas-shell')).toHaveAttribute('data-object-count', '11', {
     timeout: 15000,
   });
   await expect(other.locator('.sync-status')).toContainText('All changes synced');
   results.push('Offline editing and automatic reconnect convergence');
   await other.reload();
-  await expect(other.locator('.canvas-bottom-center')).toContainText('11 objects', {
+  await expect(other.locator('.canvas-shell')).toHaveAttribute('data-object-count', '11', {
     timeout: 15000,
   });
   results.push('Reload restores durable board');
@@ -113,7 +117,7 @@ try {
   await other.mouse.down();
   await other.mouse.move(1140, 580, { steps: 5 });
   await other.mouse.up();
-  await expect(other.locator('.canvas-bottom-center')).toContainText('12 objects');
+  await expect(other.locator('.canvas-shell')).toHaveAttribute('data-object-count', '12');
   await page.getByRole('button', { name: 'Share canvas', exact: true }).click();
   await page.getByRole('button', { name: 'Remove Browser Teammate', exact: true }).click();
   await expect(
@@ -125,7 +129,7 @@ try {
     timeout: 15000,
   });
   await expect(other.locator('.toast')).toContainText('Export your local copy');
-  await expect(page.locator('.canvas-bottom-center')).toContainText('11 objects');
+  await expect(page.locator('.canvas-shell')).toHaveAttribute('data-object-count', '11');
   await other.getByRole('button', { name: 'Export canvas', exact: true }).click();
   const downloadPromise = other.waitForEvent('download');
   await other.getByRole('button', { name: 'JSON · local backup', exact: true }).click();

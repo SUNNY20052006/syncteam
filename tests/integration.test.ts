@@ -24,6 +24,7 @@ import {
   objectsMap,
   LOCAL_ORIGIN,
   REMOTE_ORIGIN,
+  BOARD_CARD_COLORS,
 } from '@syncteam/shared';
 import { loadDocument, snapshotDocument } from '../apps/sync/src/persistence';
 const origin = 'http://localhost:5173';
@@ -85,6 +86,38 @@ async function board(token: string, api = app) {
   return res.body.board.id as string;
 }
 const auth = (token: string) => ({ Authorization: `Bearer ${token}` });
+
+it('assigns durable card colors and validates the full palette without requiring a legacy-board migration', async () => {
+  const owner = await register('card-colors-owner');
+  expect(new Set(BOARD_CARD_COLORS).size).toBeGreaterThanOrEqual(10);
+  const created = await request(app)
+    .post('/api/v1/boards')
+    .set(auth(owner.token))
+    .send({ title: 'Colored preview' })
+    .expect(201);
+  const { id, cardColor } = created.body.board;
+  expect(BOARD_CARD_COLORS).toContain(cardColor);
+  const url = `/api/v1/boards/${id}`;
+  const read = await request(app).get(url).set(auth(owner.token)).expect(200);
+  expect(read.body.board.cardColor).toBe(cardColor);
+  const list = await request(app).get('/api/v1/boards').set(auth(owner.token)).expect(200);
+  expect(list.body.boards.find((b: { id: string }) => b.id === id).cardColor).toBe(cardColor);
+  for (const color of BOARD_CARD_COLORS)
+    await request(app).patch(url).set(auth(owner.token)).send({ cardColor: color }).expect(200);
+  await request(app).patch(url).set(auth(owner.token)).send({ cardColor: '#000000' }).expect(400);
+  const outsider = await register('card-colors-outsider');
+  await request(app)
+    .patch(url)
+    .set(auth(outsider.token))
+    .send({ cardColor: BOARD_CARD_COLORS[0] })
+    .expect(403);
+  await client
+    .db()
+    .collection('boards')
+    .updateOne({ id }, { $unset: { cardColor: '' } });
+  const legacy = await request(app).get(url).set(auth(owner.token)).expect(200);
+  expect(legacy.body.board).not.toHaveProperty('cardColor');
+});
 
 it('authorizes checkpoint previews and restores exact object order with local undo', async () => {
   const owner = await register('version-owner');

@@ -443,7 +443,7 @@ async function run(condition, trial) {
       await page.getByLabel('Email address').fill(`latency-${i}-${Date.now()}@example.com`);
       await page.getByLabel('Password', { exact: true }).fill('isolated latency test password');
       await button(page, 'Create your account').click();
-      await expect(button(page, 'New canvas')).toBeVisible();
+      await expect(button(page, 'Create a new canvas')).toBeVisible();
       users.push(user);
     }
     const owner = users[0].page;
@@ -485,7 +485,7 @@ async function run(condition, trial) {
         body: response.body,
       });
     });
-    await button(owner, 'New canvas').click();
+    await button(owner, 'Create a new canvas').click();
     await expect(owner.locator('.sync-status')).toContainText('All changes synced');
     await owner.unroute('**/api/v1/boards');
     doc.destroy();
@@ -499,7 +499,7 @@ async function run(condition, trial) {
     for (const { page } of users) {
       await expect(page.locator('.sync-status')).toContainText('All changes synced');
       await expect(page.locator('.presence-avatars .avatar')).toHaveCount(3);
-      await expect(page.locator('.canvas-bottom-center')).toContainText('53 objects');
+      await expect(page.locator('.canvas-shell')).toHaveAttribute('data-object-count', '53');
     }
     record.browserProbes = await Promise.all(users.map(({ page }) => page.evaluate(installProbe)));
     record.clockCalibration = [];

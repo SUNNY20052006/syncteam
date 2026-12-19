@@ -1,6 +1,188 @@
 # Initial implementation status
 
+## QA and deployment assessment — December 18, 2026
+
+The current implementation completed a local full-stack QA review. Typecheck, lint, 151 tests, builds, 17 primary browser suites, five additional suites, cross-browser compatibility and nine distributed backend verification groups passed. The review found a dashboard Options keyboard-focus defect, continuing homepage ribbon motion under reduced motion and a phone dashboard that places saved work below templates. The dependency audit flags mongodb 6.21.0 and semver 7.8.5. Measured three-editor remote-draw P95/P99 were 336/349 ms, mean application CPU 0.0754 cores and peak RSS 157.42 MiB. Supabase requires a MongoDB-to-Postgres persistence migration. Current Vercel documentation supports WebSockets, subject to function lifecycle/quotas and adaptation of this host. Render plus Atlas remains the existing compact deployment path.
+
+See the [full QA report](qa-audit-2026-12-18.md) and [machine-readable evidence](../.cache/qa-dec18/summary.json).
+
 The original PRD remains the source of requirements. This document distinguishes working functionality from follow-up engineering; no resume performance or coverage figures are assumed.
+
+## Earlier right-fade finish — December 18, 2026
+
+When more canvases follow on desktop/tablet, the right mask now reaches full transparency twelve pixels before the shelf's outer clipping edge. This deliberately fades out the neighboring-card strip slightly inside the Find a canvas field's right edge, providing the requested visual alignment. Phone layouts retain their existing fade so the narrower neighboring-card hint remains visible. The card positions, scroll range, left fade, counter and input behavior are unchanged. The final page retains its full right edge because it has no following-card fade.
+
+## Shelf fade, native scrolling and counter typography — December 18, 2026
+
+The right edge of the desktop/tablet shelf now extends six pixels beyond the template-card border, with matching internal padding so the saved cards keep their positions and sizes. Its fade spans sixteen additional pixels, giving the adjacent-card strip a softer finish that optically aligns with the template cards. Phone layouts keep their existing edge allowance and use a smaller six-pixel fade extension so the main cards stay fully opaque.
+
+Vertical mouse-wheel input is no longer converted into horizontal canvas-shelf movement. Native up/down scrolling moves the document; native horizontal wheel/trackpad gestures scroll the shelf. Horizontal dragging, touch swipes, paging arrows and keyboard navigation remain available. The custom wheel interception and its non-passive listener were removed.
+
+The page indicator inherits the theme typeface and now uses 14-pixel semibold text in the existing muted color. The separate tabular-number setting was removed. Its dynamic page calculation and accessible status behavior are unchanged.
+
+## Canvas alignment and page position — December 18, 2026
+
+The desktop/tablet shelf's first card column now aligns with Your canvases and the featured template. Cards align to the start of each grid column with consistent row/column spacing. The scrolling viewport extends into the existing left content gutter so adjacent-page previews remain possible while the first page starts at the heading; the phone shelf retains its existing compact layout. The 90% card scale, saved backgrounds/artwork and hover behavior remain.
+
+A muted, tabular-number “1 of 2” status appears immediately left of the paging arrows whenever the filtered shelf has multiple pages. The count comes from the real scroll position and measured responsive column count, updates for arrow/wheel/drag/touch/keyboard navigation and resets with filtering or a changed page size. The nearest page is shown during continuous scrolling. The status uses the same measured page width as arrow movement and is announced politely to assistive technology. Single-page and empty lists hide the paging group.
+
+## Contained side-template hover — December 18, 2026
+
+The two compact, non-featured template illustrations now lift only five pixels on hover or keyboard focus, keeping their artwork inside the cards. Their existing card elevation remains. Featured-template and saved-canvas foreground peeks are unchanged; reduced motion still suppresses movement.
+
+## Rotating workspace dashboard — December 18, 2026
+
+The dashboard follows the supplied workspace reference: a Your workspace heading with one top-right New canvas action, one large featured template with two compact alternatives, then Your canvases. This supersedes the earlier first-card creation layout and templates-below-canvases arrangement. The three available templates are Brainstorm, Flowchart and Sprint planning. Each featured state has its own short playful line and coordinated illustration/color. Template artwork and its arrows lift together on hover; compact alternatives and saved thumbnails retain the same card lift and foreground peek treatment. Unused starter/creation-card styles were removed.
+
+The spotlight advances Brainstorm → Flowchart → Sprint planning on each dashboard mount, including returning from a canvas, browser Back, reload and signing in again. Its last index is stored per account in this browser; it is not a cross-device preference. A render initializer only reads the previous index and the committed effect stores the new one, so filtering, searching, loading data and other rerenders do not advance it. An in-memory fallback handles unavailable browser storage.
+
+Sprint planning creates a real editable Yjs board with three labeled columns and six independent task notes. The existing Brainstorm/Flowchart seeds remain functional. All seeds use the existing local-origin transaction, durable sync, thumbnail and recovery paths; subsequent reloads do not seed duplicate objects. No server acknowledgement, journal, text or undo protocol was changed.
+
+The workspace selector and Invitations move into the sidebar, alongside All canvases, Recently opened, Archived and New workspace. Account settings remains available only through the avatar menu. Sidebar invitation surfaces render in a body portal and clamp beside their trigger to avoid the narrow sidebar clipping them; canvas/home invitation placement and response APIs remain unchanged. The main workspace uses the warm canvas tone while the sidebar keeps its paper surface. Responsive layouts retain the icon rail, native workspace selection and the custom square vertical scrollbar.
+
+Saved-canvas cards retain assigned theme colors, transparent object thumbnails, custom-background rendering, menus, recency sorting and 90% sizing. With the creation tile removed, saved canvases occupy all six desktop slots (four on tablet, two on phone), with continuous scrolling, exact page arrows, hidden shelf scrollbar and real faded neighboring cards. Empty results now have a clear-search state; an absent shelf clears stale paging controls.
+
+## Single account-settings entry — December 18, 2026
+
+The standalone Account settings button was removed from the dashboard sidebar on desktop and phone, together with its unused icon import and button styles. Account settings remains in the avatar's account menu. The profile wrapper now provides the bottom spacing itself so removing the duplicate action keeps the avatar anchored at the bottom of the sidebar.
+
+## Canvas shelf edge previews — December 18, 2026
+
+Overflowing canvas shelves reserve narrow side gutters so real cards from adjacent pages remain partially visible. A horizontal alpha mask fades only the edge strips: right while more content follows, left after scrolling forward, and both on middle pages. The six main desktop slots remain fully visible and opaque. Short trailing pages fill down the first column so their first two cards can both appear in the edge preview. The creation card and saved-canvas DOM order remain unchanged; no duplicate preview cards or thumbnails are rendered.
+
+Only this shelf's horizontal scrollbar is hidden. Existing previous/next arrows, continuous wheel/trackpad scrolling, mouse dragging, touch swipes and keyboard navigation remain available. The responsive page size and actual CSS gap still determine arrow movement. Scroll padding keeps focused cards inside the central area. Shelves that fit on one page retain their original spacing and have no faded edges; the dashboard's vertical themed scrollbar is unchanged.
+
+## Linked sign-in providers — December 18, 2026
+
+Account settings now loads linked providers from authenticated `GET /api/v1/auth/oauth/connections`. The endpoint checks the current session, queries only that user's `oauth_identities`, returns supported provider names without identity IDs or tokens, and disables response caching. The UI waits for this state, shows a retryable error if it cannot be loaded, and does not offer linking from unknown state. Existing connections remain visible even when a provider is temporarily absent from the configured-provider list.
+
+Linked Google/GitHub controls read “Google linked” or “GitHub linked,” are disabled and gray, and reuse the same pixel SVG icons as sign-in/sign-up. Unlinked controls retain their active Link action and pixel icon. Reloading reads MongoDB again rather than relying on an optimistic local flag. Cancelled linking now returns to Account settings with a clear notice; unsuccessful callbacks do not mark a provider linked.
+
+The existing callback transaction persists `{ provider, subject, userId, createdAt }` in `oauth_identities` and updates email verification on the original user record. Later provider sign-in resolves that mapping to the existing user and creates the usual cookie session; it does not create a second user or replace the password hash. Existing verified-email matching, explicit linking, PKCE/state/browser binding and session checks remain in place. Provider credentials still come from environment variables. This pass does not introduce additional identity providers or deploy the app.
+
+## Dashboard review: three priorities — December 18, 2026
+
+This pass follows the user's selected scope: keep the first creation card and address creation clarity, readability and the profile menu. The dotted plus card remains the only blank-canvas entry on the dashboard. The duplicate yellow Blank template is removed; the two illustrated alternatives are prominently named Brainstorm and Flowchart. Existing creation APIs, selected workspaces, recency order, card paging and page transitions remain in place. Browser drivers use the creation card rather than the removed template.
+
+At the existing 90% card scale, saved titles render at 15.75 pixels and ownership/edit metadata at 12.6 pixels. Search text is 14 pixels; the search field and workspace dropdown share a 42-pixel height. Template labels and the creation-card title use the same larger typography. Successfully loaded empty previews use a shallower 72-pixel logical cover; cards with drawings and custom background objects retain their full preview. A failed or pending preview is not treated as an empty canvas.
+
+The avatar/name row opens a themed account menu instead of signing out. Account settings and Sign out are explicit actions on desktop and phone. Opening focuses the first item; arrow/Home/End navigation, Escape with focus restoration, outside dismissal and Tab exit are supported. A body portal and viewport-clamped positioning keep its actions above canvas cards and within the screen. Signing out invokes the existing logout endpoint only after choosing that action, displays a busy state and keeps failures visible for retry. The account menu is now the dashboard's single Account settings entry. The other dashboard-review suggestions are deferred as requested.
+
+## First-card canvas creation and ordering — December 18, 2026
+
+The first card in Your canvases is “Create a new canvas,” with a plus sign and dotted ink border, replacing the temporary header button. It is present for empty, populated and filtered lists, uses the existing creation API and selected owned workspace, and retains the busy state and canvas-opening transition. It has the same 90% size and hover treatment as the other cards.
+
+Saved canvases follow it in descending update time, with creation time breaking ties. The Recently opened filter retains its opening-history order. Creation occupies one grid slot: the first desktop page contains the creation card and up to five saved canvases, with six saved canvases on later pages. Tablet and phone pages keep their four/two-slot layouts. There is only one creation card in the shelf; board counts exclude it, and continuous scrolling, next/previous controls and templates remain available.
+
+## Smaller dashboard cards and invitation cleanup — December 18, 2026
+
+Saved-canvas cards, template cards and the empty-state creation card render at 90% of their previous size. Scaling is scoped to the cards, including their artwork and typography; the dashboard header, sidebar and editor retain their sizes. The shelf still shows at most six saved canvases per desktop page, with the existing responsive paging, continuous scrolling, portalled menus and hover effects.
+
+Invitations uses theme mint (`#7edcb5`) at rest and while its panel is open, retaining the yellow hover state and ink border. The dashboard keeps the visible Invitations label; the canvas uses a compact bell with an accessible name, tooltip and pending-count badge. Both inboxes omit the promotional eyebrow and automatic-refresh footer. Polling, new-invitation notices, acceptance, decline and cancellation behavior remain unchanged.
+
+## Auth home returns and toolkit gutters — December 18, 2026
+
+Returning from sign-in or sign-up to the public landing page now uses the same rightward reverse slide as canvas returns. Both the in-page home control and browser Back use that direction; browser Forward from the landing page reopens the form leftward. The existing 420-ms timing, reduced-motion fallback and verification routing remain in place.
+
+Expanded toolkit columns have a 28-pixel gutter, with 20 pixels on phones. The fitter reads the actual CSS gap and reserves enough width for the columns while respecting the toolbar and undo/redo footprint. Narrow formatting buttons can shrink within their column, keeping all alignment controls visible. The toolkit remains scroll-free and its minimap/zoom widths still match.
+
+## Reverse canvas navigation — December 18, 2026
+
+Both canvas return controls (the back arrow and SyncTeam logo) use the existing page-slide transition in reverse: the outgoing canvas moves right and the dashboard enters from the left. The shared helper accepts a backward direction and reuses the same keyframes, 420-ms duration and easing. Forward canvas opening and public entry-page slides retain their leftward direction.
+
+Browser Back between a canvas and dashboard also reverses the slide; browser Forward restores the opening direction. A ref tracks the committed path and authentication state for history events. Superseded transitions retain the existing cancellation guard and clean up the root animation attribute. Reduced motion and browsers without View Transitions continue navigating immediately. No canvas persistence or synchronization behavior was changed.
+
+## Canvas shelf, templates and card motion — December 17, 2026
+
+Your canvases is the first dashboard section. Templates replaces A little head start beneath it. Desktop pages show at most six saved canvases in three columns and two rows; tablets use four per page and phones two. Small result sets use one row. The native horizontal shelf follows wheel, trackpad and touch gestures continuously without scroll snapping. Mouse dragging has a movement threshold and suppresses the subsequent click; focused shelves support arrows, Home and End. Small previous/next buttons appear when the results overflow and scroll smoothly by one responsive page, respecting boundaries and reduced motion. Search/workspace/archive changes reset the shelf. Saved pages contain saved canvases; creation remains in the Blank template and empty-state creation card.
+
+Saved and template cards share the raised hover outline/shadow. Foreground thumbnail artwork lifts far enough for its main shapes to peek beyond the card border; brainstorming notes, blank-canvas artwork and the flowchart illustration also peek. Thumbnail fitting accounts for both the fixed SVG viewport and canvas object bounds. Private image resolution, transparent thumbnail backgrounds, saved colors, lazy loading and export content retain their existing behavior. Menus are rendered in a body portal so transformed cards and the scrolling viewport cannot clip or offset them; offscreen triggers dismiss their menu.
+
+Clicks on saved cards or templates reuse the landing/account page's 420-ms leftward View Transition, with immediate navigation when unavailable or reduced motion is requested. Ordinary card metadata also opens its canvas, while menus retain their independent actions. The dashboard workspace background matches the canvas cream, #f6f0e2; the header and sidebar keep their original paper background.
+
+## Dashboard banner removed — December 17, 2026
+
+The full dashboard welcome block was removed: the eyebrow, “Room for your next big idea.” heading, descriptive sentence and its New canvas button. The content now begins with the existing A little head start cards. Their blank-canvas card retains one-click creation and has an explicit accessible name matching its visible title, A blank canvas. The saved-canvas creation card also remains. Unused welcome-block CSS, including responsive rules, was deleted. Browser drivers now use the existing blank starter instead of the removed banner action.
+
+## Warmer canvas paper — December 17, 2026
+
+The editable canvas surface uses a slightly warmer cream, `#f6f0e2`, instead of `#faf7ef`. This is scoped to `.canvas-shell`; the shared paper token, toolbars, toolkit, header, dialogs, object colors, grid artwork and export backgrounds retain their existing values.
+
+## Single-layer stacking controls — December 17, 2026
+
+The canvas actions are now **Bring forward** and **Send backward**, with matching arrow icons and explicit one-layer tooltips. Each click crosses one adjacent unselected layer instead of moving directly to the top or bottom. Selected objects retain their relative order, including contiguous groups and separated selections. Top/bottom boundary clicks and empty selections do not write an update.
+
+The shared model computes the visible stack without materializing every object and changes only the affected order range in a local-origin Yjs transaction. It accounts for legacy missing order entries and duplicate/stale IDs left by earlier or concurrent edits. The editor separates capture around each click so Undo/Redo advances one click at a time; normal journaled synchronization and reload behavior remain in place.
+
+## Canvas controls and contained scrolling — December 17, 2026
+
+The canvas properties toolkit now grows to fit its controls, with a short expansion animation and additional columns when the viewport requires them. It has no internal scrollbar. Compact layouts reserve space for zoom, minimap and teammate-follow controls, and respect reduced-motion preferences. The minimap and zoom bar share the toolkit width; short viewports reduce minimap height. The left tool rail moves upward, compacts into columns in short windows and stays clear of undo/redo. More-tools and flowchart menus anchor beside their respective buttons, retaining internal scrolling only inside their rounded menu shells.
+
+Opacity uses an unpadded native range input with a square thumb and solid mint track; the maximum reaches the right endpoint. Show grid, Snap to grid and Smart alignment guides retain their existing behavior with square switches. Promotional toolkit copy and its star footer, the top canvas caption and bottom object/person count caption were removed. The central empty-board prompt and functional synchronization/error notices remain. Nonvisual object/participant data attributes support regression checks without reintroducing the captions.
+
+The editor reuses the actual SyncTeam mark as a dashboard navigation button. Invitations uses mint with a yellow hover state and the existing ink border; Share uses the landing-page action treatment. Shared modal shells and saved-canvas menus clip a separate inner scrolling region, preserving the square themed native scrollbar within rounded card corners.
+
+## Preview palette, canvas navigation and app dialogs — December 17, 2026
+
+Saved-canvas cards now have colored preview areas and white title panels. Twelve shared pastel colors extend the mint/yellow/pink/blue theme. The API chooses and stores `cardColor` when a canvas is created; owner updates accept only that palette. Existing boards without the optional field use a deterministic ID-based fallback, without a data migration. One-click canvas creation retains its behavior and receives an assigned color automatically.
+
+Dashboard SVG thumbnails omit only the default paper rectangle and place the drawing over the card accent. User-created background shapes/images and foreground objects retain their fills, opacity and order. The actual canvas and ordinary SVG exports keep their existing background behavior; preview colors do not recolor saved artwork. Thumbnail image elements are transparent rather than adding their own opaque paper layer.
+
+All canvases, Recently opened and Archived scroll smoothly to the canvas section, including repeated clicks and empty results. Focused sections reserve enough height for their heading to reach the top of the workspace area. Reduced-motion settings use immediate scrolling, and the breadcrumb identifies the active filter.
+
+The shared `DialogsProvider` replaces all application calls to browser `prompt`/`confirm`: workspace creation, dashboard/editor renaming, permanent deletion and checkpoint restoration. Themed dialogs support input limits, Enter submission, Escape/backdrop cancellation, keyboard focus containment/restoration, an inert background and visual-viewport resizing. Destructive confirmations initially focus Cancel. Pending requests are cancelled on navigation, and cancellation does not issue a write. Checkpoint restoration also rechecks the live writable access flag before applying the local restore. Existing app dialogs, file pickers and browser-owned permission UI retain their existing roles.
+
+## Dashboard cards, menus and square scrollbars — December 17, 2026
+
+The dashboard footer slogans/divider, sidebar promotional block with sample avatars, and small WORKSPACE caption were removed. Functional workspace navigation, account settings and the signed-in profile remain. Account settings stays at the bottom of the sidebar without relying on the removed promotional block for spacing.
+
+Saved canvases use the starter cards' outline, offset shadow, corner geometry and desktop preview heights. Their title/metadata panels receive mint, yellow or pink, chosen deterministically from the board ID so searching, sorting and moving do not change a canvas's accent. Preview images retain their original rendered artwork; no canvas data, image content or export logic was changed. The preview and lower panel meet the inside of the outer rounded border without corner gaps. Phones retain larger preview space and the existing single-column layout.
+
+Canvas option menus now have aligned action padding, a contained full-width workspace selector, and viewport-aware positioning beside their trigger. They flip upward when space below is insufficient, stay outside the fixed sidebar, and scroll internally in short windows. Outside clicks dismiss them; Escape closes them and returns focus to the trigger. Rename, archive, move, restore and delete still use the existing authenticated APIs.
+
+Native scrollbar styling is centralized in `theme.css`, with a shared stable gutter on the landing page and dashboard. Engines supporting native scrollbar pseudo-elements use a 14-pixel cream rail, black outlines and a square yellow thumb, retaining mint hover/pink pressed colors. The explicit root `scrollbar-color: auto` reset prevents standards-based coloring from overriding the detailed native styling. Other engines use their native scrollbar shape with the same standard yellow/cream colors. Wheel, keyboard and thumb dragging remain native.
+
+## Account illustration and page slides — December 17, 2026
+
+The sign-up/sign-in illustration now routes its curved arrow through the gap between the cards, ending visibly before the pink card. The star under “built it together?” and the left-side explanatory paragraph were removed. The illustration also scales down at narrow tablet widths so the second card remains inside its panel.
+
+Clicks between the public landing page, sign-up and sign-in slide the current page left while the next enters from the right over 420 ms with symmetric easing. Same-document View Transitions capture the rendered pages; the application does not mount duplicate forms, install an animation library or scale the editor. `page-navigation.ts` synchronously commits the destination within the snapshot callback, cancels superseded transitions, ignores stale pending updates and clears its temporary root attribute after completion. Browser history cancels unfinished motion and keeps the correct route; protected `next` destinations remain intact. Direct loads and other application routes retain their existing navigation behavior. Reduced-motion preferences and browsers without the API use immediate navigation. Landing-page ribbon motion is unchanged.
+
+## Compact sign-up and sign-in — December 17, 2026
+
+The two entry forms no longer render the bottom story tagline or the feature/promise strip. The resend-verification action was removed from both forms; code entry and resend remain on the verification routes, including the standalone resend flow. Scoped entry-page spacing fits common desktop and phone viewports without locking document overflow or hiding required fields. Phones keep a compact brand header; short viewports reduce decorative content and place two available providers side by side. Extremely short screens and virtual-keyboard layouts can still scroll to reach the form.
+
+Configured Google/GitHub continuation links now have inline, pixel-grid SVG symbols on their left. The icons are decorative to assistive technology, use crisp edges, and require no external image/font request. Provider availability, URLs, callback behavior and account access rules remain configuration driven.
+
+## Connected-page theme — December 17, 2026
+
+The approved landing-page visual language now extends to all account routes, dashboard views, canvas controls/dialogs, invitation and guest flows, and admin routes. Shared tokens in `styles.css` and component rules in `theme.css` provide cream paper, the SVG dot texture, ink outlines, opaque panels, solid offset shadows, mint/yellow/pink/blue accents and a system typeface. The old purple action palette, decorative gradients, soft panel shadows, mixed illustration fonts and blurred modal backdrop were removed. Native scrollbars now carry the palette throughout the app, extending the earlier homepage-only treatment.
+
+Verification, resend, reset-code, recovery and account screens use centered standalone cards instead of an empty half-page layout. The dashboard keeps its responsive sidebar; phones use a labeled, accessible settings icon rather than clipping the desktop button. Editor panels retain their dimensions and camera behavior without CSS zoom. Selection handles and minimap use green. New shapes, notes and starter templates use the brand palette; saved/imported artwork is not recolored. Optional `textColor`, Arial artwork text metrics, local undo and Y.Text behavior remain compatible with older boards.
+
+The full route and panel inventory, with desktop/mobile review images, is in [the page review](design-review.md). Native browser prompts and external provider pages remain browser/provider owned. No public deployment or provider registration was performed for this visual pass.
+
+## Homepage visual design — December 17, 2026
+
+The public homepage retains the supplied visual reference's warm cream paper, dotted grid, heavy black borders, solid offset shadows, and pink/mint/yellow accents. Primary actions use ink black and the preview's active elements use green. The headline uses one system typeface, weight and color throughout; its highlighted word and preceding pill badge were removed. SVG dots preserve the paper texture without gradient backgrounds. The remaining supplied marketing references are adapted into asymmetric feature panels, colored capability cards, an unnumbered getting-started section, a yellow closing panel and a large wordmark footer. The copy describes implemented drawing, collaboration, comments, sharing, image uploads, exports and recovery features; it does not invent customer statistics, endorsements, funding, newsletters or unrelated services.
+
+The drawing card uses three equally wide flowchart nodes with edge-to-edge arrow connectors; the start/end nodes are oval and the middle process is rectangular. On phones the diagram stacks vertically to preserve node width and readable labels. Comment examples use compact, content-sized bubbles: Alex is aligned left and Jamie's mint reply is aligned right, with widths capped at 82% of the available space. The offline example uses the same solid outlines, mint fill and offset shadow. The footer's former bottom tagline strip and divider remain removed.
+
+A small creator credit sits at the footer's bottom-right corner. It shows a pixel heart and “made with love by Snehadri Nandi”; hover or keyboard focus replaces them with a pixel Instagram icon and “made with love by @snehadrigaveup” in yellow, without an underline. Both icon states share the same position and both text labels share a fixed left edge, with the longer label reserving the width so the alternate text cannot pull the content right. Both states are one accessible link to the supplied Instagram profile, opening in a separate tab with `noopener noreferrer`. Inline SVG paths provide the pixel artwork. The credit flows below the wordmark on narrow screens to avoid overlap, with a small offset into the footer padding to keep it near the corner. Its hover transition respects reduced-motion preferences independently of the continuously running ribbons.
+
+The landing page themes the native document scrollbar with a yellow thumb and cream track. Supporting native-pseudo engines also receive a black border, rounded thumb and mint/pink hover/pressed colors; the standards-based scrollbar colors provide a fallback. `html:has(.home-page)` scopes these rules and a stable gutter to the rendered homepage, so navigating away automatically restores other pages' scrollbar settings. Wheel, keyboard and native thumb scrolling retain their browser behavior.
+
+Visitor account navigation remains one Sign in action and one Sign up action. Signed-in visitors retain My workspace and their functional invitations inbox. Product navigation links point to real sections; the closing action returns to the interactive preview. The landing page renders at a default 90% scale through scoped CSS zoom, with a compensated minimum page height, at least 45-pixel account targets and a three-pixel visible focus outline. Browser zoom preferences are not changed. Homepage colors and component overrides are scoped to `.home-page`; the account-page home-link styles retain their previous behavior. There are no remote fonts or new dependencies.
+
+`HomePreview.tsx` provides a local playground with six fixed sample objects: a text heading, three shapes and two notes. Visitors can select, move and resize them with the pointer, touch or keyboard; attached arrows follow shape geometry. Pointer coordinates account for responsive sizing and the 90% page zoom. Movements remain within the preview and resizing has minimum dimensions. Text, colors and object count are fixed; there are no drawing, deletion, text-entry or upload controls. The demo has no board API, CRDT or persistence dependency, and reload resets its state. The old caption below the preview is removed. Sample avatars/cursors are decorative, rather than real connected participants.
+
+The preview is deliberately understated on arrival: nothing is preselected, resize handles are absent and the top bar reads “Our next big thing.” A thin green outline and small corner handles appear after selection, with no additional heavy black focus ring. Selection clears when focus leaves the preview. Keyboard users retain the selection outline and a focused-handle indicator. The lower-page Try the preview action remains the explicit invitation to interact.
+
+Two angled feature ribbons sit between the hero and product panels. The black/yellow bands scroll in opposite directions using CSS transforms and repeated, matching content groups. At the user's explicit request the pause control and reduced-motion stop rule were removed; the bands keep running in both preference modes. Duplicate content is hidden from assistive technology, and ribbon overflow is confined to its own section. There is no JavaScript animation timer or backend dependency.
+
+The user's fourteen design exclusions apply to subsequent frontend work: no templated display-font defaults, mixed-font/italic/colored hero words, violet CTAs/links, decorative gradients, colored card-edge stripes, glass panels, colored glow shadows, emoji navigation, centered generic-type heroes, permanent dark surfaces, numbered marketing steps, promotional statistics banners, pills above the headline or FAQ accordions. The current homepage has been reviewed against that list. These rules concern the product interface, rather than colors or content in users' saved artwork.
+
+The user requested a homepage review before extending the design. Account pages, dashboard, editor controls and admin have therefore not been redesigned in this pass. Matching default colors for newly created canvas objects are part of that later extension; saved artwork is not recolored.
 
 ## Cross-platform CI startup and failover checks — December 5, 2026
 

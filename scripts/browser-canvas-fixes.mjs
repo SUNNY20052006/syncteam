@@ -33,7 +33,7 @@ async function signup(p, name) {
   await p.getByLabel('Email address').fill(`fixes-${name}-${Date.now()}@example.com`);
   await p.getByLabel('Password', { exact: true }).fill('canvas fixes browser test password');
   await btn('Create your account', p).click();
-  await expect(btn('New canvas', p)).toBeVisible();
+  await expect(btn('Create a new canvas', p)).toBeVisible();
 }
 async function file(format, p = page) {
   await btn('Export canvas', p).click();
@@ -96,7 +96,9 @@ async function coloredBounds(color) {
   return page
     .locator('.konvajs-content canvas')
     .first()
-    .evaluate((c, color) => {
+    .evaluate(async (c, color) => {
+      // Konva batches its paint on animation frames after the React control update.
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
       const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data,
         rgb = [1, 3, 5].map((i) => parseInt(color.slice(i, i + 2), 16));
       let minX = c.width,
@@ -120,7 +122,7 @@ async function coloredBounds(color) {
 }
 try {
   await Promise.all([signup(page, 'owner'), signup(peer, 'peer')]);
-  await btn('New canvas').click();
+  await btn('Create a new canvas').click();
   await synced();
   await btn('Share canvas').click();
   await btn('Copy link').click();

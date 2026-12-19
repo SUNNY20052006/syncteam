@@ -1,0 +1,409 @@
+.canvas-shell {
+  --toolkit-width: 214px;
+  container-type: size;
+}
+.editor .editor-brand {
+  width: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  letter-spacing: normal;
+}
+.editor-brand .logo-mark {
+  width: 34px;
+  height: 38px;
+}
+.editor-brand .logo {
+  gap: 0;
+}
+.editor-actions .invitations-button {
+  background: var(--mint);
+}
+.editor-actions .invitations-button:hover {
+  background: var(--yellow);
+}
+.editor .share-button {
+  background: var(--ink);
+  color: #fff;
+  border: 2px solid var(--ink);
+  box-shadow: 4px 4px 0 var(--ink);
+}
+.editor .share-button:hover:not(:disabled) {
+  background: #34342f;
+  box-shadow: 2px 2px 0 var(--ink);
+  transform: translate(2px, 2px);
+}
+.canvas-shell .toolbar {
+  top: 16px;
+  transform: none;
+}
+.canvas-shell .shape-library {
+  transform: none;
+  padding: 0;
+  display: flex;
+  overflow: hidden;
+}
+.panel-scroll {
+  min-height: 0;
+  overflow: auto;
+  padding: 12px;
+  width: 100%;
+}
+.shape-library .panel-scroll > button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 8px;
+  width: 100%;
+  font-size: 11px;
+  color: var(--ink);
+  border-radius: 5px;
+  text-align: left;
+}
+.shape-library .panel-scroll > button svg {
+  flex: none;
+}
+.shape-library .panel-scroll > button:is(:hover, .active) {
+  background: var(--mint);
+}
+.canvas-shell .properties {
+  top: 16px;
+  right: 24px;
+  padding: 10px;
+  max-height: none;
+  overflow: hidden;
+  box-sizing: border-box;
+  transform-origin: top right;
+}
+.toolkit-content {
+  column-gap: 28px;
+}
+.toolkit-content > .panel-heading,
+.toolkit-group,
+.field-conflicts,
+.p2-layout {
+  break-inside: avoid;
+}
+.toolkit-content > .panel-heading {
+  margin: 4px 0 14px;
+}
+.toolkit-group {
+  display: flow-root;
+}
+.properties .format-buttons button {
+  flex: 0 1 28px;
+  min-width: 0;
+  padding: 0;
+}
+.properties .color-palette {
+  margin-bottom: 10px;
+}
+.properties .property-label {
+  margin: 10px 0 8px;
+}
+.properties .property-row {
+  margin: 10px 0;
+  min-width: 0;
+}
+.properties .property-row > label {
+  min-width: 0;
+}
+.properties .property-divider {
+  margin: 8px 0;
+}
+.properties .grid-toggle {
+  margin: 12px 0;
+  gap: 8px;
+  text-align: left;
+  color: var(--ink);
+}
+.properties .grid-toggle i {
+  width: 30px;
+  height: 18px;
+  flex-shrink: 0;
+  border: 2px solid var(--ink);
+  border-radius: 0;
+  padding: 2px;
+  background: var(--paper);
+}
+.properties .grid-toggle i::after {
+  width: 10px;
+  height: 10px;
+  border: 1px solid var(--ink);
+  border-radius: 0;
+  background: var(--paper);
+}
+.properties .grid-toggle.enabled i {
+  background: var(--mint);
+}
+.properties .grid-toggle.enabled i::after {
+  transform: translateX(12px);
+  background: var(--ink);
+}
+.properties .object-actions {
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 8px 0 0;
+}
+.properties .object-actions select {
+  flex-basis: 100%;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  font-size: 10px;
+  padding: 6px;
+}
+.properties .p2-layout {
+  font-size: 11px;
+  padding: 8px;
+  margin: 8px 0 0;
+  white-space: normal;
+}
+.properties .rich-text-preview {
+  max-height: 56px;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.opacity-control {
+  position: relative;
+  height: 24px;
+  margin: 0 0 8px;
+}
+.opacity-track {
+  position: absolute;
+  inset: 8px 0;
+  background: var(--paper);
+  border: 1px solid var(--ink);
+  overflow: hidden;
+  pointer-events: none;
+}
+.opacity-track > span {
+  display: block;
+  width: var(--opacity-fill);
+  height: 100%;
+  background: var(--mint);
+}
+.properties .opacity-slider {
+  appearance: none;
+  -webkit-appearance: none;
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 24px;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.opacity-slider::-webkit-slider-runnable-track {
+  height: 24px;
+  background: transparent;
+  border: 0;
+}
+.opacity-slider::-webkit-slider-thumb {
+  appearance: none;
+  -webkit-appearance: none;
+  margin-top: 3px;
+  width: 14px;
+  height: 18px;
+  border: 2px solid var(--ink);
+  border-radius: 0;
+  background: var(--mint);
+}
+.opacity-slider::-moz-range-track {
+  height: 8px;
+  background: transparent;
+  border: 0;
+}
+.opacity-slider::-moz-range-thumb {
+  width: 10px;
+  height: 14px;
+  border: 2px solid var(--ink);
+  border-radius: 0;
+  background: var(--mint);
+}
+.opacity-slider:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.toolkit-compact .property-row {
+  margin: 4px 0;
+}
+.toolkit-compact .property-label {
+  margin: 5px 0;
+}
+.toolkit-compact .property-divider {
+  margin: 3px 0;
+}
+.toolkit-compact .p2-layout {
+  margin-top: 4px;
+  padding: 6px;
+}
+.toolkit-compact .grid-toggle {
+  margin: 4px 0;
+}
+.toolkit-compact .format-buttons {
+  margin-top: 6px;
+}
+.toolkit-compact .object-actions {
+  gap: 2px;
+}
+.toolkit-compact .object-actions button {
+  width: 23px;
+  height: 26px;
+}
+.toolkit-compact .toolkit-content > .panel-heading {
+  margin-bottom: 8px;
+}
+.canvas-shell :is(.canvas-minimap, .zoom-controls) {
+  right: 24px;
+  width: var(--toolkit-width);
+  transition: width 180ms ease-out;
+}
+.canvas-shell .zoom-controls {
+  bottom: 16px;
+  justify-content: space-between;
+}
+.canvas-shell .canvas-minimap {
+  bottom: calc(66px + var(--follow-space, 0px));
+  height: clamp(36px, calc(30cqh - 96px), 125px);
+}
+.canvas-shell .viewport-follow {
+  right: 24px;
+  bottom: 66px;
+  width: var(--toolkit-width);
+  height: 32px;
+}
+.canvas-shell:has(.viewport-follow) {
+  --follow-space: 42px;
+}
+.canvas-edge-hint {
+  position: absolute;
+  bottom: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 4px 8px;
+  background: var(--paper);
+  font-size: 10px;
+  pointer-events: none;
+}
+/* A separate scroll region lets the outer card clip native scrollbars at its corners. */
+.modal {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 0;
+  max-height: calc(100dvh - 32px);
+}
+.modal > header {
+  flex-shrink: 0;
+  padding: 24px 26px 0;
+}
+.modal-scroll {
+  padding: 0 26px 26px;
+  min-height: 0;
+  overflow: auto;
+}
+.board-menu {
+  overflow: hidden;
+  display: flex;
+  padding: 0;
+}
+.board-menu .panel-scroll {
+  padding: 8px;
+}
+.board-menu .panel-scroll > button {
+  width: 100%;
+  text-align: left;
+}
+@container (max-height: 760px) {
+  .canvas-shell .toolbar {
+    padding: 6px;
+    gap: 1px;
+  }
+  .toolbar .tool-button {
+    height: 29px;
+  }
+  .toolbar .tool-divider {
+    margin: 5px 4px;
+  }
+}
+@container (max-height: 560px) {
+  .canvas-shell .toolbar {
+    display: grid;
+    grid-template-columns: repeat(2, 31px);
+    gap: 3px;
+  }
+  .toolbar .tool-button {
+    width: 31px;
+  }
+  .toolbar .tool-divider {
+    display: none;
+  }
+}
+@container (max-height: 360px) {
+  .canvas-shell .toolbar {
+    grid-template-columns: repeat(3, 31px);
+  }
+}
+@media (min-width: 601px) and (max-height: 500px) {
+  .editor-top {
+    height: 60px;
+    min-height: 60px;
+    flex-wrap: nowrap;
+  }
+  .editor-connection {
+    flex: 1;
+    order: 0;
+    justify-content: flex-end;
+  }
+  .sync-status {
+    white-space: nowrap;
+  }
+}
+@media (max-width: 600px) {
+  .toolkit-content {
+    column-gap: 20px;
+  }
+  .canvas-shell .properties.properties-open {
+    top: 55px;
+    right: 12px;
+    max-height: none;
+  }
+  .canvas-shell :is(.canvas-minimap, .zoom-controls, .viewport-follow) {
+    right: 12px;
+  }
+  .canvas-shell:not(:has(.properties-open)) :is(.canvas-minimap, .zoom-controls, .viewport-follow) {
+    width: 190px;
+  }
+  .canvas-shell:has(.properties-open) .canvas-bottom-left {
+    top: 12px;
+    bottom: auto;
+    left: 103px;
+  }
+  .canvas-shell .canvas-minimap {
+    height: clamp(36px, 10cqh, 95px);
+  }
+  .canvas-shell:has(.properties-open) .canvas-minimap {
+    height: 36px;
+  }
+  .canvas-edge-hint {
+    bottom: 62px;
+    left: 55%;
+    font-size: 9px;
+  }
+  .modal > header {
+    padding: 18px 20px 0;
+  }
+  .modal-scroll {
+    padding: 0 20px 20px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .canvas-shell :is(.properties, .canvas-minimap, .zoom-controls) {
+    transition: none;
+  }
+}

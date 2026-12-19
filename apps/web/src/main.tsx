@@ -1,6 +1,7 @@
 import { FormField, ErrorNotice } from './form-controls';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
+import { createPortal } from 'react-dom';
 import {
   ArrowUpRight,
   ArrowRight,
@@ -9,11 +10,11 @@ import {
   LayoutGrid,
   Clock3,
   Archive,
-  LogOut,
   MoreHorizontal,
-  Shapes,
   Loader2,
-  Check,
+  ChevronLeft,
+  ChevronRight,
+  ChevronDown,
 } from 'lucide-react';
 import { api, refresh, setToken, readCache, isUnavailable, type User, type Board } from './api';
 import { Editor } from './Editor';
@@ -21,9 +22,15 @@ import { Logo } from './Logo';
 import { Home } from './Home';
 import { Admin } from './Admin';
 import { BoardThumbnail } from './BoardThumbnail';
+import { ProfileMenu } from './ProfileMenu';
+import { TemplateSpotlight, canvasTemplates, type CanvasTemplate } from './TemplateSpotlight';
 import { Guest } from './Guest';
 import { Account, ProviderButtons } from './Account';
 import { ForgotPassword } from './ForgotPassword';
+import { updatePage } from './page-navigation';
+import { DialogsProvider, useDialogs } from './Dialogs';
+import { cardColor } from './canvas-card';
+import { useCanvasShelf } from './canvas-shelf';
 import {
   VerifyEmail,
   readPendingVerification,
@@ -34,6 +41,9 @@ import { InvitationsProvider, InvitationsButton } from './Invitations';
 import './styles.css';
 import './home.css';
 import './invitations.css';
+import './theme.css';
+import './canvas-chrome.css';
+import './dashboard.css';
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   const hadController = !!navigator.serviceWorker.controller;
   let refreshingShell = false;
@@ -62,6 +72,7 @@ if (import.meta.env.PROD && 'serviceWorker' in navigator) {
     });
 }
 function App() {
+  const dialogs = useDialogs();
   const [pending, setPending] = useState<PendingVerification | null>(readPendingVerification);
   function pendingVerification(value: PendingVerification | null) {
     savePendingVerification(value);
@@ -71,6 +82,10 @@ function App() {
     [loading, setLoading] = useState(true),
     [route, setRoute] = useState(location.pathname + location.search);
   const path = route.split('?')[0];
+  const currentNavigation = useRef({ path, authenticated: !!user, pending: !!pending });
+  useLayoutEffect(() => {
+    currentNavigation.current = { path, authenticated: !!user, pending: !!pending };
+  }, [path, user, pending]);
   useEffect(() => {
     if (!user || !path.startsWith('/board/')) return;
     const key = `syncteam-recent:${user.id}`;
@@ -82,11 +97,50 @@ function App() {
     );
   }, [user, path]);
   function navigate(url: string) {
-    history.pushState(null, '', url);
-    setRoute(location.pathname + location.search);
+    dialogs.dismiss();
+    const nextPath = url.split('?')[0];
+    const entryPages = ['/', '/signin', '/signup'];
+    const backward =
+      (!!user && path.startsWith('/board/') && nextPath === '/dashboard') ||
+      (!user && !pending && ['/signin', '/signup'].includes(path) && nextPath === '/');
+    const slide = backward
+      ? 'back'
+      : (!user &&
+          !pending &&
+          path !== nextPath &&
+          entryPages.includes(path) &&
+          entryPages.includes(nextPath)) ||
+        (!!user && path === '/dashboard' && nextPath.startsWith('/board/'));
+    updatePage(() => {
+      history.pushState(null, '', url);
+      setRoute(location.pathname + location.search);
+      if (slide) window.scrollTo(0, 0);
+    }, slide);
   }
   useEffect(() => {
-    const onPop = () => setRoute(location.pathname + location.search);
+    const onPop = () => {
+      const current = currentNavigation.current;
+      const next = location.pathname;
+      const backward =
+        (current.authenticated && current.path.startsWith('/board/') && next === '/dashboard') ||
+        (!current.authenticated &&
+          !current.pending &&
+          ['/signin', '/signup'].includes(current.path) &&
+          next === '/');
+      const forward =
+        (current.authenticated && current.path === '/dashboard' && next.startsWith('/board/')) ||
+        (!current.authenticated &&
+          !current.pending &&
+          current.path === '/' &&
+          ['/signin', '/signup'].includes(next));
+      updatePage(
+        () => {
+          setRoute(location.pathname + location.search);
+          if (backward || forward) window.scrollTo(0, 0);
+        },
+        backward ? 'back' : forward,
+      );
+    };
     window.addEventListener('popstate', onPop);
     refresh()
       .then((u) => {
@@ -359,7 +413,7 @@ function Auth({
     }
   }
   return (
-    <div className="auth-page">
+    <div className="auth-page auth-entry">
       <div className="auth-story">
         <button className="auth-home-link" onClick={onHome} aria-label="Back to SyncTeam home">
           <Logo />
@@ -368,23 +422,16 @@ function Auth({
           <div className="eyebrow">GOOD IDEAS NEED A LITTLE SPACE</div>
           <h1>
             Different minds.
-            <br />
-            One shared canvas.
+            <br /> One shared canvas.
           </h1>
-          <p>
-            A place to connect the dots, untangle the what-ifs,
-            <br />
-            and make something great. Together.
-          </p>
           <div className="story-art">
             <div className="art-note">
               What if we
               <br />
               <strong>built it together?</strong>
-              <span>✦</span>
             </div>
-            <svg className="art-line" viewBox="0 0 200 100">
-              <path d="M5 80C40 0 110 110 185 20m-25 0h25v25" />
+            <svg className="art-line" viewBox="0 0 90 90" aria-hidden="true">
+              <path d="M10 60C44 60 32 20 72 20m-9-7 9 7-9 7" />
             </svg>
             <div className="art-shape">
               the next
@@ -396,7 +443,6 @@ function Auth({
             </div>
           </div>
         </div>
-        <span className="story-footer">A little space for big possibilities.</span>
       </div>
       <div className="auth-form-wrap">
         <div className="auth-form">
@@ -455,24 +501,10 @@ function Auth({
               Forgot password?
             </button>
           )}
-          <button
-            className="button secondary"
-            onClick={() => onNavigate(`/resend-verification?next=${encodeURIComponent(next)}`)}
-          >
-            Resend verification email
-          </button>
           <p className="auth-switch">
             {register ? 'Already part of a team?' : 'New around here?'}{' '}
             <button onClick={onSwitch}>{register ? 'Sign in' : 'Create an account'}</button>
           </p>
-          <div className="auth-promises">
-            <span>
-              <Check size={14} /> Real-time by default
-            </span>
-            <span>
-              <Check size={14} /> Works offline
-            </span>
-          </div>
         </div>
       </div>
     </div>
@@ -507,11 +539,27 @@ function Dashboard({
 }: {
   user: User;
   onOpen: (id: string) => void;
-  onLogout: () => void;
+  onLogout: () => Promise<void>;
   onAccount: () => void;
 }) {
+  const dialogs = useDialogs();
+  const canvasArea = useRef<HTMLElement>(null);
+  const [scrollRequest, setScrollRequest] = useState(0);
+  useEffect(() => {
+    if (!scrollRequest) return;
+    canvasArea.current?.scrollIntoView({
+      behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+      block: 'start',
+    });
+  }, [scrollRequest]);
+  function showCanvases(next: string) {
+    setFilter(next);
+    setMenu(null);
+    setScrollRequest((value) => value + 1);
+  }
   type Workspace = { id: string; name: string; ownerId: string };
   const [boards, setBoards] = useState<Board[]>([]),
+    [boardsLoading, setBoardsLoading] = useState(true),
     [query, setQuery] = useState(''),
     [filter, setFilter] = useState('all'),
     [error, setError] = useState(''),
@@ -519,6 +567,56 @@ function Dashboard({
     [menu, setMenu] = useState<string | null>(null);
   const [workspaces, setWorkspaces] = useState<Workspace[]>([]);
   const [workspace, setWorkspace] = useState('all');
+  useLayoutEffect(() => {
+    if (!menu) return;
+    const trigger = document.getElementById(`board-options-trigger-${menu}`);
+    const panel = document.getElementById(`board-options-${menu}`);
+    if (!trigger || !panel) return;
+    const position = () => {
+      const bounds = trigger.getBoundingClientRect();
+      const viewportBounds = trigger.closest('.canvas-carousel')?.getBoundingClientRect();
+      if (
+        viewportBounds &&
+        (bounds.right < viewportBounds.left || bounds.left > viewportBounds.right)
+      ) {
+        setMenu(null);
+        return;
+      }
+      const viewport = document.documentElement.clientWidth;
+      const sidebar = document.querySelector('.sidebar')?.getBoundingClientRect().right ?? 0;
+      const width = Math.max(1, Math.min(224, viewport - sidebar - 24));
+      panel.style.width = `${width}px`;
+      const height = panel.offsetHeight;
+      const below = innerHeight - bounds.bottom - 20;
+      const above = bounds.top - 20;
+      const top = height > below && above > below ? bounds.top - height - 8 : bounds.bottom + 8;
+      panel.style.left = `${Math.max(sidebar + 12, Math.min(bounds.right - width, viewport - width - 12))}px`;
+      panel.style.top = `${Math.max(12, Math.min(top, innerHeight - height - 12))}px`;
+    };
+    position();
+    const dismissOutside = (event: PointerEvent) => {
+      if (
+        !(event.target instanceof Element) ||
+        !event.target.closest('.board-menu-wrap, .board-menu')
+      )
+        setMenu(null);
+    };
+    const dismissWithEscape = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      setMenu(null);
+      document.getElementById(`board-options-trigger-${menu}`)?.focus();
+    };
+    document.addEventListener('pointerdown', dismissOutside);
+    document.addEventListener('keydown', dismissWithEscape);
+    document.addEventListener('scroll', position, true);
+    window.addEventListener('resize', position);
+    return () => {
+      document.removeEventListener('pointerdown', dismissOutside);
+      document.removeEventListener('keydown', dismissWithEscape);
+      document.removeEventListener('scroll', position, true);
+      window.removeEventListener('resize', position);
+    };
+  }, [menu]);
   const load = () =>
     api<{ boards: Board[] }>('/boards')
       .then((data) => {
@@ -528,7 +626,8 @@ function Dashboard({
       .catch((e) => {
         setError(e.message);
         setBoards(JSON.parse(localStorage.getItem(`syncteam-boards:${user.id}`) ?? '[]'));
-      });
+      })
+      .finally(() => setBoardsLoading(false));
   useEffect(() => {
     void load();
     void api<{ workspaces: Workspace[] }>('/workspaces')
@@ -536,7 +635,13 @@ function Dashboard({
       .catch(() => {});
   }, []);
   async function newWorkspace() {
-    const name = prompt('Workspace name');
+    const name = await dialogs.prompt({
+      title: 'New workspace',
+      label: 'Workspace name',
+      confirmLabel: 'Create workspace',
+      maxLength: 80,
+      returnFocus: document.getElementById('new-workspace'),
+    });
     if (!name?.trim()) return;
     try {
       const { workspace } = await api<{ workspace: Workspace }>('/workspaces', {
@@ -561,7 +666,8 @@ function Dashboard({
       setError((error as Error).message);
     }
   }
-  async function create(template = 'blank') {
+  async function create(template: CanvasTemplate | 'blank' = 'blank') {
+    if (creating) return;
     setCreating(true);
     try {
       const { board } = await api('/boards', {
@@ -570,12 +676,7 @@ function Dashboard({
           workspaceId: workspaces.some((item) => item.id === workspace && item.ownerId === user.id)
             ? workspace
             : undefined,
-          title:
-            template === 'flow'
-              ? 'The next big thing'
-              : template === 'brainstorm'
-                ? 'A space for possibilities'
-                : 'Untitled canvas',
+          title: canvasTemplates.find((item) => item.id === template)?.title ?? 'Untitled canvas',
         }),
       });
       if (template !== 'blank') sessionStorage.setItem(`syncteam-template:${board.id}`, template);
@@ -587,22 +688,38 @@ function Dashboard({
     }
   }
   async function action(board: Board, kind: 'rename' | 'archive' | 'delete') {
+    const returnFocus = document.getElementById(`board-options-trigger-${board.id}`);
     setMenu(null);
     try {
       if (kind === 'rename') {
-        const title = prompt('Board name', board.title);
-        if (title?.trim())
-          await api(`/boards/${board.id}`, {
-            method: 'PATCH',
-            body: JSON.stringify({ title: title.trim() }),
-          });
+        const title = await dialogs.prompt({
+          title: 'Rename canvas',
+          label: 'Canvas name',
+          initialValue: board.title,
+          confirmLabel: 'Save name',
+          maxLength: 120,
+          returnFocus,
+        });
+        if (!title) return;
+        await api(`/boards/${board.id}`, { method: 'PATCH', body: JSON.stringify({ title }) });
       } else if (kind === 'archive')
         await api(`/boards/${board.id}`, {
           method: 'PATCH',
           body: JSON.stringify({ archived: !board.archived }),
         });
-      else if (confirm(`Permanently delete “${board.title}”? This also deletes its saved history.`))
+      else {
+        if (
+          !(await dialogs.confirm({
+            title: 'Delete canvas?',
+            description: `“${board.title}” and its saved history will be permanently deleted.`,
+            confirmLabel: 'Delete canvas',
+            danger: true,
+            returnFocus,
+          }))
+        )
+          return;
         await api(`/boards/${board.id}`, { method: 'DELETE' });
+      }
       await load();
     } catch (e) {
       setError((e as Error).message);
@@ -618,180 +735,138 @@ function Dashboard({
         (workspace === 'personal' ? !b.workspaceId : b.workspaceId === workspace)),
   );
   if (filter === 'recent') filtered.sort((a, b) => opened.indexOf(a.id) - opened.indexOf(b.id));
+  else
+    filtered.sort(
+      (a, b) =>
+        Date.parse(b.updatedAt) - Date.parse(a.updatedAt) ||
+        Date.parse(b.createdAt) - Date.parse(a.createdAt),
+    );
+  const cards = filtered;
+  const shelf = useCanvasShelf(`${filter}\0${workspace}\0${query}`, cards.length);
   return (
     <div className="dashboard">
       <aside className="sidebar">
         <Logo />
-        <div className="sidebar-label">WORKSPACE</div>
-        <nav>
-          <button
-            aria-label="New workspace"
-            title="New workspace"
-            onClick={() => void newWorkspace()}
+        <div className="dashboard-workspace-control">
+          <LayoutGrid size={18} aria-hidden="true" />
+          <select
+            aria-label="Workspace filter"
+            title="Choose a workspace"
+            value={workspace}
+            onChange={(event) => setWorkspace(event.target.value)}
           >
-            <Plus size={18} /> New workspace
-          </button>
-          <button className={filter === 'all' ? 'active' : ''} onClick={() => setFilter('all')}>
+            <option value="all">All workspaces</option>
+            <option value="personal">Personal canvases</option>
+            {workspaces.map((item) => (
+              <option key={item.id} value={item.id}>
+                {item.name}
+              </option>
+            ))}
+          </select>
+          <ChevronDown size={13} className="workspace-chevron" aria-hidden="true" />
+        </div>
+        <nav>
+          <button className={filter === 'all' ? 'active' : ''} onClick={() => showCanvases('all')}>
             <LayoutGrid size={18} />
             All canvases<span>{boards.filter((b) => !b.archived).length}</span>
           </button>
           <button
             className={filter === 'recent' ? 'active' : ''}
-            onClick={() => setFilter('recent')}
+            onClick={() => showCanvases('recent')}
           >
             <Clock3 size={18} />
             Recently opened
           </button>
           <button
             className={filter === 'archived' ? 'active' : ''}
-            onClick={() => setFilter('archived')}
+            onClick={() => showCanvases('archived')}
           >
             <Archive size={18} />
             Archived
           </button>
+          <InvitationsButton placement="sidebar" />
         </nav>
-        <div className="sidebar-note">
-          <span>✧</span>
-          <strong>Better, together.</strong>
-          <p>
-            Open a canvas. Invite your team.
-            <br />
-            See where the ideas take you.
-          </p>
-          <div className="tiny-avatars">
-            <i>A</i>
-            <i>B</i>
-            <i>+2</i>
-            <span>Up to 4 minds, in sync.</span>
-          </div>
+        <div className="dashboard-workspace-actions">
+          <button
+            className="dashboard-new-workspace"
+            aria-label="New workspace"
+            id="new-workspace"
+            title="New workspace"
+            onClick={() => void newWorkspace()}
+          >
+            <Plus size={17} /> New workspace
+          </button>
         </div>
-        <button className="button secondary" onClick={onAccount}>
-          Account settings
-        </button>
-        <button className="profile" onClick={onLogout} title="Sign out">
-          <span className="avatar" style={{ background: user.avatarColor }}>
-            {user.displayName[0]}
-          </span>
-          <span>
-            <strong>{user.displayName}</strong>
-            <small>Your personal workspace</small>
-          </span>
-          <LogOut size={16} />
-        </button>
+        <ProfileMenu user={user} onAccount={onAccount} onLogout={onLogout} />
       </aside>
       <main className="dashboard-main">
-        <header className="dashboard-top">
-          <span>
-            Workspace <span className="slash">/</span>{' '}
-            <strong>{filter === 'archived' ? 'Archived' : 'All canvases'}</strong>
-          </span>
-          <InvitationsButton />
-        </header>
         <div className="dashboard-content">
-          <div className="welcome">
-            <div>
-              <span className="eyebrow">LET’S MAKE SOMETHING CLICK</span>
-              <h1>
-                Room for your next big idea<span>.</span>
-              </h1>
-              <p>Messy thoughts, clear plans, and everything in between. It starts here.</p>
-            </div>
-            <button className="button primary" disabled={creating} onClick={() => create()}>
-              {creating ? <Loader2 className="spin" size={17} /> : <Plus size={18} />}New canvas
+          <header className="dashboard-top dashboard-heading">
+            <h1>Your workspace</h1>
+            <button
+              className="button dashboard-create"
+              aria-label="Create a new canvas"
+              disabled={creating}
+              onClick={() => create()}
+            >
+              {creating ? <Loader2 size={17} className="spin" /> : <Plus size={18} />} New canvas
             </button>
-          </div>
-          <section className="starter-section">
-            <div className="section-heading">
-              <h2>A little head start</h2>
-              <span>A starting point, never a limit.</span>
-            </div>
-            <div className="starter-grid">
-              <button className="starter blank" disabled={creating} onClick={() => create()}>
-                <div className="starter-art">
-                  <span className="blank-plus">
-                    <Plus size={27} />
-                  </span>
-                  <span className="art-dots">✦</span>
-                </div>
-                <div>
-                  <strong>A blank canvas</strong>
-                  <span>
-                    Anything is possible <ArrowUpRight size={15} />
-                  </span>
-                </div>
-              </button>
-              <button
-                className="starter brainstorm"
-                disabled={creating}
-                onClick={() => create('brainstorm')}
-              >
-                <div className="starter-art">
-                  <i className="mini-note n1">What if?</i>
-                  <i className="mini-note n2">Big ideas</i>
-                  <i className="mini-note n3">Let’s try!</i>
-                  <span className="mini-spark">✳</span>
-                </div>
-                <div>
-                  <strong>Let the ideas flow</strong>
-                  <span>
-                    Brainstorm together <ArrowUpRight size={15} />
-                  </span>
-                </div>
-              </button>
-              <button className="starter flow" disabled={creating} onClick={() => create('flow')}>
-                <div className="starter-art">
-                  <svg viewBox="0 0 300 100">
-                    <path d="M90 50h115m-55 0v25h55" />
-                    <rect x="27" y="33" width="65" height="34" rx="8" />
-                    <rect x="122" y="33" width="65" height="34" rx="8" />
-                    <rect x="215" y="10" width="65" height="34" rx="8" />
-                    <rect x="215" y="62" width="65" height="34" rx="8" />
-                    <text x="59" y="54">
-                      Start
-                    </text>
-                    <text x="154" y="54">
-                      Imagine
-                    </text>
-                    <text x="247" y="31">
-                      Make it
-                    </text>
-                    <text x="247" y="83">
-                      Try again
-                    </text>
-                  </svg>
-                </div>
-                <div>
-                  <strong>Connect the dots</strong>
-                  <span>
-                    Map out your next move <ArrowUpRight size={15} />
-                  </span>
-                </div>
-              </button>
-            </div>
-          </section>
-          <section className="boards-section">
+          </header>
+          <TemplateSpotlight
+            userId={user.id}
+            busy={creating}
+            create={(kind) => void create(kind)}
+          />
+          <section
+            className="boards-section"
+            ref={canvasArea}
+            data-focused={scrollRequest > 0 || undefined}
+          >
             <div className="section-heading boards-heading">
               <div>
                 <h2>
-                  {filter === 'archived' ? 'Archived canvases' : 'Your canvases'}
+                  {filter === 'archived'
+                    ? 'Archived canvases'
+                    : filter === 'recent'
+                      ? 'Recently opened'
+                      : 'Your canvases'}
                   <span className="count">{filtered.length}</span>
                 </h2>
-                <p>A shared home for work in progress.</p>
               </div>
               <div className="board-filters">
-                <select
-                  aria-label="Workspace filter"
-                  value={workspace}
-                  onChange={(event) => setWorkspace(event.target.value)}
-                >
-                  <option value="all">All workspaces</option>
-                  <option value="personal">Personal canvases</option>
-                  {workspaces.map((item) => (
-                    <option key={item.id} value={item.id}>
-                      {item.name}
-                    </option>
-                  ))}
-                </select>
+                {shelf.overflow && (
+                  <div className="canvas-page-actions" aria-label="Browse canvases">
+                    <span className="canvas-page-count" role="status" aria-label="Canvas page">
+                      {shelf.currentPage} of {shelf.totalPages}
+                    </span>
+                    <button
+                      className="icon-button"
+                      aria-label="Previous canvases"
+                      title={`Previous ${shelf.pageSize} canvases`}
+                      aria-controls="saved-canvas-carousel"
+                      disabled={!shelf.previous}
+                      onClick={() => {
+                        setMenu(null);
+                        shelf.page(-1);
+                      }}
+                    >
+                      <ChevronLeft size={18} />
+                    </button>
+                    <button
+                      className="icon-button"
+                      aria-label="Next canvases"
+                      title={`Next ${shelf.pageSize} canvases`}
+                      aria-controls="saved-canvas-carousel"
+                      disabled={!shelf.next}
+                      onClick={() => {
+                        setMenu(null);
+                        shelf.page(1);
+                      }}
+                    >
+                      <ChevronRight size={18} />
+                    </button>
+                  </div>
+                )}
                 <label className="search">
                   <Search size={17} />
                   <input
@@ -800,95 +875,179 @@ function Dashboard({
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
                   />
-                  <span>⌕</span>
+                  {query && (
+                    <button
+                      className="icon-button"
+                      aria-label="Clear search"
+                      onClick={() => setQuery('')}
+                    >
+                      <span aria-hidden="true">×</span>
+                    </button>
+                  )}
                 </label>
               </div>
             </div>
             <ErrorNotice as="div">{error}</ErrorNotice>
-            <div className="board-grid">
-              {filtered.map((board, index) => (
-                <article className="board-card" key={board.id}>
-                  <button
-                    className={`board-cover cover-${index % 3}`}
-                    onClick={() => onOpen(board.id)}
-                    aria-label={`Open ${board.title}`}
+            {cards.length > 0 ? (
+              <div
+                className="board-grid canvas-carousel"
+                data-overflow={shelf.overflow}
+                data-previous={shelf.previous}
+                data-next={shelf.next}
+                id="saved-canvas-carousel"
+                ref={shelf.viewport}
+                role="region"
+                aria-label="Your canvases"
+                style={
+                  {
+                    '--canvas-rows': cards.length > shelf.pageSize / 2 ? 2 : 1,
+                  } as React.CSSProperties
+                }
+                tabIndex={0}
+                {...shelf.gestures}
+              >
+                {Array.from({ length: Math.ceil(cards.length / shelf.pageSize) }, (_, page) => (
+                  <div
+                    className={`board-page${page > 0 && cards.length - page * shelf.pageSize <= shelf.pageSize / 2 ? ' board-page-short' : ''}`}
+                    key={page}
                   >
-                    <BoardThumbnail board={board} userId={user.id} />
-                    <span className="board-open">
-                      <ArrowUpRight size={19} />
-                    </span>
-                  </button>
-                  <div className="board-meta">
-                    <button className="board-name" onClick={() => onOpen(board.id)}>
-                      {board.title}
-                    </button>
-                    {board.role === 'owner' && (
-                      <div className="board-menu-wrap">
-                        <button
-                          className="icon-button"
-                          onClick={() => setMenu(menu === board.id ? null : board.id)}
-                          aria-label={`Options for ${board.title}`}
+                    {cards
+                      .slice(page * shelf.pageSize, (page + 1) * shelf.pageSize)
+                      .map((board) => (
+                        <article
+                          className={`board-card${menu === board.id ? ' board-menu-active' : ''}`}
+                          onClick={(event) => {
+                            if (
+                              !(event.target as Element).closest(
+                                'button, input, select, a, .board-menu, .board-menu-wrap',
+                              )
+                            )
+                              onOpen(board.id);
+                          }}
+                          key={board.id}
+                          style={{ '--board-card-color': cardColor(board) } as React.CSSProperties}
                         >
-                          <MoreHorizontal size={19} />
-                        </button>
-                        {menu === board.id && (
-                          <div className="dropdown">
-                            <button onClick={() => action(board, 'rename')}>Rename</button>
-                            <button onClick={() => action(board, 'archive')}>
-                              {board.archived ? 'Unarchive' : 'Archive'}
+                          <button
+                            className="board-cover"
+                            onClick={() => onOpen(board.id)}
+                            aria-label={`Open ${board.title}`}
+                          >
+                            <BoardThumbnail board={board} userId={user.id} />
+                            <span className="board-open">
+                              <ArrowUpRight size={19} />
+                            </span>
+                          </button>
+                          <div className="board-meta">
+                            <button className="board-name" onClick={() => onOpen(board.id)}>
+                              {board.title}
                             </button>
-                            <label className="board-workspace-label">
-                              Move to workspace
-                              <select
-                                value={board.workspaceId ?? ''}
-                                onChange={(event) => void moveBoard(board, event.target.value)}
-                              >
-                                <option value="">Personal canvases</option>
-                                {workspaces
-                                  .filter((item) => item.ownerId === user.id)
-                                  .map((item) => (
-                                    <option key={item.id} value={item.id}>
-                                      {item.name}
-                                    </option>
-                                  ))}
-                              </select>
-                            </label>
-                            <button className="danger" onClick={() => action(board, 'delete')}>
-                              Delete canvas
-                            </button>
+                            {board.role === 'owner' && (
+                              <div className="board-menu-wrap">
+                                <button
+                                  className="icon-button"
+                                  id={`board-options-trigger-${board.id}`}
+                                  onClick={() => setMenu(menu === board.id ? null : board.id)}
+                                  aria-label={`Options for ${board.title}`}
+                                  aria-expanded={menu === board.id}
+                                  aria-controls={
+                                    menu === board.id ? `board-options-${board.id}` : undefined
+                                  }
+                                >
+                                  <MoreHorizontal size={19} />
+                                </button>
+                                {menu === board.id &&
+                                  createPortal(
+                                    <div
+                                      className="dropdown board-menu"
+                                      id={`board-options-${board.id}`}
+                                      role="group"
+                                      aria-label={`Canvas options for ${board.title}`}
+                                    >
+                                      <div className="panel-scroll">
+                                        <button onClick={() => action(board, 'rename')}>
+                                          Rename
+                                        </button>
+                                        <button onClick={() => action(board, 'archive')}>
+                                          {board.archived ? 'Unarchive' : 'Archive'}
+                                        </button>
+                                        <label className="board-workspace-label">
+                                          Move to workspace
+                                          <select
+                                            value={board.workspaceId ?? ''}
+                                            onChange={(event) =>
+                                              void moveBoard(board, event.target.value)
+                                            }
+                                          >
+                                            <option value="">Personal canvases</option>
+                                            {workspaces
+                                              .filter((item) => item.ownerId === user.id)
+                                              .map((item) => (
+                                                <option key={item.id} value={item.id}>
+                                                  {item.name}
+                                                </option>
+                                              ))}
+                                          </select>
+                                        </label>
+                                        <button
+                                          className="danger"
+                                          onClick={() => action(board, 'delete')}
+                                        >
+                                          Delete canvas
+                                        </button>
+                                      </div>
+                                    </div>,
+                                    document.body,
+                                  )}
+                              </div>
+                            )}
+                            <small>
+                              <span className="board-role">
+                                {board.role === 'owner' ? 'Yours' : board.role}
+                              </span>
+                              <span>
+                                Edited{' '}
+                                {new Date(board.updatedAt).toLocaleDateString(undefined, {
+                                  month: 'short',
+                                  day: 'numeric',
+                                })}
+                              </span>
+                            </small>
                           </div>
-                        )}
-                      </div>
-                    )}
-                    <small>
-                      <span className="board-role">
-                        {board.role === 'owner' ? 'Yours' : board.role}
-                      </span>
-                      <span>
-                        Edited{' '}
-                        {new Date(board.updatedAt).toLocaleDateString(undefined, {
-                          month: 'short',
-                          day: 'numeric',
-                        })}
-                      </span>
-                    </small>
+                        </article>
+                      ))}
                   </div>
-                </article>
-              ))}
-              <button className="new-board-card" disabled={creating} onClick={() => create()}>
-                <span>
-                  <Plus size={24} />
-                </span>
-                <strong>Give an idea some space</strong>
-                <small>Create a new canvas</small>
-              </button>
-            </div>
+                ))}
+              </div>
+            ) : (
+              <div className="boards-empty" role="status">
+                <h3>
+                  {boardsLoading
+                    ? 'Loading your canvases…'
+                    : query
+                      ? `No canvases match “${query}”.`
+                      : filter === 'archived'
+                        ? 'No archived canvases.'
+                        : filter === 'recent'
+                          ? 'No recently opened canvases yet.'
+                          : 'A little space for your next idea.'}
+                </h3>
+                {!boardsLoading && (
+                  <p>
+                    {query
+                      ? 'Try another title or clear your search.'
+                      : filter === 'archived'
+                        ? 'Canvases you archive will appear here.'
+                        : 'Choose a template above or start a new canvas.'}
+                  </p>
+                )}
+                {query && (
+                  <button className="button secondary" onClick={() => setQuery('')}>
+                    Clear search
+                  </button>
+                )}
+              </div>
+            )}
           </section>
-          <footer className="dashboard-footer">
-            <Shapes size={17} />
-            Built for the way good teams think.
-            <span>Stay curious. Make a mess. Find the good stuff.</span>
-          </footer>
         </div>
       </main>
     </div>
@@ -897,5 +1056,5 @@ function Dashboard({
 const adminPage = ['/admin', '/admin/setup', '/admin/accept'].includes(location.pathname);
 const guestPage = location.pathname === '/guest' || location.pathname.startsWith('/guest/');
 createRoot(document.getElementById('root')!).render(
-  adminPage ? <Admin /> : guestPage ? <Guest /> : <App />,
+  <DialogsProvider>{adminPage ? <Admin /> : guestPage ? <Guest /> : <App />}</DialogsProvider>,
 );

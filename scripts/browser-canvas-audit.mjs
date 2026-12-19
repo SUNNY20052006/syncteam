@@ -31,7 +31,7 @@ async function signup(p, name) {
     .fill(`${name.toLowerCase().replaceAll(' ', '-')}-${Date.now()}@example.com`);
   await p.getByLabel('Password', { exact: true }).fill('canvas audit test password');
   await button('Create your account', p).click();
-  await expect(button('New canvas', p)).toBeVisible();
+  await expect(button('Create a new canvas', p)).toBeVisible();
 }
 async function file(format, p = page) {
   await button('Export canvas', p).click();
@@ -132,14 +132,14 @@ async function synced(p = page) {
 let board;
 try {
   await signup(page, 'Canvas Auditor');
-  await button('New canvas').click();
+  await button('Create a new canvas').click();
   await synced();
   board = page.url();
   await check('Rectangle preset/custom fill and stroke visibly render', async () => {
     const rect = await draw('Rectangle');
-    await button('Fill #fce1db').click();
-    expect((await objects())[0].fill).toBe('#fce1db');
-    await expect.poll(() => pixels(rect, '#fce1db')).toBeGreaterThan(15000);
+    await button('Fill #f5a1d0').click();
+    expect((await objects())[0].fill).toBe('#f5a1d0');
+    await expect.poll(() => pixels(rect, '#f5a1d0')).toBeGreaterThan(15000);
     await color('#12abef');
     await page.getByLabel('Stroke color', { exact: true }).fill('#ef1234');
     await page.getByLabel('Thickness').selectOption('6');
@@ -351,15 +351,16 @@ try {
     await page.keyboard.press('Delete');
     expect(await objects()).toHaveLength(2);
   });
-  await check('Bring to front and send to back', async () => {
+  await check('Bring forward and send backward move exactly one layer', async () => {
     await clear();
     const first = await draw('Rectangle', 350, 320, 180, 120);
-    await draw('Ellipse', 650, 320, 180, 120);
+    const middle = await draw('Ellipse', 650, 320, 180, 120);
+    const top = await draw('Rectangle', 900, 320, 180, 120);
     await click(first);
-    await button('Bring to front').click();
-    expect((await objects()).at(-1).id).toBe(first.id);
-    await button('Send to back').click();
-    expect((await objects())[0].id).toBe(first.id);
+    await button('Bring forward').click();
+    expect((await objects()).map((object) => object.id)).toEqual([middle.id, first.id, top.id]);
+    await button('Send backward').click();
+    expect((await objects()).map((object) => object.id)).toEqual([first.id, middle.id, top.id]);
   });
   await check('Thickness and opacity', async () => {
     await page.getByLabel('Thickness').selectOption('8');

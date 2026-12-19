@@ -35,7 +35,7 @@ async function signup(p, name) {
   await p.getByLabel('Email address').fill(`p1-${name}-${Date.now()}@example.com`);
   await p.getByLabel('Password', { exact: true }).fill('P1 isolated test passphrase');
   await button('Create your account', p).click();
-  await expect(button('New canvas', p)).toBeVisible();
+  await expect(button('Create a new canvas', p)).toBeVisible();
 }
 async function synced(p = page) {
   await expect(p.locator('.sync-status')).toContainText('All changes synced', { timeout: 20000 });
@@ -79,7 +79,7 @@ const panelsVisible = async () => {
 let passed = false;
 try {
   await Promise.all([signup(page, 'Owner'), signup(peer, 'Teammate')]);
-  await button('New canvas').click();
+  await button('Create a new canvas').click();
   await synced();
   const boardUrl = page.url();
   const boardId = new URL(boardUrl).pathname.split('/').at(-1);
@@ -236,8 +236,11 @@ try {
       await button('Version history').click();
       const preview = page.getByRole('img', { name: 'Preview of the selected canvas checkpoint' });
       await expect.poll(() => preview.evaluate((image) => image.naturalWidth)).toBeGreaterThan(0);
-      page.once('dialog', (dialog) => dialog.accept());
       await button('Restore checkpoint').click();
+      await page
+        .getByRole('alertdialog', { name: 'Restore checkpoint?' })
+        .getByRole('button', { name: 'Restore checkpoint', exact: true })
+        .click();
       await synced();
       expect(await objects()).toEqual(checkpoint);
       await expect.poll(() => objects(peer)).toEqual(checkpoint);

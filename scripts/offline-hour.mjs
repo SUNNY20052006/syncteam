@@ -40,7 +40,7 @@ async function register(page, name) {
   await page.getByLabel('Email address').fill(`soak-${name}-${Date.now()}@example.com`);
   await page.getByLabel('Password', { exact: true }).fill('offline browser fixture password');
   await button(page, 'Create your account').click();
-  await expect(button(page, 'New canvas')).toBeVisible();
+  await expect(button(page, 'Create a new canvas')).toBeVisible();
 }
 async function center(page, id) {
   return page.evaluate((id) => {
@@ -90,7 +90,7 @@ try {
     );
   for (const page of pages) page.on('pageerror', (error) => record.errors.push(error.message));
   for (let i = 0; i < 3; i++) await register(pages[i], `User${i}`);
-  await button(source, 'New canvas').click();
+  await button(source, 'Create a new canvas').click();
   await synced(source);
   const board = source.url();
   await button(source, 'Rectangle').click();
@@ -116,7 +116,7 @@ try {
   await sourceContext.setOffline(true);
   await source.reload();
   await expect(source.locator('.sync-status')).toContainText('Offline', { timeout: 15000 });
-  await expect(source.locator('.canvas-bottom-center')).toContainText('1 object');
+  await expect(source.locator('.canvas-shell')).toHaveAttribute('data-object-count', '1');
   const start = performance.now();
   record.offlineStartedAt = new Date().toISOString();
   await save();
@@ -128,7 +128,7 @@ try {
     if ((i + 1) % 500 === 0 && i + 1 < operations) {
       await source.reload();
       await expect(source.locator('.sync-status')).toContainText('Offline', { timeout: 15000 });
-      await expect(source.locator('.canvas-bottom-center')).toContainText('1 object');
+      await expect(source.locator('.canvas-shell')).toHaveAttribute('data-object-count', '1');
       const peer = pages[1];
       await button(peer, 'Ellipse').click();
       const x = 650 + (Math.floor(i / 500) % 3) * 80,

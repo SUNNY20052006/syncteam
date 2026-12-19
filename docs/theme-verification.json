@@ -1,0 +1,840 @@
+{
+  "checkedAt": "2026-12-17T10:05:34.155Z",
+  "scope": "Windows headless engines and isolated production HTTPS compact host. Not public deployment or capacity validation.",
+  "passed": true,
+  "unitTests": {
+    "passed": 147,
+    "total": 147,
+    "files": 18
+  },
+  "httpsSuites": [
+    {
+      "name": "followup",
+      "passed": true
+    },
+    {
+      "name": "p2",
+      "passed": true
+    },
+    {
+      "name": "smoke",
+      "passed": true
+    },
+    {
+      "name": "home-invites",
+      "passed": true
+    },
+    {
+      "name": "home-preview",
+      "passed": true
+    },
+    {
+      "name": "admin",
+      "passed": true
+    },
+    {
+      "name": "three-users",
+      "passed": true
+    },
+    {
+      "name": "p0",
+      "passed": true
+    },
+    {
+      "name": "p1-canvas",
+      "passed": true
+    },
+    {
+      "name": "canvas-tools",
+      "passed": true
+    },
+    {
+      "name": "canvas-fixes",
+      "passed": true
+    },
+    {
+      "name": "canvas-assets",
+      "passed": true
+    },
+    {
+      "name": "canvas-audit",
+      "passed": true
+    },
+    {
+      "name": "canvas-edge-audit",
+      "passed": true
+    }
+  ],
+  "emailScenarios": 12,
+  "browserEngines": [
+    {
+      "engine": "chromium",
+      "passed": true,
+      "checks": 6
+    },
+    {
+      "engine": "firefox",
+      "passed": true,
+      "checks": 6
+    },
+    {
+      "engine": "webkit",
+      "passed": true,
+      "checks": 6
+    }
+  ],
+  "reviewChecks": [
+    "signup: visible and no horizontal overflow at five widths",
+    "signin: visible and no horizontal overflow at five widths",
+    "verify-email: visible and no horizontal overflow at five widths",
+    "resend-verification: visible and no horizontal overflow at five widths",
+    "forgot-password: visible and no horizontal overflow at five widths",
+    "reset-password: visible and no horizontal overflow at five widths",
+    "admin: visible and no horizontal overflow at five widths",
+    "admin-setup: visible and no horizontal overflow at five widths",
+    "admin-accept: visible and no horizontal overflow at five widths",
+    "guest-join: visible and no horizontal overflow at five widths",
+    "dashboard-empty: visible and no horizontal overflow at five widths",
+    "dashboard-recent: visible and no horizontal overflow at five widths",
+    "dashboard-archived: visible and no horizontal overflow at five widths",
+    "account: visible and no horizontal overflow at five widths",
+    "canvas: visible and no horizontal overflow at five widths",
+    "canvas-share: visible and no horizontal overflow at five widths",
+    "guest-canvas: visible and no horizontal overflow at five widths",
+    "canvas-history: visible and no horizontal overflow at five widths",
+    "canvas-shortcuts: visible and no horizontal overflow at five widths",
+    "New objects use brand defaults; imported legacy colors survive reload unchanged",
+    "canvas-comment: visible and no horizontal overflow at five widths",
+    "invitations: visible and no horizontal overflow at five widths",
+    "dashboard: visible and no horizontal overflow at five widths",
+    "Mobile sidebar account icon remains contained and opens account settings",
+    "invite-unavailable: visible and no horizontal overflow at five widths",
+    "admin-dashboard: visible and no horizontal overflow at five widths"
+  ],
+  "creatorCreditChecks": [
+    {
+      "engine": "chromium",
+      "checks": 4
+    },
+    {
+      "engine": "firefox",
+      "checks": 4
+    },
+    {
+      "engine": "webkit",
+      "checks": 4
+    }
+  ],
+  "reviewImages": 55,
+  "authRefinement": {
+    "checkedAt": "2026-12-17T10:18:38.464Z",
+    "passed": true,
+    "viewportCombinations": 162,
+    "checks": 18,
+    "emailScenarios": 12,
+    "providerScenarios": 8,
+    "providerScope": "Real browser, HTTPS compact host, cookie sessions and MongoDB. Provider authorization pages and token/profile responses are isolated mocks; no real Google/GitHub account or email is contacted."
+  },
+  "authNavigation": {
+    "checkedAt": "2026-12-17T10:30:42.207Z",
+    "passed": true,
+    "engines": [
+      {
+        "name": "chromium",
+        "checks": 15,
+        "errors": 0
+      },
+      {
+        "name": "firefox",
+        "checks": 15,
+        "errors": 0
+      },
+      {
+        "name": "webkit",
+        "checks": 15,
+        "errors": 0
+      }
+    ],
+    "layoutCombinations": 162,
+    "emailScenarios": 12,
+    "httpsSuites": [
+      {
+        "name": "home-invites",
+        "passed": true
+      },
+      {
+        "name": "home-preview",
+        "passed": true
+      },
+      {
+        "name": "smoke",
+        "passed": true
+      }
+    ],
+    "scope": "Local headless browser engines and isolated production compact HTTPS host with TLS SMTP. No public hosting or live OAuth account tested."
+  },
+  "dashboardRefinement": {
+    "checkedAt": "2026-12-17T14:13:04.419Z",
+    "passed": true,
+    "engines": [
+      {
+        "name": "chromium",
+        "groups": 5,
+        "errors": 0
+      },
+      {
+        "name": "firefox",
+        "groups": 5,
+        "errors": 0
+      },
+      {
+        "name": "webkit",
+        "groups": 5,
+        "errors": 0
+      }
+    ],
+    "menuViewportsPerEngine": 6,
+    "httpsSuites": [
+      {
+        "name": "p2",
+        "passed": true
+      },
+      {
+        "name": "canvas-assets",
+        "passed": true
+      },
+      {
+        "name": "home-invites",
+        "passed": true
+      },
+      {
+        "name": "home-preview",
+        "passed": true
+      }
+    ],
+    "scope": "Local production compact HTTPS fixture, native browser scrolling and real persisted canvas/workspace data. Native pseudo styling in Chromium/WebKit; standards-based platform scrollbar shape in Firefox."
+  },
+  "cardPaletteAndDialogs": {
+    "checkedAt": "2026-12-17T15:11:15.568Z",
+    "passed": true,
+    "paletteColors": 12,
+    "fullQualityCommand": "npm run check",
+    "engines": [
+      {
+        "name": "chromium",
+        "groups": 6,
+        "errors": 0,
+        "nativeDialogs": 0
+      },
+      {
+        "name": "firefox",
+        "groups": 6,
+        "errors": 0,
+        "nativeDialogs": 0
+      },
+      {
+        "name": "webkit",
+        "groups": 6,
+        "errors": 0,
+        "nativeDialogs": 0
+      }
+    ],
+    "httpsSuites": [
+      {
+        "name": "p2",
+        "passed": true
+      },
+      {
+        "name": "p1-canvas",
+        "passed": true
+      },
+      {
+        "name": "canvas-assets",
+        "passed": true
+      },
+      {
+        "name": "three-users",
+        "passed": true
+      },
+      {
+        "name": "home-preview",
+        "passed": true
+      }
+    ],
+    "scope": "Local production compact HTTPS fixture with real MongoDB-backed canvas and workspace data. No public-hosting or live-provider validation."
+  },
+  "canvasControls": {
+    "checkedAt": "2026-12-17T15:56:39.159Z",
+    "passed": true,
+    "unitTests": {
+      "passed": 139,
+      "total": 139,
+      "files": 17
+    },
+    "typecheck": true,
+    "lint": true,
+    "workspaceBuilds": true,
+    "finalWebBuildAndClientSecretScan": true,
+    "engines": [
+      {
+        "name": "chromium",
+        "groups": 6,
+        "layouts": 20,
+        "errors": 0
+      },
+      {
+        "name": "firefox",
+        "groups": 6,
+        "layouts": 20,
+        "errors": 0
+      },
+      {
+        "name": "webkit",
+        "groups": 6,
+        "layouts": 20,
+        "errors": 0
+      }
+    ],
+    "httpsSuites": [
+      {
+        "name": "canvas-tools",
+        "passed": true
+      },
+      {
+        "name": "canvas-fixes",
+        "passed": true
+      },
+      {
+        "name": "p1-canvas",
+        "passed": true
+      },
+      {
+        "name": "p0",
+        "passed": true
+      },
+      {
+        "name": "p2",
+        "passed": true
+      },
+      {
+        "name": "smoke",
+        "passed": true
+      },
+      {
+        "name": "three-users",
+        "passed": true
+      },
+      {
+        "name": "canvas-assets",
+        "passed": true
+      }
+    ],
+    "scope": "Isolated local production compact HTTPS fixture; Chromium, Firefox and WebKit. No public hosting, capacity or latency claims."
+  },
+  "screenshots": 81,
+  "canvasLayers": {
+    "checkedAt": "2026-12-17T16:13:47.446Z",
+    "passed": true,
+    "unitTests": {
+      "passed": 147,
+      "total": 147,
+      "files": 18
+    },
+    "layerTests": 8,
+    "typecheck": true,
+    "lint": true,
+    "workspaceBuilds": true,
+    "httpsSuites": [
+      {
+        "name": "canvas-layers",
+        "passed": true
+      }
+    ],
+    "browserGroups": 5,
+    "browserErrors": [],
+    "scope": "Local compact production HTTPS fixture, two independent accounts in Chromium; no public deployment or load/latency claim."
+  },
+  "canvasWarmth": {
+    "checkedAt": "2026-12-17T16:32:09.966Z",
+    "passed": true,
+    "background": "#f6f0e2",
+    "typecheck": true,
+    "lint": true,
+    "webProductionBuild": true,
+    "httpsSuites": [
+      {
+        "name": "canvas-layers",
+        "passed": true
+      },
+      {
+        "name": "canvas-tools",
+        "passed": true
+      }
+    ],
+    "scope": "Scoped canvas surface color; existing controls and artwork colors retained. Local compact HTTPS fixture."
+  },
+  "dashboardBannerRemoval": {
+    "checkedAt": "2026-12-17T17:22:28.336Z",
+    "passed": true,
+    "typecheck": true,
+    "lint": true,
+    "webProductionBuild": true,
+    "httpsSuites": [
+      {
+        "name": "smoke",
+        "passed": true
+      },
+      {
+        "name": "p2",
+        "passed": true
+      }
+    ],
+    "scope": "Local compact HTTPS fixture; empty and populated dashboard screenshots on desktop and phone. Creation remains through the existing blank starter and saved-canvas creation card."
+  },
+  "dashboardShelf": {
+    "checkedAt": "2026-12-17T18:18:28.968Z",
+    "passed": true,
+    "unitTests": {
+      "passed": 147,
+      "total": 147,
+      "files": 18
+    },
+    "typecheck": true,
+    "lint": true,
+    "workspaceBuilds": true,
+    "engines": [
+      {
+        "name": "chromium",
+        "groups": 8,
+        "errors": 0
+      },
+      {
+        "name": "firefox",
+        "groups": 7,
+        "errors": 0
+      },
+      {
+        "name": "webkit",
+        "groups": 7,
+        "errors": 0
+      }
+    ],
+    "httpsSuites": [
+      {
+        "name": "smoke",
+        "passed": true
+      },
+      {
+        "name": "p2",
+        "passed": true
+      },
+      {
+        "name": "canvas-assets",
+        "passed": true
+      },
+      {
+        "name": "home-preview",
+        "passed": true
+      }
+    ],
+    "desktopPageSize": 6,
+    "tabletPageSize": 4,
+    "phonePageSize": 2,
+    "viewports": [1440, 1024, 768, 390, 320],
+    "nativeTouchSwipe": "Chromium",
+    "scope": "Local production compact HTTPS fixtures. No public deployment, load capacity or latency claim. Seven-board gallery fixture uses MAX_ACTIVE_ROOMS=16 only for capture; default compact limits remain unchanged."
+  },
+  "canvasReturnMotion": {
+    "checkedAt": "2026-12-17T18:32:36.945Z",
+    "passed": true,
+    "typecheck": true,
+    "lint": true,
+    "webProductionBuild": true,
+    "engines": [
+      {
+        "name": "chromium",
+        "groups": 6,
+        "errors": 0
+      },
+      {
+        "name": "firefox",
+        "groups": 6,
+        "errors": 0
+      },
+      {
+        "name": "webkit",
+        "groups": 6,
+        "errors": 0
+      }
+    ],
+    "animationMs": 420,
+    "midpointMeasuredAtMs": 210,
+    "reverseControls": ["Back to canvases", "Back to dashboard"],
+    "browserHistory": true,
+    "reducedMotion": true,
+    "interruption": true,
+    "httpsSuites": [
+      {
+        "name": "smoke",
+        "passed": true
+      },
+      {
+        "name": "p2",
+        "passed": true
+      }
+    ],
+    "scope": "Local compact production HTTPS fixtures. Actual pseudo-element transforms measured; no public deployment or load claim."
+  },
+  "authReturnsAndToolkit": {
+    "checkedAt": "2026-12-17T18:55:04.932Z",
+    "passed": true,
+    "typecheck": true,
+    "lint": true,
+    "webProductionBuild": true,
+    "navigation": [
+      {
+        "name": "chromium",
+        "groups": 8,
+        "errors": 0
+      },
+      {
+        "name": "firefox",
+        "groups": 8,
+        "errors": 0
+      },
+      {
+        "name": "webkit",
+        "groups": 8,
+        "errors": 0
+      }
+    ],
+    "toolkit": [
+      {
+        "name": "chromium",
+        "groups": 6,
+        "layouts": 20,
+        "errors": 0
+      },
+      {
+        "name": "firefox",
+        "groups": 6,
+        "layouts": 20,
+        "errors": 0
+      },
+      {
+        "name": "webkit",
+        "groups": 6,
+        "layouts": 20,
+        "errors": 0
+      }
+    ],
+    "columnGap": {
+      "desktop": 28,
+      "phone": 20
+    },
+    "httpsSuites": [
+      {
+        "name": "smoke",
+        "passed": true
+      },
+      {
+        "name": "p1-canvas",
+        "passed": true
+      }
+    ],
+    "scope": "Local compact production HTTPS fixtures, measured slide directions and responsive toolkit layouts. No public deployment or load claim."
+  },
+  "dashboardCardsAndInvitations": {
+    "checkedAt": "2026-12-18T03:49:39.886Z",
+    "passed": true,
+    "typecheck": true,
+    "lint": true,
+    "webProductionBuild": true,
+    "clientSecretScan": true,
+    "engines": [
+      {
+        "engine": "chromium",
+        "groups": 15,
+        "measurements": 13,
+        "errors": 0,
+        "maximumSizeRoundingPx": 1.6312500000000085
+      },
+      {
+        "engine": "firefox",
+        "groups": 14,
+        "measurements": 13,
+        "errors": 0,
+        "maximumSizeRoundingPx": 1.6000000000000085
+      },
+      {
+        "engine": "webkit",
+        "groups": 14,
+        "measurements": 13,
+        "errors": 0,
+        "maximumSizeRoundingPx": 1.6312500000000085
+      }
+    ],
+    "invitationGroups": 5,
+    "invitationErrors": 0,
+    "cardScale": 0.9,
+    "invitationColor": "#7edcb5",
+    "canvasInvitationControl": "bell with pending badge",
+    "screenshotReview": [
+      "dashboard desktop/phone",
+      "dashboard inbox desktop/phone",
+      "canvas inbox desktop/phone"
+    ],
+    "scope": "Isolated local compact production HTTPS fixtures, five responsive widths and two independent invitation accounts. No public deployment or load claim."
+  },
+  "dashboardPriorities": {
+    "checkedAt": "2026-12-18T06:45:54.117Z",
+    "passed": true,
+    "userScope": ["Keep first creation card", "Creation clarity", "Readability", "Profile menu"],
+    "typecheck": true,
+    "lint": true,
+    "webProductionBuild": true,
+    "clientSecretScan": true,
+    "suites": [
+      {
+        "name": "dashboard",
+        "groups": 20,
+        "passed": true
+      },
+      {
+        "name": "p2",
+        "groups": 9,
+        "passed": true
+      }
+    ],
+    "engine": "chromium",
+    "widths": [320, 390, 768, 1024, 1440],
+    "errors": [],
+    "renderedCssPixels": {
+      "savedTitle": 15.75,
+      "metadata": 12.6,
+      "search": 14
+    },
+    "templateNames": ["Brainstorm", "Flowchart"],
+    "profile": {
+      "opensWithoutLogout": true,
+      "keyboardNavigation": true,
+      "menuHitTests": true,
+      "failedLogoutRetry": true,
+      "realSessionRevocation": true
+    },
+    "scope": "Local isolated compact production HTTPS fixtures. Only the three requested dashboard priorities. No public deployment or capacity claim."
+  },
+  "oauthConnections": {
+    "checkedAt": "2026-12-18T08:57:08.916Z",
+    "passed": true,
+    "typecheck": true,
+    "lint": true,
+    "allWorkspaceBuilds": true,
+    "clientSecretScan": true,
+    "accountIntegrationTests": 27,
+    "browserGroups": 14,
+    "providers": ["google", "github"],
+    "databaseCollection": "oauth_identities",
+    "endpoint": "GET /api/v1/auth/oauth/connections",
+    "verified": [
+      "Private database-backed provider state",
+      "Disabled gray pixel-icon controls",
+      "Cancellation and retry",
+      "Same user and canvas after host restart and provider sign-in",
+      "Original password login preserved"
+    ],
+    "scope": "Real browser, HTTPS compact host, cookie sessions and MongoDB. Provider authorization pages and token/profile responses are isolated mocks; no real Google/GitHub account or email is contacted."
+  },
+  "dashboardEdgePreviews": {
+    "checkedAt": "2026-12-18T09:29:45.391Z",
+    "passed": true,
+    "typecheck": true,
+    "lint": true,
+    "webProductionBuild": true,
+    "clientSecretScan": true,
+    "engines": [
+      {
+        "engine": "chromium",
+        "groups": 21,
+        "errors": 0
+      },
+      {
+        "engine": "firefox",
+        "groups": 20,
+        "errors": 0
+      },
+      {
+        "engine": "webkit",
+        "groups": 20,
+        "errors": 0
+      }
+    ],
+    "widths": [320, 390, 768, 1024, 1440],
+    "previews": {
+      "firstPage": {
+        "left": 0,
+        "right": 2
+      },
+      "middlePage": {
+        "left": 2,
+        "right": 2
+      },
+      "lastPage": {
+        "left": 2,
+        "right": 0
+      }
+    },
+    "scrollbarHidden": true,
+    "nativeScrolling": true,
+    "realAdjacentCards": true,
+    "scope": "Isolated local compact production HTTPS fixtures. Dashboard UI and input behavior; no public deployment or capacity claim."
+  },
+  "dashboardRedesign": {
+    "checkedAt": "2026-12-18T10:27:08.824Z",
+    "passed": true,
+    "typecheck": true,
+    "lint": true,
+    "webProductionBuild": true,
+    "clientSecretScan": true,
+    "engines": [
+      {
+        "engine": "chromium",
+        "groups": 21,
+        "errors": 0
+      },
+      {
+        "engine": "firefox",
+        "groups": 20,
+        "errors": 0
+      },
+      {
+        "engine": "webkit",
+        "groups": 20,
+        "errors": 0
+      }
+    ],
+    "groups": [
+      {
+        "name": "dashboard-templates",
+        "groups": 4,
+        "passed": true,
+        "evidence": ".cache/dashboard-redesign/chromium-final/dashboard-templates/results.json"
+      },
+      {
+        "name": "home-invites",
+        "groups": 5,
+        "passed": true,
+        "evidence": ".cache/dashboard-redesign/chromium-final/home-invites/results.json"
+      },
+      {
+        "name": "p2",
+        "groups": 9,
+        "passed": true,
+        "evidence": ".cache/dashboard-redesign/chromium/p2/results.json"
+      },
+      {
+        "name": "smoke",
+        "groups": 8,
+        "passed": true,
+        "evidence": ".cache/dashboard-redesign/chromium/smoke/browser-results.json"
+      }
+    ],
+    "widths": [320, 390, 768, 1024, 1440],
+    "templates": ["Brainstorm", "Flowchart", "Sprint planning"],
+    "rotation": "Per dashboard entry, per browser/account; no rotation from ordinary rerenders",
+    "scope": "Isolated local compact production HTTPS, real MongoDB, headless browser UI and durable template workflows. No public deployment or capacity claim; backend unit tests were not rerun."
+  },
+  "sideTemplateHover": {
+    "checkedAt": "2026-12-18T15:03:06.299Z",
+    "passed": true,
+    "engine": "chromium",
+    "groups": 21,
+    "widths": [320, 390, 768, 1024, 1440],
+    "liftCssPixels": 5,
+    "artworkContained": true,
+    "featuredHoverPreserved": true,
+    "errors": [],
+    "evidence": ".cache/side-template-hover/chromium/dashboard/results.json"
+  },
+  "dashboardAlignment": {
+    "checkedAt": "2026-12-18T15:28:52.062Z",
+    "passed": true,
+    "typecheck": true,
+    "lint": true,
+    "webProductionBuild": true,
+    "clientSecretScan": true,
+    "engines": [
+      {
+        "engine": "chromium",
+        "groups": 22,
+        "errors": []
+      },
+      {
+        "engine": "firefox",
+        "groups": 21,
+        "errors": []
+      },
+      {
+        "engine": "webkit",
+        "groups": 21,
+        "errors": []
+      }
+    ],
+    "widths": [320, 390, 768, 1024, 1440],
+    "cardColumnsAligned": true,
+    "mutedPageCount": true,
+    "updatesWith": ["arrows", "continuous scroll", "keyboard", "filtering", "responsive page size"],
+    "evidence": ".cache/dashboard-alignment/chromium/dashboard/results.json",
+    "scope": "Isolated local compact production HTTPS UI tests. No public deployment, backend unit or capacity claim."
+  },
+  "dashboardScrollFade": {
+    "checkedAt": "2026-12-18T15:39:12.303Z",
+    "passed": true,
+    "typecheck": true,
+    "lint": true,
+    "webProductionBuild": true,
+    "clientSecretScan": true,
+    "engines": [
+      {
+        "engine": "chromium",
+        "groups": 22,
+        "errors": []
+      },
+      {
+        "engine": "firefox",
+        "groups": 21,
+        "errors": []
+      },
+      {
+        "engine": "webkit",
+        "groups": 21,
+        "errors": []
+      }
+    ],
+    "widths": [320, 390, 768, 1024, 1440],
+    "verticalWheelScrollsPageOnly": true,
+    "horizontalGesturesPreserved": true,
+    "opticalRightAllowancePx": 6,
+    "counter": {
+      "inheritedThemeFont": true,
+      "sizePx": 14,
+      "weight": 600,
+      "muted": true
+    },
+    "scope": "Isolated local compact production HTTPS dashboard checks. No backend unit, public deployment or capacity claim."
+  },
+  "rightFadeFinish": {
+    "checkedAt": "2026-12-18T15:44:39.368Z",
+    "passed": true,
+    "engine": "chromium",
+    "groups": 22,
+    "transparentEndInsetPx": {
+      "desktopAndTablet": 12,
+      "phone": 0
+    },
+    "errors": [],
+    "evidence": ".cache/right-fade-finish/chromium/dashboard/results.json",
+    "scope": "Small CSS mask adjustment verified on local compact production HTTPS; no other engines or backend tests rerun.",
+    "phonePreviewPreserved": true
+  }
+}

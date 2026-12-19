@@ -171,7 +171,7 @@ async function oauth(provider: 'google' | 'github', token?: string) {
     url: new URL(token ? r.body.url : r.headers.location),
   };
 }
-function google(email: string, subject = randomUUID()) {
+function google(email: string, subject: string = randomUUID()) {
   return vi.stubGlobal(
     'fetch',
     vi.fn(
@@ -900,6 +900,123 @@ describe('account verification, recovery and OAuth', () => {
         v.startsWith('refresh='),
       ),
     ).toBe(false);
+  });
+  it('lists only the signed-in user’s linked provider names and rejects unauthenticated or revoked sessions', async () => {
+    const owner = await verified(),
+      other = await verified();
+    await client
+      .db()
+      .collection('oauth_identities')
+      .insertMany([
+        { provider: 'google', subject: randomUUID(), userId: owner.user.id },
+        { provider: 'github', subject: randomUUID(), userId: other.user.id },
+      ]);
+    await request(app).get('/api/v1/auth/oauth/connections').expect(401);
+    const listed = await request(app)
+      .get(`/api/v1/auth/oauth/connections?userId=${other.user.id}`)
+      .set('Authorization', `Bearer ${owner.token}`)
+      .expect(200);
+    expect(listed.body).toEqual({ providers: ['google'] });
+    expect(listed.headers['cache-control']).toBe('no-store');
+    await request(app)
+      .post('/api/v1/auth/logout')
+      .set('Origin', origin)
+      .set('Cookie', owner.cookie)
+      .expect(204);
+    await request(app)
+      .get('/api/v1/auth/oauth/connections')
+      .set('Authorization', `Bearer ${owner.token}`)
+      .expect(401);
+  });
+  it.each(['google', 'github'] as const)(
+    'persists a %s link and signs back into the same password account and canvas',
+    async (provider) => {
+      const u = await verified(),
+        subject =
+          provider === 'google' ? randomUUID() : String(Math.floor(Math.random() * 1e12) + 1);
+      const board = await request(app)
+        .post('/api/v1/boards')
+        .set('Authorization', `Bearer ${u.token}`)
+        .send({ title: 'Existing password-account canvas' })
+        .expect(201);
+      if (provider === 'google') google(u.email, subject);
+      else
+        vi.stubGlobal(
+          'fetch',
+          vi.fn(
+            async (url: string) =>
+              new Response(
+                JSON.stringify(
+                  url.includes('access_token')
+                    ? { access_token: 'github-test-access' }
+                    : url.endsWith('/emails')
+                      ? [{ primary: true, verified: true, email: u.email }]
+                      : { id: Number(subject), login: 'linked-github-user' },
+                ),
+                { status: 200 },
+              ),
+          ),
+        );
+      const linked = await oauth(provider, u.token);
+      await request(app)
+        .get(`/api/v1/auth/oauth/${provider}/callback?state=${linked.state}&code=code`)
+        .set('Cookie', linked.cookie)
+        .expect(302);
+      expect(
+        await client.db().collection('oauth_identities').findOne({ provider, subject }),
+      ).toMatchObject({ userId: u.user.id });
+      const connections = await request(app)
+        .get('/api/v1/auth/oauth/connections')
+        .set('Authorization', `Bearer ${u.token}`)
+        .expect(200);
+      expect(connections.body).toEqual({ providers: [provider] });
+      await request(app)
+        .post('/api/v1/auth/logout')
+        .set('Origin', origin)
+        .set('Cookie', u.cookie)
+        .expect(204);
+      const signin = await oauth(provider);
+      const returned = await request(app)
+        .get(`/api/v1/auth/oauth/${provider}/callback?state=${signin.state}&code=code`)
+        .set('Cookie', signin.cookie)
+        .expect(302);
+      const refreshCookie = responseCookies(returned).find((cookie) =>
+        cookie.startsWith('refresh='),
+      )!;
+      const session = await request(app)
+        .post('/api/v1/auth/refresh')
+        .set('Origin', origin)
+        .set('Cookie', refreshCookie)
+        .expect(200);
+      expect(session.body.user.id).toBe(u.user.id);
+      const owned = await request(app)
+        .get('/api/v1/boards')
+        .set('Authorization', `Bearer ${session.body.accessToken}`)
+        .expect(200);
+      expect(owned.body.boards).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({ id: board.body.board.id, role: 'owner' }),
+        ]),
+      );
+      expect(await client.db().collection('users').countDocuments({ email: u.email })).toBe(1);
+      const passwordLogin = await request(app)
+        .post('/api/v1/auth/login')
+        .send({ email: u.email, password: 'a good original password' })
+        .expect(200);
+      expect(passwordLogin.body.user.id).toBe(u.user.id);
+    },
+  );
+  it('returns cancelled linking to account settings without saving a connection', async () => {
+    const u = await verified(),
+      flow = await oauth('google', u.token);
+    const cancelled = await request(app)
+      .get(`/api/v1/auth/oauth/google/callback?state=${flow.state}&error=access_denied`)
+      .set('Cookie', flow.cookie)
+      .expect(302);
+    expect(cancelled.headers.location).toBe(`${origin}/account?oauthError=cancelled`);
+    expect(
+      await client.db().collection('oauth_identities').countDocuments({ userId: u.user.id }),
+    ).toBe(0);
   });
   it('signs in with a verified GitHub primary email and preserves the provider identity', async () => {
     const flow = await oauth('github'),

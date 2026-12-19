@@ -24,6 +24,22 @@ const measure: MeasureLabel = (config) => ({
 });
 
 describe('canvas bounds and SVG export', () => {
+  it('can omit only the thumbnail paper while retaining custom background layers and object colors', () => {
+    const background = object({ id: 'background', w: 600, h: 400, fill: '#23785c' });
+    const foreground = object({ id: 'foreground', x: 100, y: 100, fill: '#ffffff' });
+    const objects = [background, foreground];
+    const thumbnail = exportSvg(objects, measure, undefined, {
+      width: 360,
+      height: 200,
+      background: 'transparent',
+    });
+    expect(thumbnail).not.toContain('fill="#faf9f6"');
+    expect(thumbnail).toContain('fill="#23785c"');
+    expect(thumbnail).toContain('fill="#ffffff"');
+    expect(thumbnail).toContain('data-object-id="background"');
+    expect(thumbnail).toContain('data-object-id="foreground"');
+    expect(exportSvg(objects, measure)).toContain('fill="#faf9f6"');
+  });
   it('fits negative endpoints in every line direction and includes stroke', () => {
     for (const [w, h] of [
       [-300, -100],

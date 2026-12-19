@@ -38,15 +38,16 @@ async function register(p, name) {
   await p.getByLabel('Email address').fill(email);
   await p.getByLabel('Password', { exact: true }).fill(password);
   await button('Create your account', p).click();
-  await expect(button('New canvas', p)).toBeVisible();
+  await expect(button('Create a new canvas', p)).toBeVisible();
   return { email, password };
 }
 async function synced(p = owner) {
   await expect(p.locator('.sync-status')).toContainText('All changes synced', { timeout: 20000 });
 }
 async function rename(name) {
-  owner.once('dialog', (dialog) => dialog.accept(name));
   await owner.locator('.title-button').click();
+  await owner.getByRole('dialog', { name: 'Rename canvas' }).getByLabel('Canvas name').fill(name);
+  await button('Save name').click();
   await expect(owner.locator('.title-button')).toContainText(name);
 }
 async function drag(p, x, y, toX, toY) {
@@ -84,16 +85,20 @@ try {
   await check(
     'A workspace groups multiple boards without granting access to unshared boards',
     async () => {
-      await button('New canvas').click();
+      await button('Create a new canvas').click();
       await synced();
       await rename('Private planning');
       await button('Back to canvases').click();
-      owner.once('dialog', (dialog) => dialog.accept('Product team'));
       await button('New workspace').click();
+      await owner
+        .getByRole('dialog', { name: 'New workspace' })
+        .getByLabel('Workspace name')
+        .fill('Product team');
+      await button('Create workspace').click();
       const filter = owner.getByLabel('Workspace filter');
       await expect(filter.getByRole('option', { name: 'Product team' })).toHaveCount(1);
       team = await filter.inputValue();
-      await button('New canvas').click();
+      await button('Create a new canvas').click();
       await synced();
       await rename('P2 shared board');
       boardUrl = owner.url();
@@ -312,7 +317,7 @@ try {
       const oldImage = original.objects.find((o) => o.type === 'image');
       expect(original.images[oldImage.imageId]).toMatch(/^data:image\/png;base64,/);
       await button('Back to canvases').click();
-      await button('New canvas').click();
+      await button('Create a new canvas').click();
       await synced();
       async function importFile(buffer) {
         await button('Export canvas').click();
@@ -361,8 +366,12 @@ try {
       await expect(owner.locator('.board-card')).toHaveCount(1);
       const options = (title) => button(`Options for ${title}`);
       await options('Private planning').click();
-      owner.once('dialog', (dialog) => dialog.accept('Private roadmap'));
       await button('Rename').click();
+      await owner
+        .getByRole('dialog', { name: 'Rename canvas' })
+        .getByLabel('Canvas name')
+        .fill('Private roadmap');
+      await button('Save name').click();
       await search.fill('Private roadmap');
       await expect(button('Open Private roadmap')).toBeVisible();
       await options('Private roadmap').click();
@@ -374,7 +383,8 @@ try {
       await expect(button('Rectangle')).toBeDisabled();
       const archivedUrl = owner.url();
       await button('Back to canvases').click();
-      await owner.getByTitle('Sign out', { exact: true }).click();
+      await owner.getByRole('button', { name: /^Account menu for / }).click();
+      await owner.getByRole('menuitem', { name: 'Sign out', exact: true }).click();
       await expect(owner).toHaveURL(`${base}/`);
       await button('Sign in').click();
       await owner.getByLabel('Email address').fill(credentials.email);
@@ -386,8 +396,11 @@ try {
       await expect(button('Open Private roadmap')).toHaveCount(0);
       await owner.getByRole('button', { name: /^All canvases/ }).click();
       await options('Private roadmap').click();
-      owner.once('dialog', (dialog) => dialog.accept());
       await button('Delete canvas').click();
+      await owner
+        .getByRole('alertdialog', { name: 'Delete canvas?' })
+        .getByRole('button', { name: 'Delete canvas', exact: true })
+        .click();
       await expect(button('Open Private roadmap')).toHaveCount(0);
       await owner.goto(archivedUrl);
       await expect(owner.getByText('You do not have access to this board.')).toBeVisible();

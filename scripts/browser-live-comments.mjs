@@ -50,7 +50,7 @@ try {
     await page.getByLabel('Email address').fill(email);
     await page.getByLabel('Password', { exact: true }).fill(password);
     await page.getByRole('button', { name: 'Sign in', exact: true }).click();
-    await expect(page.getByRole('button', { name: 'New canvas', exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Create a new canvas', exact: true })).toBeVisible();
     users.push({ ...r.json(), context, page, reads: () => reads });
   }
   const owner = users[0];

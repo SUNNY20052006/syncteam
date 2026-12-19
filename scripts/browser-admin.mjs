@@ -49,7 +49,7 @@ async function register(page, name) {
   await page.getByLabel('Email address').fill(`admin-browser-${name}-${Date.now()}@example.com`);
   await page.getByLabel('Password', { exact: true }).fill('regular user browser test password');
   await button(page, 'Create your account').click();
-  await expect(button(page, 'New canvas')).toBeVisible();
+  await expect(button(page, 'Create a new canvas')).toBeVisible();
 }
 async function synced(page) {
   await expect(page.locator('.sync-status')).toContainText('All changes synced', {
@@ -120,7 +120,7 @@ try {
         register(idle, 'idle'),
       ]);
       await expectTotals([3, 0, 0]);
-      await button(canvasOwner, 'New canvas').click();
+      await button(canvasOwner, 'Create a new canvas').click();
       await synced(canvasOwner);
       const duplicate = await pageIn(contexts[2]);
       await duplicate.goto(canvasOwner.url());
@@ -133,7 +133,7 @@ try {
   await check(
     'Two users on different canvases become collaborators only when they share a canvas',
     async () => {
-      await button(collaborator, 'New canvas').click();
+      await button(collaborator, 'Create a new canvas').click();
       await synced(collaborator);
       await expectTotals([3, 2, 0]);
       await button(canvasOwner, 'Share canvas').click();

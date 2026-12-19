@@ -58,9 +58,13 @@ const normalized = (data) =>
 async function equalBoards(count) {
   await Promise.all(
     users.map(async ({ page }) => {
-      await expect(page.locator('.canvas-bottom-center')).toContainText(`${count} objects`, {
-        timeout: 15000,
-      });
+      await expect(page.locator('.canvas-shell')).toHaveAttribute(
+        'data-object-count',
+        String(count),
+        {
+          timeout: 15000,
+        },
+      );
       await synced(page);
     }),
   );
@@ -168,13 +172,13 @@ try {
         await page.getByLabel('Email address').fill(email);
         await page.getByLabel('Password', { exact: true }).fill('three live users test password');
         await button(page, 'Create your account').click();
-        await expect(button(page, 'New canvas')).toBeVisible();
+        await expect(button(page, 'Create a new canvas')).toBeVisible();
       }),
     );
   });
   const owner = users[0].page;
   await step('Three editors join one real board and see three-person presence', async () => {
-    await button(owner, 'New canvas').click();
+    await button(owner, 'Create a new canvas').click();
     await synced(owner);
     boardUrl = owner.url();
     await button(owner, 'Share canvas').click();
@@ -190,7 +194,7 @@ try {
     await Promise.all(
       users.map(async ({ page, connections }) => {
         await expect(page.locator('.presence-avatars .avatar')).toHaveCount(3, { timeout: 15000 });
-        await expect(page.locator('.canvas-bottom-center')).toContainText('3 minds');
+        await expect(page.locator('.canvas-shell')).toHaveAttribute('data-participant-count', '3');
         expect(connections).toBeGreaterThanOrEqual(1);
       }),
     );
@@ -351,15 +355,15 @@ try {
       await Promise.all(
         users.slice(0, 2).map(async ({ page }) => {
           await synced(page);
-          await expect(page.locator('.canvas-bottom-center')).toContainText('11 objects');
+          await expect(page.locator('.canvas-shell')).toHaveAttribute('data-object-count', '11');
         }),
       );
-      await expect(offline.locator('.canvas-bottom-center')).toContainText('10 objects');
+      await expect(offline.locator('.canvas-shell')).toHaveAttribute('data-object-count', '10');
       await offline.evaluate(async () => {
         await navigator.serviceWorker.ready;
       });
       await offline.reload();
-      await expect(offline.locator('.canvas-bottom-center')).toContainText('10 objects', {
+      await expect(offline.locator('.canvas-shell')).toHaveAttribute('data-object-count', '10', {
         timeout: 15000,
       });
       await users[2].context.setOffline(false);

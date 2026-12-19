@@ -6,13 +6,37 @@ SyncTeam is an online collaborative whiteboard for small teams to brainstorm, ex
 
 It is designed for students, developers, designers, and project teams who need a shared visual workspace for planning, discussion, and review.
 
-![Three teammates collaborating on a SyncTeam canvas with shared text, shapes, selections, and live cursors](docs/images/three-users.png)
+![Three teammates collaborating on the current SyncTeam canvas, with shared shapes, text, selections and live cursors](docs/images/readme/three-person-canvas.png)
+
+Screenshots show demonstration accounts and sample canvases.
+
+## Try an idea before signing in
+
+The public homepage introduces the shared canvas through an interactive preview. Visitors can select, move and resize its existing objects to get a feel for working with ideas visually. The preview resets on reload; personal and shared work lives in a signed-in canvas.
+
+Sign up and Sign in lead into the account flow. When email verification is required, a dedicated code-entry page confirms the six-digit code sent to the person's inbox before opening their workspace.
+
+![SyncTeam's current homepage with its interactive canvas preview and paper-and-ink design](docs/images/readme/homepage.png)
 
 ## From a workspace to a shared canvas
 
-After signing in, each person has a dashboard for their canvases and invitations. A canvas can begin as a blank board or a starter for brainstorming or flowcharts. Workspaces group related boards, while thumbnails, search, renaming, and archiving help keep projects organized.
+After signing in, each person has a dashboard for their canvases and invitations. The New canvas action opens a blank board, or a team can start from one of three editable templates:
+
+- **Brainstorm:** Sticky notes for exploring a problem, trying alternatives and finding a direction.
+- **Flowchart:** Connected shapes and arrows for explaining a process or decision.
+- **Sprint planning:** To do, Doing and Done columns with movable task notes.
+
+One template takes the spotlight while the other two stay alongside it. The featured template changes on each dashboard visit, including after returning from a canvas. Templates become ordinary editable canvases, with the same saving, sharing and recovery behavior as blank boards.
+
+Saved canvases appear below the templates, with actual artwork thumbnails, theme-colored preview backgrounds and white title panels. Custom canvas backgrounds retain their own colors. Horizontal scrolling and page arrows browse larger collections, a page indicator shows the current position, and faded neighboring cards hint at more work nearby. Hovering a card lifts its foreground artwork.
+
+Workspaces group related boards. Search, recently opened and archived views, renaming, and canvas options help keep projects organized. Invitations live in the sidebar, and the profile menu holds account settings and sign-out.
 
 Sharing happens per canvas: access to one board does not expose other unshared boards in the same workspace.
+
+![The redesigned SyncTeam dashboard with rotating templates, saved-canvas thumbnails, search, invitations and page controls](docs/images/readme/dashboard.png)
+
+[See the dashboard on a phone](docs/images/readme/dashboard-mobile.png).
 
 ## Draw, write, and connect ideas
 
@@ -64,9 +88,11 @@ Email invitations appear in the recipient's in-app Invitations menu, where they 
 
 Accounts include email verification and password recovery through emailed codes. Normal signup leads to a personal workspace; an existing canvas invitation can preserve its destination through the account flow.
 
+Account settings also supports linked Google and GitHub identities. Provider sign-in is available when configured for the website, and a linked identity returns to the same account and saved canvases. Already-linked providers are shown as connected rather than offered for linking again.
+
 ### Administration
 
-A separate restricted admin dashboard reports how many users are online, connected to canvases, and collaborating with other people. Administrator access is separate from ownership of an individual canvas.
+A separate restricted admin dashboard reports how many users are online, connected to canvases, and collaborating with other people. Administrator access uses browser-bound enrollment and invitations for additional administrators; it is separate from ownership of an individual canvas.
 
 ## Export and revisit the work
 
@@ -79,4 +105,17 @@ A separate restricted admin dashboard reports how many users are online, connect
 
 A board can remain an ongoing team workspace, be revisited through its history, or be exported when an idea is ready to share beyond the canvas.
 
-**Status:** Preparing for public launch.
+## What powers the workspace
+
+| Layer                                  | Responsibility                                                                                             |
+| -------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| **React and Konva**                    | Render the interface, canvas objects, selection and editing controls.                                      |
+| **Yjs**                                | Merge concurrent document changes and character-level text edits.                                          |
+| **Express and native WebSockets**      | Handle accounts, board access, invitations, live updates and participant presence.                         |
+| **MongoDB**                            | Persist account and board records, committed update journals and history checkpoints.                      |
+| **IndexedDB and the cached app shell** | Retain previously opened work and pending changes through a disconnect.                                    |
+| **Optional Redis coordination**        | Route collaboration events and coordinate shared state across server instances in the distributed profile. |
+
+The warm canvas surface, clear ink outlines and consistent controls carry across the homepage, account pages, dashboard and editor. The website adapts to narrower screens while preserving the same shared documents and permission model.
+
+**Status:** Preparing for public launch. Screenshots and verification use isolated demonstration environments; public-hosting capacity, live identity-provider configuration and dependency-audit follow-ups remain. See the [implementation status](docs/implementation.md), [verification record](docs/verification.md) and [QA report](docs/qa-audit-2026-12-18.md) for measured behavior and current limits.

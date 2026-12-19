@@ -126,7 +126,7 @@ try {
   const firstCode = await code();
   await page.goto(fixture.origin + '/dashboard');
   await expect(page.getByRole('heading', { name: 'Verify your email' })).toBeVisible();
-  await expect(button('New canvas')).toHaveCount(0);
+  await expect(button('Create a new canvas')).toHaveCount(0);
   checks.push('Reload and direct dashboard navigation cannot bypass pending verification');
   await page.evaluate(() => navigator.serviceWorker.ready);
   await context.setOffline(true);
@@ -183,7 +183,7 @@ try {
   checks.push('Wrong codes fail and a real cooldown-protected resend replaces the previous code');
   await page.getByLabel('Verification code').fill(freshCode);
   await button('Verify and sign in').click();
-  await expect(button('New canvas')).toBeVisible();
+  await expect(button('Create a new canvas')).toBeVisible();
   expect((await context.cookies()).some((c) => c.name === 'refresh')).toBe(true);
   checks.push('Emailed code completes unverified sign-in and opens the dashboard automatically');
   const cookies = await context.cookies();
@@ -194,7 +194,9 @@ try {
   const sessionContext = await browser.newContext({ storageState: await context.storageState() }),
     sessionPage = await sessionContext.newPage();
   await sessionPage.goto(fixture.origin + '/dashboard');
-  await expect(sessionPage.getByRole('button', { name: 'New canvas', exact: true })).toBeVisible();
+  await expect(
+    sessionPage.getByRole('button', { name: 'Create a new canvas', exact: true }),
+  ).toBeVisible();
   await page.goto(fixture.origin + '/forgot-password');
   await page.getByLabel('Email address').fill(email);
   const beforeReset = messages.length;
@@ -210,18 +212,21 @@ try {
   await expect(page.getByRole('alert')).toContainText('incorrect');
   await page.getByLabel('Verification code').fill(resetCode);
   await button('Reset password and sign in').click();
-  await expect(button('New canvas')).toBeVisible();
+  await expect(button('Create a new canvas')).toBeVisible();
   checks.push(
     'Forgot password opens a code box; wrong codes fail and a valid reset signs in automatically',
   );
   await sessionPage.reload();
-  await expect(sessionPage.getByRole('button', { name: 'New canvas', exact: true })).toHaveCount(0);
+  await expect(
+    sessionPage.getByRole('button', { name: 'Create a new canvas', exact: true }),
+  ).toHaveCount(0);
   await sessionContext.close();
-  await page.getByTitle('Sign out', { exact: true }).click();
+  await page.getByRole('button', { name: /^Account menu for / }).click();
+  await page.getByRole('menuitem', { name: 'Sign out', exact: true }).click();
   await signin(password);
   await expect(page.getByRole('alert')).toBeVisible();
   await signin(replacement);
-  await expect(button('New canvas')).toBeVisible();
+  await expect(button('Create a new canvas')).toBeVisible();
   checks.push('Password recovery revokes old sessions and rejects the old password');
   await page.goto(fixture.origin + '/reset-password?email=' + encodeURIComponent(email));
   await page.getByLabel('Verification code').fill(resetCode);
@@ -276,7 +281,9 @@ try {
   await manualPage.getByLabel('Verification code').fill(manualCode);
   await manualPage.getByLabel('Password', { exact: true }).fill(password);
   await manualPage.getByRole('button', { name: 'Verify and sign in', exact: true }).click();
-  await expect(manualPage.getByRole('button', { name: 'New canvas', exact: true })).toBeVisible();
+  await expect(
+    manualPage.getByRole('button', { name: 'Create a new canvas', exact: true }),
+  ).toBeVisible();
   await manualContext.close();
   await originalContext.close();
   checks.push('Standalone resend page accepts the emailed code and password in another browser');

@@ -92,8 +92,8 @@ export function CanvasMinimap({
           y={viewport.y}
           width={viewport.w}
           height={viewport.h}
-          fill="#8a70d620"
-          stroke="#7861c5"
+          fill="#245f4d20"
+          stroke="#245f4d"
           strokeWidth={1.5}
           vectorEffect="non-scaling-stroke"
         />
