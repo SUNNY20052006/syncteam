@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { MongoMemoryReplSet } from 'mongodb-memory-server';
 import { MongoClient, Binary } from 'mongodb';
-import { randomUUID } from 'node:crypto';
+import { randomBytes, randomUUID } from 'node:crypto';
 import { resolve } from 'node:path';
 import { PNG } from 'pngjs';
 import * as Y from 'yjs';
@@ -20,8 +20,16 @@ const png = PNG.sync.write(new PNG({ width: 2, height: 2 }));
 beforeAll(async () => {
   Object.assign(process.env, {
     NODE_ENV: 'test',
+    JWT_SECRET: randomBytes(32).toString('base64url'),
+    WEB_ORIGIN: 'http://localhost:5173',
+    GOOGLE_CLIENT_ID: '',
+    GOOGLE_CLIENT_SECRET: '',
+    GITHUB_CLIENT_ID: '',
+    GITHUB_CLIENT_SECRET: '',
     CANVAS_ASSET_STORE: 'mongodb',
     CANVAS_ASSET_QUOTA_BYTES: '67108864',
+    CANVAS_ASSET_GC_ENABLED: '1',
+    CANVAS_ASSET_GC_INTERVAL_MS: '3600000',
   });
   mongo = await MongoMemoryReplSet.create({
     binary: { version: '7.0.24', downloadDir: resolve('.cache/mongodb') },
