@@ -160,8 +160,8 @@ export function Home({ user, navigate }: { user: User | null; navigate: (path: s
               <MessageSquare size={26} aria-hidden="true" />
               <h3>Keep the conversation with the idea.</h3>
               <p>
-                Pin a comment to the canvas, reply in context, and see new feedback arrive while you
-                work. The discussion stays with the work it belongs to.
+                Pin a comment to the canvas and see new feedback arrive while you work. The
+                discussion stays with the work it belongs to.
               </p>
               <div
                 className="product-comment-example"

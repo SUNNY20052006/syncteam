@@ -250,7 +250,7 @@ export function TemplateSpotlight({
       <button
         className={`template-feature template-${featured.id}`}
         data-template={featured.id}
-        aria-label={`Create ${featured.name} canvas`}
+        title={`Create ${featured.name} canvas`}
         disabled={busy}
         onClick={() => create(featured.id)}
       >
@@ -275,7 +275,7 @@ export function TemplateSpotlight({
               key={template.id}
               className={`template-option template-${template.id}`}
               data-template={template.id}
-              aria-label={`Create ${template.name} canvas`}
+              title={`Create ${template.name} canvas`}
               disabled={busy}
               onClick={() => create(template.id)}
             >

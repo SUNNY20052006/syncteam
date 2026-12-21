@@ -26,7 +26,7 @@ jobs:
           name: backend-coverage
           path: .cache/coverage/backend
           include-hidden-files: true
-      - run: npm audit --omit=dev --audit-level=high
+      - run: npm audit --audit-level=high
       - run: docker build --target service .
       - run: docker build --target web .
   https-regression:

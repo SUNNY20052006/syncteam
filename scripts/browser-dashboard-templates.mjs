@@ -50,7 +50,7 @@ try {
     ['sprint', 'Sprint planning', 13],
   ]) {
     expect(await feature()).toBe(kind);
-    await button(`Create ${name} canvas`).click();
+    await page.getByTitle(`Create ${name} canvas`, { exact: true }).click();
     await expect(page.locator('.canvas-shell')).toHaveAttribute(
       'data-object-count',
       String(count),
@@ -130,7 +130,7 @@ try {
     );
   }
   let before = await feature();
-  await button('Create Flowchart canvas').click();
+  await page.getByTitle('Create Flowchart canvas', { exact: true }).click();
   await synced();
   await page.goBack();
   await expect(page.locator('.template-section')).toHaveAttribute(

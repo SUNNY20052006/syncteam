@@ -20,7 +20,7 @@ jobs:
       - run: npm ci
       - run: npm run check
       - run: npm run test:coverage
-      - run: npm audit --omit=dev --audit-level=high
+      - run: npm audit --audit-level=high
       - name: Publish revision images and record digests
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

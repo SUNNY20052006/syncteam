@@ -1,5 +1,6 @@
 import { ErrorNotice } from './form-controls';
 import { useDialogs } from './Dialogs';
+import { useModal } from './use-modal';
 import { Logo } from './Logo';
 import { CanvasToolkit, CanvasToolMenu } from './CanvasChrome';
 import { useCamera } from './canvas-camera';
@@ -13,7 +14,7 @@ import {
   type ReactNode,
   type PointerEvent as ReactPointerEvent,
 } from 'react';
-import { flushSync } from 'react-dom';
+import { createPortal, flushSync } from 'react-dom';
 import * as Y from 'yjs';
 import {
   Stage,
@@ -1825,6 +1826,8 @@ export function Editor({
       </header>
       <div
         className={`canvas-shell cursor-${space ? 'hand' : tool}${showGrid ? ' canvas-grid-visible' : ''}${manipulating ? ' canvas-manipulating' : ''}`}
+        role="main"
+        aria-label="Canvas workspace"
         data-object-count={all.length}
         data-participant-count={uniquePeers.length || 1}
         ref={container}
@@ -3261,14 +3264,24 @@ function Modal({
   children: ReactNode;
   onClose: () => void;
 }) {
-  return (
+  const panel = useRef<HTMLElement>(null);
+  useModal(panel, onClose);
+  return createPortal(
     <div
       className="modal-backdrop"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <section className="modal" role="dialog" aria-modal="true" aria-label={title}>
+      <section
+        className="modal"
+        role="dialog"
+        aria-modal="true"
+        aria-label={title}
+        ref={panel}
+        tabIndex={-1}
+        onKeyDown={(event) => event.stopPropagation()}
+      >
         <header>
           <h2>{title}</h2>
           <button className="icon-button" onClick={onClose} aria-label="Close dialog">
@@ -3277,7 +3290,8 @@ function Modal({
         </header>
         <div className="modal-scroll">{children}</div>
       </section>
-    </div>
+    </div>,
+    document.body,
   );
 }
 function HistoryDialog({

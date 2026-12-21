@@ -50,12 +50,24 @@ const results = {
   passed: false,
 };
 const button = (p, name) => p.getByRole('button', { name, exact: true });
+const engines = { chromium, firefox, webkit };
+const requestedEngines = (process.env.BROWSER_ENGINES ?? 'chromium,firefox,webkit').split(',');
+if (requestedEngines.some((name) => !engines[name])) throw new Error('Unknown browser engine');
 async function synced(p) {
   await expect(p.locator('.sync-status')).toContainText('All changes synced', { timeout: 60000 });
 }
 try {
-  for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
-    const record = { engine: name, checks: [], errors: [], passed: false };
+  for (const name of requestedEngines) {
+    const engine = engines[name];
+    const record = {
+      engine: name,
+      checks: [],
+      errors: [],
+      networkFailures: [],
+      browserEvents: [],
+      phase: 'signup',
+      passed: false,
+    };
     results.engines.push(record);
     const browser = await engine.launch({
       headless: true,
@@ -69,7 +81,24 @@ try {
       ...(name === 'chromium' ? {} : { ignoreHTTPSErrors: true }),
     });
     const page = await context.newPage();
-    page.on('pageerror', (e) => record.errors.push(e.message));
+    page.on('pageerror', (e) => {
+      record.errors.push(e.message);
+      record.browserEvents.push({
+        phase: record.phase,
+        at: Date.now(),
+        name: e.name,
+        message: e.message,
+        stack: e.stack,
+      });
+    });
+    page.on('requestfailed', (request) =>
+      record.networkFailures.push({
+        phase: record.phase,
+        at: Date.now(),
+        path: new URL(request.url()).pathname,
+        error: request.failure()?.errorText,
+      }),
+    );
     try {
       if (name === 'chromium') await context.route('**/*', (route) => route.continue());
       await page.goto(fixture.origin + '/signup');
@@ -79,6 +108,17 @@ try {
       await button(page, 'Create your account').click();
       await expect(button(page, 'Create a new canvas')).toBeVisible();
       record.checks.push('Signup, secure cookie session and dashboard');
+      const profile = page.getByRole('button', { name: /^Account menu for / });
+      await profile.focus();
+      await page.keyboard.press('Enter');
+      await expect(
+        page.getByRole('menuitem', { name: 'Account settings', exact: true }),
+      ).toBeFocused();
+      await page.keyboard.press('ArrowDown');
+      await expect(page.getByRole('menuitem', { name: 'Sign out', exact: true })).toBeFocused();
+      await page.keyboard.press('Escape');
+      await expect(profile).toBeFocused();
+      record.checks.push('Account menu label, keyboard navigation and focus restoration');
       await button(page, 'Create a new canvas').click();
       await synced(page);
       await button(page, 'Rectangle').click();
@@ -104,10 +144,38 @@ try {
       await synced(page);
       await expect(page.locator('.canvas-shell')).toHaveAttribute('data-object-count', '2');
       record.checks.push('Local undo and redo');
-      await page.reload();
-      await synced(page);
-      await expect(page.locator('.canvas-shell')).toHaveAttribute('data-object-count', '2');
+      const reloadRounds = Number(process.env.BROWSER_RELOAD_ROUNDS ?? 1);
+      if (!Number.isInteger(reloadRounds) || reloadRounds < 1 || reloadRounds > 100)
+        throw new Error('BROWSER_RELOAD_ROUNDS must be between 1 and 100');
+      record.reloadRounds = reloadRounds;
+      for (let i = 0; i < reloadRounds; i++) {
+        record.phase = `reload-${i + 1}`;
+        await page.reload();
+        await synced(page);
+        await expect(page.locator('.canvas-shell')).toHaveAttribute('data-object-count', '2');
+      }
       record.checks.push('Session and document reload');
+      record.phase = 'dialog';
+      const help = button(page, 'Keyboard shortcuts');
+      await help.focus();
+      await page.keyboard.press('Enter');
+      const dialog = page.getByRole('dialog', { name: 'A few useful shortcuts' });
+      const close = dialog.getByRole('button', { name: 'Close dialog', exact: true });
+      await expect(close).toBeFocused();
+      await expect(page.locator('#root')).toHaveJSProperty('inert', true);
+      await page.keyboard.press('Tab');
+      await expect(close).toBeFocused();
+      await page.keyboard.press('Shift+Tab');
+      await expect(close).toBeFocused();
+      const canvasClass = await page.locator('.canvas-shell').getAttribute('class');
+      await page.keyboard.press('r');
+      await expect(page.locator('.canvas-shell')).toHaveAttribute('class', canvasClass);
+      await page.keyboard.press('Escape');
+      await expect(dialog).toHaveCount(0);
+      await expect(page.locator('#root')).toHaveJSProperty('inert', false);
+      await expect(help).toBeFocused();
+      record.checks.push('Modal focus, Tab/Shift+Tab, background isolation, shortcuts and Escape');
+      record.phase = 'export';
       await button(page, 'Export canvas').click();
       const pending = page.waitForEvent('download');
       await button(page, 'SVG · entire canvas').click();

@@ -87,6 +87,108 @@ async function board(token: string, api = app) {
 }
 const auth = (token: string) => ({ Authorization: `Bearer ${token}` });
 
+it('exposes health and account capabilities while keeping user details behind a session', async () => {
+  const health = await request(app).get('/healthz').expect(200);
+  expect(health.body).toEqual({ status: 'ok', service: 'api' });
+  expect(health.headers['cache-control']).toBe('no-store');
+  await request(app).get('/readyz').expect(200, { status: 'ready' });
+  const schema = await request(app).get('/api/v1/openapi.json').expect(200);
+  expect(schema.body.openapi).toMatch(/^3\./);
+  expect(schema.body.paths).toHaveProperty('/auth/register');
+  const capabilities = await request(app).get('/api/v1/auth/providers').expect(200);
+  expect(capabilities.body).toEqual({
+    providers: expect.any(Array),
+    emailDelivery: false,
+    verificationRequired: false,
+  });
+  expect(
+    capabilities.body.providers.every((name: string) => ['google', 'github'].includes(name)),
+  ).toBe(true);
+  await request(app).get('/api/v1/auth/me').expect(401);
+  const user = await register('account-details');
+  const identity = await request(app).get('/api/v1/auth/me').set(auth(user.token)).expect(200);
+  expect(identity.body.user.id).toBe(user.id);
+  expect(identity.body.user).not.toHaveProperty('passwordHash');
+  expect(identity.body.user).not.toHaveProperty('refreshToken');
+});
+
+it('lists shared workspace membership accurately without exposing private workspaces or granting ownership', async () => {
+  const owner = await register('workspace-roles-owner');
+  const editor = await register('workspace-roles-editor');
+  const viewer = await register('workspace-roles-viewer');
+  const outsider = await register('workspace-roles-outsider');
+  const shared = await request(app)
+    .post('/api/v1/workspaces')
+    .set(auth(owner.token))
+    .send({ name: 'Shared planning' })
+    .expect(201);
+  await request(app)
+    .post('/api/v1/workspaces')
+    .set(auth(owner.token))
+    .send({ name: 'Private planning' })
+    .expect(201);
+  const foreign = await request(app)
+    .post('/api/v1/workspaces')
+    .set(auth(outsider.token))
+    .send({ name: 'Someone else’s workspace' })
+    .expect(201);
+  const id = await board(owner.token);
+  const url = `/api/v1/boards/${id}`;
+  await request(app)
+    .patch(url)
+    .set(auth(owner.token))
+    .send({ workspaceId: shared.body.workspace.id })
+    .expect(200);
+  for (const role of ['editor', 'viewer'])
+    await request(app)
+      .post(`${url}/members`)
+      .set(auth(owner.token))
+      .send({ email: `workspace-roles-${role}@example.com`, role })
+      .expect(201);
+  const members = await request(app).get(`${url}/members`).set(auth(viewer.token)).expect(200);
+  expect(
+    Object.fromEntries(
+      members.body.members.map((member: { id: string; role: string }) => [member.id, member.role]),
+    ),
+  ).toEqual({
+    [owner.id]: 'owner',
+    [editor.id]: 'editor',
+    [viewer.id]: 'viewer',
+  });
+  for (const member of members.body.members)
+    expect(Object.keys(member).sort()).toEqual([
+      'avatarColor',
+      'displayName',
+      'email',
+      'id',
+      'role',
+    ]);
+  for (const token of [editor.token, viewer.token]) {
+    const workspaces = await request(app).get('/api/v1/workspaces').set(auth(token)).expect(200);
+    expect(workspaces.body.workspaces).toEqual([shared.body.workspace]);
+  }
+  const owned = await request(app).get('/api/v1/workspaces').set(auth(owner.token)).expect(200);
+  expect(owned.body.workspaces.map((workspace: { name: string }) => workspace.name)).toEqual([
+    'Private planning',
+    'Shared planning',
+  ]);
+  await request(app).get(`${url}/members`).set(auth(outsider.token)).expect(403);
+  await request(app)
+    .post(`${url}/members`)
+    .set(auth(viewer.token))
+    .send({ email: 'workspace-roles-outsider@example.com', role: 'editor' })
+    .expect(403);
+  await request(app)
+    .patch(url)
+    .set(auth(owner.token))
+    .send({ workspaceId: foreign.body.workspace.id })
+    .expect(403);
+  await request(app).delete(`${url}/members/${editor.id}`).set(auth(owner.token)).expect(204);
+  await request(app).get(`${url}/members`).set(auth(editor.token)).expect(403);
+  const removed = await request(app).get('/api/v1/workspaces').set(auth(editor.token)).expect(200);
+  expect(removed.body.workspaces).toEqual([]);
+});
+
 it('assigns durable card colors and validates the full palette without requiring a legacy-board migration', async () => {
   const owner = await register('card-colors-owner');
   expect(new Set(BOARD_CARD_COLORS).size).toBeGreaterThanOrEqual(10);

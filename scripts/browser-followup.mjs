@@ -94,6 +94,32 @@ try {
   await synced(owner);
   await draw(owner, 380, 300);
   await synced(owner);
+  await check(
+    'Editor dialogs trap focus, isolate canvas shortcuts, and restore focus after Escape',
+    async () => {
+      const trigger = button(owner, 'Share canvas');
+      await trigger.focus();
+      await owner.keyboard.press('Enter');
+      const dialog = owner.getByRole('dialog', { name: 'Good ideas are better shared.' });
+      const close = dialog.getByRole('button', { name: 'Close dialog', exact: true });
+      await expect(owner.locator('#root')).toHaveJSProperty('inert', true);
+      await expect(close).toBeFocused();
+      const last = dialog.locator('button:enabled, input:enabled, select:enabled, a[href]').last();
+      await last.focus();
+      await owner.keyboard.press('Tab');
+      await expect(close).toBeFocused();
+      await owner.keyboard.press('Shift+Tab');
+      await expect(last).toBeFocused();
+      await close.focus();
+      const canvasClass = await owner.locator('.canvas-shell').getAttribute('class');
+      await owner.keyboard.press('r');
+      await expect(owner.locator('.canvas-shell')).toHaveAttribute('class', canvasClass);
+      await owner.keyboard.press('Escape');
+      await expect(dialog).toHaveCount(0);
+      await expect(owner.locator('#root')).toHaveJSProperty('inert', false);
+      await expect(trigger).toBeFocused();
+    },
+  );
   await button(owner, 'Share canvas').click();
   await button(owner, 'Copy link').click();
   const link = await owner.getByLabel('Shareable invite link').inputValue();

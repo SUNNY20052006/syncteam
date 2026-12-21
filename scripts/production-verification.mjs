@@ -23,7 +23,7 @@ import {
 import { loadBoardDocument } from '@syncteam/server';
 import { productionFixture } from './production-fixture.mjs';
 
-const out = resolve('.cache/production-verification');
+const out = resolve(process.env.PRODUCTION_TEST_ARTIFACTS ?? '.cache/production-verification');
 await mkdir(out, { recursive: true });
 const fixture = await productionFixture({
   port: Number(process.env.PRODUCTION_TEST_PORT ?? 5543),

@@ -9,6 +9,7 @@ import { ensureIndexes } from '@syncteam/server';
 import { addObject, deleteObjects } from '@syncteam/shared';
 import { canvasAssets } from '../apps/api/src/canvas-assets';
 import { collectUnusedImages } from '../apps/api/src/image-cleanup';
+import { createApp } from '../apps/api/src/app';
 import { persistUpdate } from '../apps/sync/src/persistence';
 import { prepareBatch } from '../apps/sync/src/validation';
 
@@ -53,6 +54,27 @@ async function fixture() {
   return { db, boardId, store, image };
 }
 describe('safe bounded MongoDB image cleanup', () => {
+  it('automatically reclaims an expired upload while retaining a recent upload, without an operator command', async () => {
+    const f = await fixture();
+    const expired = await f.image();
+    const recent = await f.image(false);
+    const app = createApp(f.db);
+    try {
+      await expect
+        .poll(() => f.db.collection('canvas_images').findOne({ imageId: expired }), {
+          timeout: 75000,
+          interval: 250,
+        })
+        .toBeNull();
+      expect(await f.db.collection('canvas_images').findOne({ imageId: recent })).not.toBeNull();
+      expect(
+        (await f.db.collection('storage_usage').findOne({ _id: 'canvas-images' as any }))?.bytes,
+      ).toBe(png.length);
+      expect((await collectUnusedImages(f.db)).deleted).toBe(0);
+    } finally {
+      await app.locals.close();
+    }
+  });
   it('previews, deletes old unpublished uploads and reclaims quota exactly once', async () => {
     const f = await fixture();
     const id = await f.image();

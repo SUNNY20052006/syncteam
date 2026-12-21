@@ -411,7 +411,7 @@ try {
   );
 
   await rotated(async () => {
-    await slide(() => button('Create Flowchart canvas').click());
+    await slide(() => page.getByTitle('Create Flowchart canvas', { exact: true }).click());
     await expect(page.locator('.canvas-shell')).toHaveAttribute('data-object-count', '9', {
       timeout: 30000,
     });
@@ -613,7 +613,41 @@ try {
     await expect(pageCount).toHaveText('1 of 3');
     expect(await featured()).toBe(stableFeature);
     await search.fill('Group B 01');
-    await button('Options for Group B 01').click();
+    const canvasOptions = button('Options for Group B 01');
+    await canvasOptions.focus();
+    await page.keyboard.press('Enter');
+    await expect(button('Rename')).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(button('Archive')).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(page.getByLabel('Move to workspace')).toBeFocused();
+    await page.keyboard.press('Shift+Tab');
+    await expect(button('Archive')).toBeFocused();
+    await page.keyboard.press('ArrowUp');
+    await expect(button('Rename')).toBeFocused();
+    await page.keyboard.press('End');
+    await expect(button('Delete canvas')).toBeFocused();
+    await page.keyboard.press('Home');
+    await expect(button('Rename')).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(canvasOptions).toBeFocused();
+    await expect(page.locator('.board-menu')).toHaveCount(0);
+    await page.keyboard.press('ArrowUp');
+    await expect(button('Delete canvas')).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(page.locator('.board-menu')).toHaveCount(0);
+    await canvasOptions.focus();
+    await page.keyboard.press('ArrowDown');
+    await expect(button('Rename')).toBeFocused();
+    await page.keyboard.press('Shift+Tab');
+    await expect(page.locator('.board-menu')).toHaveCount(0);
+    await canvasOptions.click();
+    await search.focus();
+    await expect(page.locator('.board-menu')).toHaveCount(0);
+    checks.push(
+      'Canvas options receive focus on keyboard opening; Tab, Shift+Tab, arrows, Home/End, Escape and outside focus preserve navigation and dismiss correctly',
+    );
+    await canvasOptions.click();
     expect(
       await page
         .locator('.board-menu')
@@ -629,11 +663,13 @@ try {
     await expect(button('Open Group B renamed')).toBeVisible();
     await button('Options for Group B renamed').click();
     await button('Archive').click();
+    await expect(page.locator('.boards-section')).toBeFocused();
     await button('Archived').click();
     await search.fill('');
     await expect(page.locator('.board-card')).toHaveCount(1);
     await button('Options for Group B renamed').click();
     await button('Unarchive').click();
+    await expect(page.locator('.boards-section')).toBeFocused();
     await page.getByRole('button', { name: /^All canvases/ }).click();
     await expect(page.locator('.board-card')).toHaveCount(14);
     checks.push(

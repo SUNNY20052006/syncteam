@@ -31,11 +31,33 @@ await mkdir(out, { recursive: true });
 const rounds = Number(process.env.LATENCY_ROUNDS ?? 20);
 const trials = Number(process.env.LATENCY_TRIALS ?? 1);
 const requested = process.argv.slice(2);
-const conditions = [
-  { name: 'light', boards: 1, users: 4, offeredUpdatesPerSecond: 2, burstEveryRounds: 0 },
-  { name: 'moderate', boards: 25, users: 100, offeredUpdatesPerSecond: 25, burstEveryRounds: 0 },
-  { name: 'heavy', boards: 100, users: 400, offeredUpdatesPerSecond: 100, burstEveryRounds: 5 },
-].filter((item) => !requested.length || requested.includes(item.name));
+const boundedCompact = process.env.LATENCY_COMPACT_CAPACITY === '1';
+assert.ok(!boundedCompact || process.env.LATENCY_DEPLOYMENT === 'compact');
+const conditions = (
+  boundedCompact
+    ? [
+        { name: 'light', boards: 1, users: 4, offeredUpdatesPerSecond: 2, burstEveryRounds: 0 },
+        { name: 'moderate', boards: 2, users: 8, offeredUpdatesPerSecond: 8, burstEveryRounds: 0 },
+        { name: 'heavy', boards: 3, users: 12, offeredUpdatesPerSecond: 20, burstEveryRounds: 5 },
+      ]
+    : [
+        { name: 'light', boards: 1, users: 4, offeredUpdatesPerSecond: 2, burstEveryRounds: 0 },
+        {
+          name: 'moderate',
+          boards: 25,
+          users: 100,
+          offeredUpdatesPerSecond: 25,
+          burstEveryRounds: 0,
+        },
+        {
+          name: 'heavy',
+          boards: 100,
+          users: 400,
+          offeredUpdatesPerSecond: 100,
+          burstEveryRounds: 5,
+        },
+      ]
+).filter((item) => !requested.length || requested.includes(item.name));
 assert.ok(conditions.length);
 const result =
   process.env.LATENCY_RESUME === '1'
@@ -54,6 +76,9 @@ const result =
         },
         trials: [],
       };
+result.workloadProfile = boundedCompact
+  ? 'compact: up to 4 loaded boards and 15 total sockets including the 3 focal editors'
+  : 'distributed-size workloads';
 if (process.env.LATENCY_RESUME === '1') {
   result.trials = result.trials.filter((trial) => trial.complete);
   delete result.finishedAt;
@@ -162,8 +187,18 @@ async function loadClient(fixture, token, boardId, ordinal) {
       errors.push(error.message);
     }
   });
-  ws.on('error', () => errors.push('SOCKET_ERROR'));
-  await until(() => ready && doc.getMap('objects').size === 50);
+  ws.on('error', (error) => errors.push(error.message));
+  ws.on('close', (code) => {
+    if (!ready) errors.push(`BOOTSTRAP_CLOSED_${code}`);
+  });
+  try {
+    await until(() => errors.length || (ready && doc.getMap('objects').size === 50));
+    assert.deepEqual(errors, [], 'Load client admission or document synchronization failed');
+  } catch (error) {
+    ws.terminate();
+    doc.destroy();
+    throw error;
+  }
   return {
     ws,
     doc,
@@ -301,6 +336,7 @@ async function run(condition, trial) {
     const deployment = process.env.LATENCY_DEPLOYMENT ?? 'distributed';
     record.deployment = deployment;
     fixture = await productionFixture({ port: 5743, replicas: 3, deployment });
+    record.fixture = fixture.dir;
     const boards = [],
       memberships = [],
       families = [],

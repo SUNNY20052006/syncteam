@@ -6,7 +6,7 @@ import { PNG } from 'pngjs';
 import { productionFixture } from './production-fixture.mjs';
 import { browserArgs } from './browser-options.mjs';
 
-const out = resolve('.cache/feature-work/image-recovery-browser');
+const out = resolve(process.env.BROWSER_ARTIFACTS ?? '.cache/feature-work/image-recovery-browser');
 await mkdir(out, { recursive: true });
 const fixture = await productionFixture({
   port: 6743,

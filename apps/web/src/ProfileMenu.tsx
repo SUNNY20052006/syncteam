@@ -70,8 +70,7 @@ export function ProfileMenu({
       <button
         className="profile"
         ref={trigger}
-        aria-label={`Account menu for ${user.displayName}`}
-        title="Account menu"
+        title={`Account menu for ${user.displayName}`}
         aria-haspopup="menu"
         aria-expanded={open}
         aria-controls={open ? id : undefined}
@@ -86,10 +85,11 @@ export function ProfileMenu({
           setOpen(true);
         }}
       >
-        <span className="avatar" style={{ background: user.avatarColor }}>
+        <span className="avatar" aria-hidden="true" style={{ background: user.avatarColor }}>
           {user.displayName[0]}
         </span>
         <span>
+          <span className="sr-only">Account menu for </span>
           <strong>{user.displayName}</strong>
           <small>Your personal workspace</small>
         </span>
@@ -97,69 +97,72 @@ export function ProfileMenu({
       </button>
       {open &&
         createPortal(
-          <div
-            className="profile-actions"
-            role="menu"
-            aria-label="Account menu"
-            id={id}
-            ref={menu}
-            onKeyDown={(event) => {
-              if (event.key === 'Tab') {
-                setOpen(false);
-                trigger.current?.focus({ preventScroll: true });
-                return;
-              }
-              if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return;
-              event.preventDefault();
-              const items = [
-                ...event.currentTarget.querySelectorAll<HTMLButtonElement>(
-                  '[role="menuitem"]:not(:disabled)',
-                ),
-              ];
-              const index = items.indexOf(document.activeElement as HTMLButtonElement);
-              const next =
-                event.key === 'Home'
-                  ? 0
-                  : event.key === 'End'
-                    ? items.length - 1
-                    : (index + (event.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length;
-              items[next]?.focus();
-            }}
-          >
-            <button
-              role="menuitem"
-              tabIndex={-1}
-              disabled={busy}
-              onClick={() => {
-                setOpen(false);
-                onAccount();
-              }}
-            >
-              <Settings size={18} /> Account settings
-            </button>
-            <button
-              role="menuitem"
-              tabIndex={-1}
-              disabled={busy}
-              onClick={async () => {
-                setBusy(true);
-                setError('');
-                try {
-                  await onLogout();
-                } catch (error) {
-                  setError(
-                    error instanceof Error
-                      ? error.message
-                      : 'Could not sign out. Please try again.',
-                  );
-                  setBusy(false);
+          <nav aria-label="Account actions">
+            <div
+              className="profile-actions"
+              role="menu"
+              aria-label="Account menu"
+              id={id}
+              ref={menu}
+              onKeyDown={(event) => {
+                if (event.key === 'Tab') {
+                  setOpen(false);
+                  trigger.current?.focus({ preventScroll: true });
+                  return;
                 }
+                if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return;
+                event.preventDefault();
+                const items = [
+                  ...event.currentTarget.querySelectorAll<HTMLButtonElement>(
+                    '[role="menuitem"]:not(:disabled)',
+                  ),
+                ];
+                const index = items.indexOf(document.activeElement as HTMLButtonElement);
+                const next =
+                  event.key === 'Home'
+                    ? 0
+                    : event.key === 'End'
+                      ? items.length - 1
+                      : (index + (event.key === 'ArrowDown' ? 1 : -1) + items.length) %
+                        items.length;
+                items[next]?.focus();
               }}
             >
-              {busy ? <Loader2 size={18} className="spin" /> : <LogOut size={18} />} Sign out
-            </button>
-            {error && <p role="alert">{error}</p>}
-          </div>,
+              <button
+                role="menuitem"
+                tabIndex={-1}
+                disabled={busy}
+                onClick={() => {
+                  setOpen(false);
+                  onAccount();
+                }}
+              >
+                <Settings size={18} /> Account settings
+              </button>
+              <button
+                role="menuitem"
+                tabIndex={-1}
+                disabled={busy}
+                onClick={async () => {
+                  setBusy(true);
+                  setError('');
+                  try {
+                    await onLogout();
+                  } catch (error) {
+                    setError(
+                      error instanceof Error
+                        ? error.message
+                        : 'Could not sign out. Please try again.',
+                    );
+                    setBusy(false);
+                  }
+                }}
+              >
+                {busy ? <Loader2 size={18} className="spin" /> : <LogOut size={18} />} Sign out
+              </button>
+              {error && <p role="alert">{error}</p>}
+            </div>
+          </nav>,
           document.body,
         )}
     </div>

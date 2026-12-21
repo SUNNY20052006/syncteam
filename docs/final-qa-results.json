@@ -1,0 +1,1090 @@
+{
+  "reviewedAt": "2026-12-21T09:34:04.945Z",
+  "status": "Final functional checks passed within the documented profiles; deployment inputs and remaining measured limitations are described in the report.",
+  "scope": "Local production HTTPS on Windows, Node 22.23.4, Intel i5-1235U/12 logical CPUs. No hosted CPU/RAM quota, public Internet latency or physical device certification. Low-rate offline soak ran in a separate fixture during the earlier sequential performance phase.",
+  "unit": {
+    "files": 18,
+    "passed": 154,
+    "coverage": {
+      "lines": {
+        "total": 3074,
+        "covered": 2584,
+        "skipped": 0,
+        "pct": 84.05
+      },
+      "statements": {
+        "total": 3432,
+        "covered": 2792,
+        "skipped": 0,
+        "pct": 81.35
+      },
+      "functions": {
+        "total": 599,
+        "covered": 487,
+        "skipped": 0,
+        "pct": 81.3
+      },
+      "branches": {
+        "total": 2311,
+        "covered": 1695,
+        "skipped": 0,
+        "pct": 73.34
+      },
+      "branchesTrue": {
+        "total": 0,
+        "covered": 0,
+        "skipped": 0,
+        "pct": 100
+      }
+    },
+    "randomizedConvergenceRuns": 10000,
+    "startupCases": 5
+  },
+  "dependencyAudit": {
+    "production": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 0,
+      "critical": 0,
+      "total": 0
+    },
+    "all": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 0,
+      "critical": 0,
+      "total": 0
+    },
+    "cleanLockfileInstallPassed": true
+  },
+  "primaryBrowserSuites": [
+    {
+      "name": "followup",
+      "passed": true,
+      "checks": [
+        "Native structured clipboard transfers objects between independent tabs with fresh IDs",
+        "Native clipboard text and PNG images paste directly onto the canvas",
+        "Character-range bold, size and color sync, undo, reload and export as rich text",
+        "Alignment and distribution affect actual shared geometry and remain undoable",
+        "Whole-board PNG includes offscreen content and stays within its raster budget",
+        "Camera cache preserves live edits and exports, and refuses oversized raster allocations",
+        "Offline images and comments survive reload, then upload once and appear for a teammate",
+        "Offline comment deletion survives reload and does not resurrect after replay"
+      ]
+    },
+    {
+      "name": "p2",
+      "passed": true,
+      "checks": [
+        "A workspace groups multiple boards without granting access to unshared boards",
+        "An accountless guest joins by name, reloads, and receives live read-only edits",
+        "Layered auto-layout moves connected shapes as one undoable synced change",
+        "Highlighter and laser appear for teammates, expire, and leave no canvas objects",
+        "Minimap pans the canvas and follow mode tracks a teammate until stopped",
+        "Comment pins persist, appear for a guest, and can be deleted by the author",
+        "A teammate sees a temporary highlight when an offline edit arrives",
+        "PDF exports a full-board page and JSON imports geometry and embedded images",
+        "Board search, rename, archive, restore, and delete work across account sign-out and sign-in"
+      ]
+    },
+    {
+      "name": "smoke",
+      "passed": true,
+      "checks": [
+        "Account registration and dashboard",
+        "Invite acceptance and two-user presence",
+        "Canvas edit delivered to another browser",
+        "Offline refresh restores the app shell and unsynced IndexedDB edits",
+        "Offline editing and automatic reconnect convergence",
+        "Reload restores durable board",
+        "Revoked offline access rejects upload and preserves an exportable local copy",
+        "Mobile canvas layout and zero uncaught browser errors"
+      ]
+    },
+    {
+      "name": "home-invites",
+      "passed": true,
+      "checks": [
+        "Simplified homepage at desktop/320/390/768px; distinct sign-in/signup routes; signup opens an empty workspace and canvas creation remains inside it",
+        "Pre-signup email invitation persists across reload; accepting grants access and joins the real collaborative canvas",
+        "Mint invitation controls keep the dashboard label and use only the bell in canvas; both panels omit the eyebrow and refresh footer, including phone layouts",
+        "New invitations pop up automatically while editing another canvas, and decline removes them without granting access",
+        "Owner cancellation clears the recipient badge; no uncaught browser errors"
+      ]
+    },
+    {
+      "name": "home-preview",
+      "passed": true,
+      "checks": [
+        "Select and move a shape at 90% page scale; connected arrows follow",
+        "Resizing changes actual dimensions; all four corners work; all six existing objects are selectable",
+        "Keyboard move/resize works; delete, typing and double-click cannot add/delete/edit text or change colors; no board writes",
+        "Dragging remains inside the preview; oversized shrink gestures stop at the minimum size",
+        "320–1895px layouts fit; product links work; closing CTA returns to the demo; reload resets preview edits",
+        "Both ribbons keep moving without a pause control, including reduced-motion mode; bottom preview caption removed",
+        "Native touch events select, drag and resize on the 390px mobile preview"
+      ]
+    },
+    {
+      "name": "admin",
+      "passed": true,
+      "checks": [
+        "Owner enrolls once and regular browsers cannot see a dashboard",
+        "A second browser cannot use the correct password, while the approved browser can sign back in",
+        "An invited email can enroll another browser as a view-only admin",
+        "Online counts come from signed-in users and duplicate canvas tabs count once",
+        "Two users on different canvases become collaborators only when they share a canvas"
+      ]
+    },
+    {
+      "name": "three-users",
+      "passed": true,
+      "checks": [
+        "Three separate accounts and isolated browser stores",
+        "Three editors join one real board and see three-person presence",
+        "Three rounds of overlapping rectangle, ellipse and pen drawing converge",
+        "Three simultaneous color changes reach every canvas",
+        "Three simultaneous object drags propagate to all users",
+        "Three people edit the same object in parallel without losing fields",
+        "Three users type concurrently into the same Y.Text label",
+        "All three cursors and selections are relayed live",
+        "One offline user reloads while two teammates keep editing, then all three merge",
+        "All three reload and recover identical saved canvases"
+      ]
+    },
+    {
+      "name": "p0",
+      "passed": true,
+      "checks": [
+        "Standalone backwards arrow renders its head, transforms, exports, syncs and reloads",
+        "Offscreen shapes, lines, free and attached arrows, and selected objects unmount during pan",
+        "Touch pinch zooms around its midpoint without drawing and single-finger pen still works",
+        "Owner changes an existing member to viewer and back while both stay on the board",
+        "Offline and online edits to the same stroke retain both choices and resolve for both clients",
+        "Cached board reopens during outage or throttling while the browser reports online",
+        "An explicit board denial does not restore stale cached edit access"
+      ]
+    },
+    {
+      "name": "p1-canvas",
+      "passed": true,
+      "checks": [
+        "The shape library auto-closes, and panels hide and return around a move or resize",
+        "Groups sync and reload, move as a unit, duplicate independently, and ungroup",
+        "Smart guides appear during a near alignment and snap the saved geometry",
+        "Teammates see editing separately from selection, and the label clears on finish",
+        "An automatic checkpoint previews and restores across two editors, with local undo"
+      ]
+    },
+    {
+      "name": "canvas-tools",
+      "passed": true,
+      "checks": [
+        "Grid visibility and snapping work independently for drawing, moving, and resizing",
+        "The Connect two nodes tool and its shortcut are removed",
+        "Every flowchart icon selects and draws its matching shape or edge",
+        "Text is immediately editable over a shape, on empty space, and by touch",
+        "Arrow previews both anchors, honors them over the grid, and follows either shape",
+        "A line snaps just outside anchor points and exports without an arrowhead",
+        "An attached arrow can be extended, detached, reattached and undone",
+        "A single-finger drag can connect two shapes"
+      ]
+    },
+    {
+      "name": "canvas-layers",
+      "passed": true,
+      "checks": [
+        "Three overlapping objects: backward crosses only the middle layer; forward restores it; actual pixels and two browsers agree",
+        "Forward takes two clicks to cross two layers; each click has its own undo/redo step",
+        "Boundary clicks keep the current stack; repeated backward clicks move one layer at a time",
+        "Multiple selected objects preserve their relative order while crossing adjacent unselected layers",
+        "Exported order and durable reload retain exactly the same stack on both accounts"
+      ]
+    },
+    {
+      "name": "dashboard",
+      "passed": true,
+      "checks": [
+        "Sign-in/sign-up home controls and browser Back reverse to the landing page; Forward reopens the form",
+        "Reduced motion keeps auth entry and home-return navigation immediate",
+        "One featured template and two alternatives precede Your canvases; one top-right New canvas action, warm workspace and unchanged paper sidebar",
+        "The avatar opens an account menu without logout; keyboard focus, arrows, Home, Escape, Tab and Account settings work",
+        "Canvas back button moves the canvas right and dashboard in from the left at the same 420-ms timing",
+        "Saved-canvas cards retain their 90% scale",
+        "Saved titles render at 15.75px, metadata at 12.6px and search at 14px; blank covers are shallower than drawing previews",
+        "Fourteen saved canvases fill six, six and two slots across three pages, newest first; blank creation stays in the heading",
+        "Two real adjacent cards peek through faded edges on the first/middle/last pages; the scrollbar is hidden while arrow paging remains exact",
+        "Vertical wheel input scrolls the document in both directions without moving the shelf; horizontal trackpad wheel, mouse drag and keyboard navigation remain continuous",
+        "Canvas options receive focus on keyboard opening; Tab, Shift+Tab, arrows, Home/End, Escape and outside focus preserve navigation and dismiss correctly",
+        "Search resets paging without rotating templates; empty results offer Clear search; portalled menus rename/archive/unarchive through real APIs",
+        "All three spotlight variants rotate with their own pun and foreground peek; both side templates lift subtly while all artwork stays inside their cards",
+        "Desktop/tablet/phone layouts show at most two readable rows, with no document-wide horizontal overflow",
+        "Desktop/tablet card columns align with the heading and template; muted page counts sit left of the arrows and update for arrow, continuous and keyboard scrolling, filtering and responsive page sizes",
+        "A native Chromium touch swipe scrolls the phone carousel without opening a canvas",
+        "The SyncTeam logo performs the same reverse slide on the phone layout",
+        "Browser Back reverses the slide; browser Forward restores the incoming canvas direction",
+        "Browser Back during an unfinished opening leaves the dashboard visible and clears transition state",
+        "The top-right New canvas action opens an empty canvas; the new saved canvas is first and survives reload",
+        "Editing an older canvas durably moves it into the first saved-card slot, including after reload",
+        "Template creation and saved-card opening reuse the page slide; reduced motion suppresses slides and hover movement",
+        "Opening the profile never logs out; failed explicit logout remains retryable, and successful retry revokes the session and protects private routes"
+      ]
+    },
+    {
+      "name": "dashboard-templates",
+      "passed": true,
+      "checks": [
+        "Brainstorm creates distinct editable objects, journals and reloads without duplicate seeding, creates a thumbnail, and advances the next dashboard spotlight",
+        "Flowchart creates distinct editable objects, journals and reloads without duplicate seeding, creates a thumbnail, and advances the next dashboard spotlight",
+        "Sprint planning creates distinct editable objects, journals and reloads without duplicate seeding, creates a thumbnail, and advances the next dashboard spotlight",
+        "Browser Back, reload and subsequent password sign-in each advance exactly once using the same account’s saved rotation"
+      ]
+    },
+    {
+      "name": "canvas-fixes",
+      "passed": true,
+      "checks": [
+        "Line drag, resize, undo/redo and reload persist and synchronize",
+        "Line rotation is saved as actual endpoints and survives reload",
+        "Horizontal, vertical, and backward lines can resize and move",
+        "Pen resizing scales every point, matches rendered pixels, and persists",
+        "Saved connector bold/italic and left/right alignment visibly render and sync",
+        "SVG preserves specialized paths, curves, labels, opacity and measured wrapping",
+        "Fit includes actual backward-line and rotated-shape pixels"
+      ]
+    },
+    {
+      "name": "canvas-assets",
+      "passed": true,
+      "checks": [
+        "New arrows and lines support elbow and curved routing before and after drawing",
+        "Image picker places a real image that moves, syncs, and embeds in SVG",
+        "An offline image reload works and a newly drawn edge detaches from a deleted shape on reconnect",
+        "Dashboard thumbnail renders saved shapes and images from the current canvas",
+        "Pasting an image to another board creates its own stored asset",
+        "PNG and WebP uploads keep transparent pixels on the canvas"
+      ]
+    },
+    {
+      "name": "canvas-audit",
+      "passed": true,
+      "checks": [
+        "Rectangle preset/custom fill and stroke visibly render",
+        "Color undo/redo restores just the color change",
+        "Shape label color is independent of fill",
+        "Text color changes visibly, during editing, and in SVG",
+        "Sticky note uses chosen fill when created and recolored",
+        "Pen palette changes the visible stroke, not an unused fill",
+        "Multi-selection applies the visible color to each kind",
+        "Colors synchronize to another user and survive reload",
+        "Offline color edits reconnect and persist",
+        "Mobile style controls change the selected color",
+        "Draw Rectangle",
+        "Draw Ellipse",
+        "Draw Decision",
+        "Draw Rounded",
+        "Draw Start / end",
+        "Draw Input / output",
+        "Draw Database",
+        "Draw Document",
+        "Draw Triangle",
+        "Draw Line",
+        "Object eraser removes a shape",
+        "Move, resize, and rotate a shape",
+        "Shift multi-select and move",
+        "Marquee selection",
+        "Duplicate, copy/paste, and delete shortcuts",
+        "Bring forward and send backward move exactly one layer",
+        "Thickness and opacity",
+        "Text label editing, size, bold, italic, and alignment",
+        "Snap to grid when creating and moving shapes",
+        "Zoom buttons, wheel zoom, hand pan, space pan, fit",
+        "Arrow attachment, anchors, and stroke color",
+        "Connectors follow moved nodes and detach when deleted",
+        "Line can be moved by dragging",
+        "Pen resizing scales the visible stroke",
+        "SVG preserves database silhouettes",
+        "SVG includes arrow labels and opacity",
+        "PNG and JSON export produce usable files"
+      ]
+    },
+    {
+      "name": "canvas-edge-audit",
+      "passed": true,
+      "checks": [
+        "Choosing a drawing tool edits its default color without recoloring the old selection",
+        "Multiple selected shapes resize and rotate",
+        "Larger standalone text remains visible after changing font size",
+        "Line resize changes saved endpoints",
+        "Fit to content includes lines drawn backwards",
+        "Arrow label bold/italic changes rendered text",
+        "Arrow label editing opens over the label",
+        "Copy and paste across canvases in one tab",
+        "Viewer cannot change canvas colors",
+        "Keyboard shortcut help opens and closes"
+      ]
+    }
+  ],
+  "distributedBrowserSuites": [
+    {
+      "name": "three-users",
+      "passed": true,
+      "checks": [
+        "Three separate accounts and isolated browser stores",
+        "Three editors join one real board and see three-person presence",
+        "Three rounds of overlapping rectangle, ellipse and pen drawing converge",
+        "Three simultaneous color changes reach every canvas",
+        "Three simultaneous object drags propagate to all users",
+        "Three people edit the same object in parallel without losing fields",
+        "Three users type concurrently into the same Y.Text label",
+        "All three cursors and selections are relayed live",
+        "One offline user reloads while two teammates keep editing, then all three merge",
+        "All three reload and recover identical saved canvases"
+      ]
+    },
+    {
+      "name": "p2",
+      "passed": true,
+      "checks": [
+        "A workspace groups multiple boards without granting access to unshared boards",
+        "An accountless guest joins by name, reloads, and receives live read-only edits",
+        "Layered auto-layout moves connected shapes as one undoable synced change",
+        "Highlighter and laser appear for teammates, expire, and leave no canvas objects",
+        "Minimap pans the canvas and follow mode tracks a teammate until stopped",
+        "Comment pins persist, appear for a guest, and can be deleted by the author",
+        "A teammate sees a temporary highlight when an offline edit arrives",
+        "PDF exports a full-board page and JSON imports geometry and embedded images",
+        "Board search, rename, archive, restore, and delete work across account sign-out and sign-in"
+      ]
+    },
+    {
+      "name": "admin",
+      "passed": true,
+      "checks": [
+        "Owner enrolls once and regular browsers cannot see a dashboard",
+        "A second browser cannot use the correct password, while the approved browser can sign back in",
+        "An invited email can enroll another browser as a view-only admin",
+        "Online counts come from signed-in users and duplicate canvas tabs count once",
+        "Two users on different canvases become collaborators only when they share a canvas"
+      ]
+    }
+  ],
+  "releaseSmoke": [
+    {
+      "name": "home-preview",
+      "passed": true,
+      "checks": [
+        "Select and move a shape at 90% page scale; connected arrows follow",
+        "Resizing changes actual dimensions; all four corners work; all six existing objects are selectable",
+        "Keyboard move/resize works; delete, typing and double-click cannot add/delete/edit text or change colors; no board writes",
+        "Dragging remains inside the preview; oversized shrink gestures stop at the minimum size",
+        "320–1895px layouts fit; product links work; closing CTA returns to the demo; reload resets preview edits",
+        "Both ribbons keep moving without a pause control, including reduced-motion mode; bottom preview caption removed",
+        "Native touch events select, drag and resize on the 390px mobile preview"
+      ]
+    },
+    {
+      "name": "smoke",
+      "passed": true,
+      "checks": [
+        "Account registration and dashboard",
+        "Invite acceptance and two-user presence",
+        "Canvas edit delivered to another browser",
+        "Offline refresh restores the app shell and unsynced IndexedDB edits",
+        "Offline editing and automatic reconnect convergence",
+        "Reload restores durable board",
+        "Revoked offline access rejects upload and preserves an exportable local copy",
+        "Mobile canvas layout and zero uncaught browser errors"
+      ]
+    }
+  ],
+  "dashboard": {
+    "chromium": [
+      {
+        "name": "dashboard",
+        "passed": true,
+        "checks": [
+          "Sign-in/sign-up home controls and browser Back reverse to the landing page; Forward reopens the form",
+          "Reduced motion keeps auth entry and home-return navigation immediate",
+          "One featured template and two alternatives precede Your canvases; one top-right New canvas action, warm workspace and unchanged paper sidebar",
+          "The avatar opens an account menu without logout; keyboard focus, arrows, Home, Escape, Tab and Account settings work",
+          "Canvas back button moves the canvas right and dashboard in from the left at the same 420-ms timing",
+          "Saved-canvas cards retain their 90% scale",
+          "Saved titles render at 15.75px, metadata at 12.6px and search at 14px; blank covers are shallower than drawing previews",
+          "Fourteen saved canvases fill six, six and two slots across three pages, newest first; blank creation stays in the heading",
+          "Two real adjacent cards peek through faded edges on the first/middle/last pages; the scrollbar is hidden while arrow paging remains exact",
+          "Vertical wheel input scrolls the document in both directions without moving the shelf; horizontal trackpad wheel, mouse drag and keyboard navigation remain continuous",
+          "Canvas options receive focus on keyboard opening; Tab, Shift+Tab, arrows, Home/End, Escape and outside focus preserve navigation and dismiss correctly",
+          "Search resets paging without rotating templates; empty results offer Clear search; portalled menus rename/archive/unarchive through real APIs",
+          "All three spotlight variants rotate with their own pun and foreground peek; both side templates lift subtly while all artwork stays inside their cards",
+          "Desktop/tablet/phone layouts show at most two readable rows, with no document-wide horizontal overflow",
+          "Desktop/tablet card columns align with the heading and template; muted page counts sit left of the arrows and update for arrow, continuous and keyboard scrolling, filtering and responsive page sizes",
+          "A native Chromium touch swipe scrolls the phone carousel without opening a canvas",
+          "The SyncTeam logo performs the same reverse slide on the phone layout",
+          "Browser Back reverses the slide; browser Forward restores the incoming canvas direction",
+          "Browser Back during an unfinished opening leaves the dashboard visible and clears transition state",
+          "The top-right New canvas action opens an empty canvas; the new saved canvas is first and survives reload",
+          "Editing an older canvas durably moves it into the first saved-card slot, including after reload",
+          "Template creation and saved-card opening reuse the page slide; reduced motion suppresses slides and hover movement",
+          "Opening the profile never logs out; failed explicit logout remains retryable, and successful retry revokes the session and protects private routes"
+        ]
+      }
+    ],
+    "firefox": [
+      {
+        "name": "dashboard",
+        "passed": true,
+        "checks": [
+          "Sign-in/sign-up home controls and browser Back reverse to the landing page; Forward reopens the form",
+          "Reduced motion keeps auth entry and home-return navigation immediate",
+          "One featured template and two alternatives precede Your canvases; one top-right New canvas action, warm workspace and unchanged paper sidebar",
+          "The avatar opens an account menu without logout; keyboard focus, arrows, Home, Escape, Tab and Account settings work",
+          "Canvas back button moves the canvas right and dashboard in from the left at the same 420-ms timing",
+          "Saved-canvas cards retain their 90% scale",
+          "Saved titles render at 15.75px, metadata at 12.6px and search at 14px; blank covers are shallower than drawing previews",
+          "Fourteen saved canvases fill six, six and two slots across three pages, newest first; blank creation stays in the heading",
+          "Two real adjacent cards peek through faded edges on the first/middle/last pages; the scrollbar is hidden while arrow paging remains exact",
+          "Vertical wheel input scrolls the document in both directions without moving the shelf; horizontal trackpad wheel, mouse drag and keyboard navigation remain continuous",
+          "Canvas options receive focus on keyboard opening; Tab, Shift+Tab, arrows, Home/End, Escape and outside focus preserve navigation and dismiss correctly",
+          "Search resets paging without rotating templates; empty results offer Clear search; portalled menus rename/archive/unarchive through real APIs",
+          "All three spotlight variants rotate with their own pun and foreground peek; both side templates lift subtly while all artwork stays inside their cards",
+          "Desktop/tablet/phone layouts show at most two readable rows, with no document-wide horizontal overflow",
+          "Desktop/tablet card columns align with the heading and template; muted page counts sit left of the arrows and update for arrow, continuous and keyboard scrolling, filtering and responsive page sizes",
+          "The SyncTeam logo performs the same reverse slide on the phone layout",
+          "Browser Back reverses the slide; browser Forward restores the incoming canvas direction",
+          "Browser Back during an unfinished opening leaves the dashboard visible and clears transition state",
+          "The top-right New canvas action opens an empty canvas; the new saved canvas is first and survives reload",
+          "Editing an older canvas durably moves it into the first saved-card slot, including after reload",
+          "Template creation and saved-card opening reuse the page slide; reduced motion suppresses slides and hover movement",
+          "Opening the profile never logs out; failed explicit logout remains retryable, and successful retry revokes the session and protects private routes"
+        ]
+      }
+    ],
+    "webkit": [
+      {
+        "name": "dashboard",
+        "passed": true,
+        "checks": [
+          "Sign-in/sign-up home controls and browser Back reverse to the landing page; Forward reopens the form",
+          "Reduced motion keeps auth entry and home-return navigation immediate",
+          "One featured template and two alternatives precede Your canvases; one top-right New canvas action, warm workspace and unchanged paper sidebar",
+          "The avatar opens an account menu without logout; keyboard focus, arrows, Home, Escape, Tab and Account settings work",
+          "Canvas back button moves the canvas right and dashboard in from the left at the same 420-ms timing",
+          "Saved-canvas cards retain their 90% scale",
+          "Saved titles render at 15.75px, metadata at 12.6px and search at 14px; blank covers are shallower than drawing previews",
+          "Fourteen saved canvases fill six, six and two slots across three pages, newest first; blank creation stays in the heading",
+          "Two real adjacent cards peek through faded edges on the first/middle/last pages; the scrollbar is hidden while arrow paging remains exact",
+          "Vertical wheel input scrolls the document in both directions without moving the shelf; horizontal trackpad wheel, mouse drag and keyboard navigation remain continuous",
+          "Canvas options receive focus on keyboard opening; Tab, Shift+Tab, arrows, Home/End, Escape and outside focus preserve navigation and dismiss correctly",
+          "Search resets paging without rotating templates; empty results offer Clear search; portalled menus rename/archive/unarchive through real APIs",
+          "All three spotlight variants rotate with their own pun and foreground peek; both side templates lift subtly while all artwork stays inside their cards",
+          "Desktop/tablet/phone layouts show at most two readable rows, with no document-wide horizontal overflow",
+          "Desktop/tablet card columns align with the heading and template; muted page counts sit left of the arrows and update for arrow, continuous and keyboard scrolling, filtering and responsive page sizes",
+          "The SyncTeam logo performs the same reverse slide on the phone layout",
+          "Browser Back reverses the slide; browser Forward restores the incoming canvas direction",
+          "Browser Back during an unfinished opening leaves the dashboard visible and clears transition state",
+          "The top-right New canvas action opens an empty canvas; the new saved canvas is first and survives reload",
+          "Editing an older canvas durably moves it into the first saved-card slot, including after reload",
+          "Template creation and saved-card opening reuse the page slide; reduced motion suppresses slides and hover movement",
+          "Opening the profile never logs out; failed explicit logout remains retryable, and successful retry revokes the session and protects private routes"
+        ]
+      }
+    ]
+  },
+  "compatibility": {
+    "passed": true,
+    "engines": [
+      {
+        "engine": "chromium",
+        "passed": true,
+        "reloadRounds": 5,
+        "checks": [
+          "Signup, secure cookie session and dashboard",
+          "Account menu label, keyboard navigation and focus restoration",
+          "Canvas pointer drawing and durable sync",
+          "Text placed directly over a shape",
+          "Local undo and redo",
+          "Session and document reload",
+          "Modal focus, Tab/Shift+Tab, background isolation, shortcuts and Escape",
+          "SVG download"
+        ],
+        "errors": [],
+        "networkFailures": []
+      },
+      {
+        "engine": "firefox",
+        "passed": true,
+        "reloadRounds": 5,
+        "checks": [
+          "Signup, secure cookie session and dashboard",
+          "Account menu label, keyboard navigation and focus restoration",
+          "Canvas pointer drawing and durable sync",
+          "Text placed directly over a shape",
+          "Local undo and redo",
+          "Session and document reload",
+          "Modal focus, Tab/Shift+Tab, background isolation, shortcuts and Escape",
+          "SVG download"
+        ],
+        "errors": [],
+        "networkFailures": []
+      },
+      {
+        "engine": "webkit",
+        "passed": true,
+        "reloadRounds": 5,
+        "checks": [
+          "Signup, secure cookie session and dashboard",
+          "Account menu label, keyboard navigation and focus restoration",
+          "Canvas pointer drawing and durable sync",
+          "Text placed directly over a shape",
+          "Local undo and redo",
+          "Session and document reload",
+          "Modal focus, Tab/Shift+Tab, background isolation, shortcuts and Escape",
+          "SVG download"
+        ],
+        "errors": [],
+        "networkFailures": []
+      }
+    ]
+  },
+  "additionalBrowserChecks": {
+    "account": {
+      "passed": true,
+      "checks": [
+        "Required verification creates no authenticated session",
+        "Reload and direct dashboard navigation cannot bypass pending verification",
+        "Warm offline shell reload retains the visible code-entry form",
+        "Correct password still requires a code for an unverified account",
+        "Wrong codes fail and a real cooldown-protected resend replaces the previous code",
+        "Emailed code completes unverified sign-in and opens the dashboard automatically",
+        "Verified account signs in using secure HttpOnly cookies",
+        "Forgot password opens a code box; wrong codes fail and a valid reset signs in automatically",
+        "Password recovery revokes old sessions and rejects the old password",
+        "Password reset proof cannot be replayed",
+        "Verification preserves the requested create-canvas destination",
+        "Standalone resend page accepts the emailed code and password in another browser"
+      ],
+      "errors": [],
+      "scope": "Real browser + one compact production host + secure loopback SMTP. No external email provider or OAuth provider account used."
+    },
+    "account-distributed": {
+      "passed": true,
+      "checks": [
+        "Required verification creates no authenticated session",
+        "Reload and direct dashboard navigation cannot bypass pending verification",
+        "Warm offline shell reload retains the visible code-entry form",
+        "Correct password still requires a code for an unverified account",
+        "Wrong codes fail and a real cooldown-protected resend replaces the previous code",
+        "Emailed code completes unverified sign-in and opens the dashboard automatically",
+        "Verified account signs in using secure HttpOnly cookies",
+        "Forgot password opens a code box; wrong codes fail and a valid reset signs in automatically",
+        "Password recovery revokes old sessions and rejects the old password",
+        "Password reset proof cannot be replayed",
+        "Verification preserves the requested create-canvas destination",
+        "Standalone resend page accepts the emailed code and password in another browser"
+      ],
+      "errors": [],
+      "scope": "Real browser + two production API replicas + secure loopback SMTP. No external email provider or OAuth provider account used."
+    },
+    "oauth": {
+      "passed": true,
+      "checks": [
+        "Google: matching email requires explicit linking; a real password session creates and saves an existing canvas",
+        "Google: cancelled linking returns to Account settings without a false linked state",
+        "Google: MongoDB stores the existing user mapping; linked controls are gray, disabled and use identical pixel icons on desktop and phone, including reload",
+        "Google: connection-load failures fail closed and retry restores authoritative linked state",
+        "Google: after server restart, provider login restores the same user ID, owned canvas and saved drawing with secure cookies; no duplicate user",
+        "Google: original password login remains valid and opens the same saved canvas",
+        "Google: provider cancellation returns a usable sign-in error",
+        "GitHub: matching email requires explicit linking; a real password session creates and saves an existing canvas",
+        "GitHub: cancelled linking returns to Account settings without a false linked state",
+        "GitHub: MongoDB stores the existing user mapping; linked controls are gray, disabled and use identical pixel icons on desktop and phone, including reload",
+        "GitHub: connection-load failures fail closed and retry restores authoritative linked state",
+        "GitHub: after server restart, provider login restores the same user ID, owned canvas and saved drawing with secure cookies; no duplicate user",
+        "GitHub: original password login remains valid and opens the same saved canvas",
+        "GitHub: provider cancellation returns a usable sign-in error"
+      ],
+      "errors": [],
+      "scope": "Real browser, HTTPS compact host, cookie sessions and MongoDB. Provider authorization pages and token/profile responses are isolated mocks; no real Google/GitHub account or email is contacted."
+    },
+    "comments": {
+      "passed": true,
+      "checks": [
+        "Six additions and six deletions appeared for both editor and viewer in under one second through WebSocket invalidation",
+        "A viewer receives live comments but cannot create them",
+        "An idle eight-second interval caused no periodic comment REST requests",
+        "A reconnecting viewer refreshes comments missed during disconnection"
+      ],
+      "errors": [],
+      "scope": "Three real browser sessions on local production HTTPS: owner, editor and viewer. Measures REST-request start to receiving Konva scene draw on the same workstation clock; 60-second server recovery polling excludes it from the immediate-delivery checks."
+    },
+    "image-cleanup": {
+      "passed": true,
+      "checks": [
+        "The automatic maintenance job collected a 40-day abandoned upload transactionally and reclaimed its payload quota",
+        "A collected image ID still rejects different content",
+        "The original cached bytes remain usable for placement while offline",
+        "Reconnect restores the exact cached payload through the immutable upload outbox and charges it once",
+        "The recovered image and canvas survive a fresh reload"
+      ],
+      "errors": [],
+      "scope": "Real production HTTPS browser and MongoDB. An abandoned, never-published upload is aged 40 days in an isolated database; the original browser later places its cached image offline and recovers it on reconnect."
+    },
+    "monitoring": {
+      "passed": true,
+      "checks": [
+        "Prometheus rules and Alertmanager configuration pass their native validators",
+        "Prometheus scrapes real durable-edit metrics from the SyncTeam coordinator",
+        "Grafana provisions the 12-panel dashboard and rejects unauthenticated dashboard access",
+        "The provisioned data source connects and every dashboard query executes",
+        "Alertmanager delivers a real notification to the loopback test receiver",
+        "A firing Prometheus rule reaches Alertmanager and the loopback webhook"
+      ],
+      "errors": []
+    }
+  },
+  "accessibility": {
+    "passed": true,
+    "tool": "axe-core 4.14.1",
+    "states": 45,
+    "violations": 0,
+    "positiveHorizontalOverflowStates": 0,
+    "names": [
+      "home-1440",
+      "signin-1440",
+      "signup-1440",
+      "verify-email-1440",
+      "resend-verification-1440",
+      "forgot-password-1440",
+      "reset-password-1440",
+      "admin-1440",
+      "admin-setup-1440",
+      "admin-accept-1440",
+      "home-390",
+      "signin-390",
+      "signup-390",
+      "verify-email-390",
+      "resend-verification-390",
+      "forgot-password-390",
+      "reset-password-390",
+      "admin-390",
+      "admin-setup-390",
+      "admin-accept-390",
+      "dashboard-empty",
+      "account-menu",
+      "invitations-dashboard",
+      "account-desktop",
+      "account-mobile",
+      "create-canvas",
+      "canvas-empty",
+      "canvas-selected",
+      "invitations-canvas",
+      "more-tools",
+      "shape-library",
+      "export-menu",
+      "history-dialog",
+      "keyboard-dialog",
+      "share-dialog",
+      "guest-join",
+      "guest-canvas",
+      "dashboard-saved",
+      "canvas-options",
+      "rename-dialog",
+      "delete-dialog",
+      "new-workspace-dialog",
+      "dashboard-mobile",
+      "admin-owner-desktop",
+      "admin-owner-mobile"
+    ]
+  },
+  "offlineHour": {
+    "passed": true,
+    "fullHour": true,
+    "operations": 5000,
+    "offlineElapsedMs": 3600214.4433,
+    "reloadCheckpoints": 9,
+    "reconnectToRemoteDrawMs": 312.382500000298,
+    "finalObjects": 10,
+    "errors": []
+  },
+  "capacity": {
+    "passed": true,
+    "limits": {
+      "loadedRooms": 4,
+      "sockets": 16
+    },
+    "checks": [
+      "Four loaded canvases are admitted; the fifth receives a capacity refusal",
+      "A browser can keep editing while capacity is busy and automatically journals its local work after an idle slot is reclaimed",
+      "Sixteen sockets are admitted, including repeated tabs; the seventeenth is refused",
+      "Existing editors retain durable writes at capacity; releasing a socket admits a replacement with both saved objects"
+    ],
+    "roomReleaseToRecoveryMs": 62263.630600000004,
+    "roomRefusal": {
+      "errors": ["Unexpected server response: 503"],
+      "closeCode": 1006
+    },
+    "socketRefusal": {
+      "errors": ["Unexpected server response: 503"],
+      "closeCode": 1006
+    }
+  },
+  "performance": {
+    "sustainedThreeUsers": {
+      "durationSeconds": 900,
+      "editors": 3,
+      "objects": 200,
+      "rate": 6,
+      "offered": 5400,
+      "missing": 0,
+      "latency": {
+        "samples": 10800,
+        "meanMs": 243.05950896086517,
+        "p50Ms": 247.353515625,
+        "p95Ms": 343.250244140625,
+        "p99Ms": 355.896240234375,
+        "maxMs": 397.749755859375
+      },
+      "gates": {
+        "subsecond": true,
+        "engineeringTarget": true,
+        "cpu": true,
+        "memory": true,
+        "database": true,
+        "complete": true
+      },
+      "averageCpuCores": 0.07509800076860312,
+      "peakApplicationRssMiB": 175.61328125,
+      "databaseUnitsPerSecond": 34.6076037589054,
+      "operational": {
+        "enabled": true,
+        "attempted": 12,
+        "completed": 12,
+        "scope": "Password login and encrypted password-reset email outbox; HTTPS provider response mocked in the isolated child host. No external email is sent."
+      },
+      "durableReplayAndRestart": true,
+      "clockUncertaintyMs": 0.7999267578125
+    },
+    "loads": {
+      "compact": {
+        "profile": "compact: up to 4 loaded boards and 15 total sockets including the 3 focal editors",
+        "trials": [
+          {
+            "condition": {
+              "name": "light",
+              "boards": 1,
+              "users": 4,
+              "offeredUpdatesPerSecond": 2,
+              "burstEveryRounds": 0
+            },
+            "complete": true
+          },
+          {
+            "condition": {
+              "name": "moderate",
+              "boards": 2,
+              "users": 8,
+              "offeredUpdatesPerSecond": 8,
+              "burstEveryRounds": 0
+            },
+            "complete": true
+          },
+          {
+            "condition": {
+              "name": "heavy",
+              "boards": 3,
+              "users": 12,
+              "offeredUpdatesPerSecond": 20,
+              "burstEveryRounds": 5
+            },
+            "complete": true
+          }
+        ],
+        "summary": [
+          {
+            "condition": "light",
+            "observations": 240,
+            "missing": 0,
+            "latency": {
+              "samples": 240,
+              "meanMs": 475.04498901367185,
+              "p50Ms": 402.999755859375,
+              "p95Ms": 659.80029296875,
+              "p99Ms": 671.7001953125,
+              "minMs": 313.5,
+              "maxMs": 680.400146484375
+            },
+            "subsecondP95": true,
+            "errors": []
+          },
+          {
+            "condition": "moderate",
+            "observations": 240,
+            "missing": 0,
+            "latency": {
+              "samples": 240,
+              "meanMs": 477.1187377929688,
+              "p50Ms": 428.60009765625,
+              "p95Ms": 635.899658203125,
+              "p99Ms": 684.100341796875,
+              "minMs": 319.5,
+              "maxMs": 698.7998046875
+            },
+            "subsecondP95": true,
+            "errors": []
+          },
+          {
+            "condition": "heavy",
+            "observations": 240,
+            "missing": 0,
+            "latency": {
+              "samples": 240,
+              "meanMs": 470.7070719401042,
+              "p50Ms": 377.89990234375,
+              "p95Ms": 652.89990234375,
+              "p99Ms": 688.400146484375,
+              "minMs": 313.800048828125,
+              "maxMs": 691.39990234375
+            },
+            "subsecondP95": true,
+            "errors": []
+          }
+        ]
+      },
+      "distributed": {
+        "profile": "distributed-size workloads",
+        "trials": [
+          {
+            "condition": {
+              "name": "moderate",
+              "boards": 25,
+              "users": 100,
+              "offeredUpdatesPerSecond": 25,
+              "burstEveryRounds": 0
+            },
+            "complete": true
+          },
+          {
+            "condition": {
+              "name": "heavy",
+              "boards": 100,
+              "users": 400,
+              "offeredUpdatesPerSecond": 100,
+              "burstEveryRounds": 5
+            },
+            "complete": true
+          }
+        ],
+        "summary": [
+          {
+            "condition": "moderate",
+            "observations": 240,
+            "missing": 0,
+            "latency": {
+              "samples": 240,
+              "meanMs": 97.9679189046224,
+              "p50Ms": 69.999755859375,
+              "p95Ms": 252.900146484375,
+              "p99Ms": 299.2998046875,
+              "minMs": 36.900146484375,
+              "maxMs": 299.800048828125
+            },
+            "subsecondP95": true,
+            "errors": []
+          },
+          {
+            "condition": "heavy",
+            "observations": 240,
+            "missing": 0,
+            "latency": {
+              "samples": 240,
+              "meanMs": 174.2987487792969,
+              "p50Ms": 118.199951171875,
+              "p95Ms": 560.199951171875,
+              "p99Ms": 734.400146484375,
+              "minMs": 42.900146484375,
+              "maxMs": 785.599853515625
+            },
+            "subsecondP95": true,
+            "errors": []
+          }
+        ]
+      }
+    },
+    "rendering": [
+      {
+        "objects": 2000,
+        "initialReadyMs": 2068.1456000000007,
+        "panDrawsPerSecond": 55.09099852434826,
+        "zoomDrawsPerSecond": 51.73255246461689,
+        "panInputEvents": 114,
+        "zoomInputEvents": 118
+      },
+      {
+        "objects": 10000,
+        "initialReadyMs": 3250.6018000000004,
+        "panDrawsPerSecond": 58.01091391702321,
+        "zoomDrawsPerSecond": 49.82171640523444,
+        "panInputEvents": 119,
+        "zoomInputEvents": 119
+      }
+    ],
+    "compactProtocol": {
+      "passed": true,
+      "checks": [
+        "All offered protocol edits acknowledged and converged with durable MongoDB replay",
+        "Hard process restart retained authenticated image retrieval and durable canvas objects without a persistent app disk"
+      ],
+      "peakApplicationRssMiB": 217.34375,
+      "imageStress": {
+        "width": 1000,
+        "height": 1000,
+        "encodedBytes": 4002288,
+        "uploadPeakRssMiB": 217.34375,
+        "restartPeakRssMiB": 150.29296875
+      },
+      "phases": [
+        {
+          "name": "Sustained protocol edits",
+          "editors": 3,
+          "objects": 500,
+          "durationSeconds": 180,
+          "rate": 6,
+          "offered": 1080,
+          "acknowledged": 1080,
+          "pendingAtEnd": 2,
+          "ackMeanMs": 193.99385046296308,
+          "ackP95Ms": 287.6929999999993,
+          "ackP99Ms": 294.53199999999924,
+          "averageCpuCores": 0.06535643163424362,
+          "databaseOperationUnitsPerSecond": 30.470453146061807
+        }
+      ]
+    },
+    "distributedBackend": {
+      "checks": [
+        "HTTPS public-hostname routing, secure cookies, origin enforcement, and private configuration",
+        "Images larger than 1 MB upload through Nginx and remain private across API replicas",
+        "Two ingress nodes route one canvas to a single coordinator, including Redis interruption",
+        "A killed sync server recovers acknowledged board content from MongoDB",
+        "Cold sync-node startup and durable editing work while Redis is unavailable",
+        "Malformed documents stay out of the journal and incomplete catch-up streams have a node-wide memory limit",
+        "Logout revokes access tokens and refresh cookies across both API replicas",
+        "Encrypted backups restore objects and image bytes while excluding reusable sessions",
+        "Authentication throttling is shared across replicas and ignores forged forwarding headers",
+        "100 boards and 400 sockets converge under an overlapping edit workload",
+        "A chunked 2000-object board loads and subsequent edits converge across nodes"
+      ],
+      "benchmark": {
+        "boards": 100,
+        "sockets": 400,
+        "editorsPerBoard": 4,
+        "overlappingEdits": 400,
+        "seconds": 1.474410100000001,
+        "applicationProcesses": {
+          "before": [
+            {
+              "service": "api-0",
+              "cpuSeconds": 3.781,
+              "residentBytes": 123420672,
+              "heapUsedBytes": 45058984
+            },
+            {
+              "service": "api-1",
+              "cpuSeconds": 3.891,
+              "residentBytes": 124936192,
+              "heapUsedBytes": 41455368
+            },
+            {
+              "service": "sync-0",
+              "cpuSeconds": 12.53,
+              "residentBytes": 160743424,
+              "heapUsedBytes": 50373784
+            },
+            {
+              "service": "sync-1",
+              "cpuSeconds": 12.484,
+              "residentBytes": 175280128,
+              "heapUsedBytes": 40419528
+            }
+          ],
+          "after": [
+            {
+              "service": "api-0",
+              "cpuSeconds": 3.813,
+              "residentBytes": 123912192,
+              "heapUsedBytes": 45534640
+            },
+            {
+              "service": "api-1",
+              "cpuSeconds": 3.891,
+              "residentBytes": 124944384,
+              "heapUsedBytes": 41937216
+            },
+            {
+              "service": "sync-0",
+              "cpuSeconds": 14.625,
+              "residentBytes": 169938944,
+              "heapUsedBytes": 46861200
+            },
+            {
+              "service": "sync-1",
+              "cpuSeconds": 14.578,
+              "residentBytes": 180232192,
+              "heapUsedBytes": 48898016
+            }
+          ],
+          "averageCpuCores": 2.862839857106239
+        },
+        "durableAckMs": {
+          "p50": 610.9366000000009,
+          "p95": 1002.3162000000011,
+          "p99": 1030.5529000000024
+        },
+        "errors": [],
+        "network": "TLS through Caddy and Nginx, two API and two sync processes, local replica set and loopback network"
+      },
+      "largeBoard": {
+        "objects": 2000,
+        "encodedBytes": 2517558,
+        "observedEditMs": [
+          209.6556999999957, 234.75920000000042, 140.00539999999455, 123.69839999999385,
+          127.19180000000051, 108.03399999999965, 109.08990000000631, 93.77980000000389,
+          128.13739999999962, 92.71989999999641
+        ],
+        "maximumObservedEditMs": 234.75920000000042,
+        "scope": "Two protocol clients through the HTTPS gateway, with 1024 text characters per object. Browser frame rate was not measured."
+      },
+      "failover": {
+        "killRequestToRecoveredContentMs": 5403.120700000003
+      },
+      "coldRedis": {
+        "bothNodesReadyMs": 1065.789499999999,
+        "retries": 12,
+        "startupToDurableRemoteEditMs": 5247.026099999999
+      }
+    }
+  },
+  "retainedFailedAttempts": [
+    {
+      "area": "Coverage migration",
+      "result": "All 151 original tests passed, but more accurate Vitest coverage exposed function coverage below the unchanged 80% threshold. Meaningful API and scheduled-cleanup tests were added; the final 154-test run passes."
+    },
+    {
+      "area": "Initial compact load setup",
+      "result": "A 100-background-connection workload exceeded the default 4-room/16-socket profile and timed out before producing latency samples. Capacity rejection/recovery was then verified explicitly. Bounded compact and larger distributed probes completed separately."
+    },
+    {
+      "area": "One parallel WebKit attempt",
+      "result": "Eight flow groups completed, but two fetch/access-control messages caused the strict check to fail. Root cause was not established. An isolated reproduction, 10-reload probe and final five-reload-per-engine run passed with no error filtering."
+    }
+  ],
+  "limits": [
+    "Compact defaults: four resident rooms, sixteen total sockets, four distinct editors per board, 64 MiB image budget. Releasing an idle room took about 62 seconds in the probe.",
+    "Original 150 ms P95 and uniform 60-fps goals were not established.",
+    "Pinned comments support posting/read/deletion; editing existing comments and threaded replies are not implemented.",
+    "Public host/origin, production email, live OAuth, provider networking/TLS, real devices, off-host backup delivery, external alerts and availability require deployment validation."
+  ]
+}

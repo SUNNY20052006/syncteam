@@ -1,5 +1,7 @@
 # Production hardening report
 
+The current [December 21 website verification](final-qa-2026-12-21.md) records the latest passing checks and remaining deployment boundaries. The compact Render + Atlas profile is an alternative to the distributed template described below; its defaults cap resident rooms at four, sockets at 16 and image payloads at 64 MiB. Tested local functionality does not establish public-host capacity or uniform 60-fps rendering.
+
 The deployment template targets a public HTTPS site with two API replicas, two sync replicas, private infrastructure, and persistent storage. The domain, hosting account, email provider, and optional cloud buckets are deployment inputs. No public website has been provisioned in this task.
 
 | Previous gap                               | Current implementation                                                                                                                                                                                                                                                                                                                             | Boundary                                                                                                                                                               |

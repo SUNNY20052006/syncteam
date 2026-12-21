@@ -413,7 +413,7 @@ function Auth({
     }
   }
   return (
-    <div className="auth-page auth-entry">
+    <main className="auth-page auth-entry">
       <div className="auth-story">
         <button className="auth-home-link" onClick={onHome} aria-label="Back to SyncTeam home">
           <Logo />
@@ -447,7 +447,9 @@ function Auth({
       <div className="auth-form-wrap">
         <div className="auth-form">
           <span className="mini-label">YOUR NEXT IDEA STARTS HERE</span>
-          <h2>{register ? 'Make space for more.' : 'Welcome back.'}</h2>
+          <h2 role="heading" aria-level={1}>
+            {register ? 'Make space for more.' : 'Welcome back.'}
+          </h2>
           <p>
             {register
               ? 'Create your account. Bring your people.'
@@ -507,7 +509,7 @@ function Auth({
           </p>
         </div>
       </div>
-    </div>
+    </main>
   );
 }
 function Invite({ token, onJoin }: { token: string; onJoin: (id: string) => void }) {
@@ -567,6 +569,15 @@ function Dashboard({
     [menu, setMenu] = useState<string | null>(null);
   const [workspaces, setWorkspaces] = useState<Workspace[]>([]);
   const [workspace, setWorkspace] = useState('all');
+  const [focusBoardId, focusBoard] = useState<string | null>(null);
+  useLayoutEffect(() => {
+    if (!focusBoardId) return;
+    const target =
+      document.getElementById(`board-options-trigger-${focusBoardId}`) ?? canvasArea.current;
+    target?.focus({ preventScroll: true });
+    focusBoard(null);
+  }, [focusBoardId]);
+  const lastMenuItem = useRef(false);
   useLayoutEffect(() => {
     if (!menu) return;
     const trigger = document.getElementById(`board-options-trigger-${menu}`);
@@ -594,6 +605,8 @@ function Dashboard({
       panel.style.top = `${Math.max(12, Math.min(top, innerHeight - height - 12))}px`;
     };
     position();
+    const controls = panel.querySelectorAll<HTMLElement>('button, select');
+    controls[lastMenuItem.current ? controls.length - 1 : 0]?.focus({ preventScroll: true });
     const dismissOutside = (event: PointerEvent) => {
       if (
         !(event.target instanceof Element) ||
@@ -603,16 +616,23 @@ function Dashboard({
     };
     const dismissWithEscape = (event: KeyboardEvent) => {
       if (event.key !== 'Escape') return;
+      event.preventDefault();
       setMenu(null);
-      document.getElementById(`board-options-trigger-${menu}`)?.focus();
+      trigger.focus({ preventScroll: true });
+    };
+    const dismissOnFocus = (event: FocusEvent) => {
+      if (!panel.contains(event.target as Node) && !trigger.contains(event.target as Node))
+        setMenu(null);
     };
     document.addEventListener('pointerdown', dismissOutside);
     document.addEventListener('keydown', dismissWithEscape);
+    document.addEventListener('focusin', dismissOnFocus);
     document.addEventListener('scroll', position, true);
     window.addEventListener('resize', position);
     return () => {
       document.removeEventListener('pointerdown', dismissOutside);
       document.removeEventListener('keydown', dismissWithEscape);
+      document.removeEventListener('focusin', dismissOnFocus);
       document.removeEventListener('scroll', position, true);
       window.removeEventListener('resize', position);
     };
@@ -664,6 +684,8 @@ function Dashboard({
       await load();
     } catch (error) {
       setError((error as Error).message);
+    } finally {
+      focusBoard(board.id);
     }
   }
   async function create(template: CanvasTemplate | 'blank' = 'blank') {
@@ -723,6 +745,8 @@ function Dashboard({
       await load();
     } catch (e) {
       setError((e as Error).message);
+    } finally {
+      focusBoard(board.id);
     }
   }
   const opened = readCache<string[]>(`syncteam-recent:${user.id}`) ?? [];
@@ -820,6 +844,7 @@ function Dashboard({
           <section
             className="boards-section"
             ref={canvasArea}
+            tabIndex={-1}
             data-focused={scrollRequest > 0 || undefined}
           >
             <div className="section-heading boards-heading">
@@ -946,7 +971,16 @@ function Dashboard({
                                 <button
                                   className="icon-button"
                                   id={`board-options-trigger-${board.id}`}
-                                  onClick={() => setMenu(menu === board.id ? null : board.id)}
+                                  onClick={() => {
+                                    lastMenuItem.current = false;
+                                    setMenu(menu === board.id ? null : board.id);
+                                  }}
+                                  onKeyDown={(event) => {
+                                    if (!['ArrowDown', 'ArrowUp'].includes(event.key)) return;
+                                    event.preventDefault();
+                                    lastMenuItem.current = event.key === 'ArrowUp';
+                                    setMenu(board.id);
+                                  }}
                                   aria-label={`Options for ${board.title}`}
                                   aria-expanded={menu === board.id}
                                   aria-controls={
@@ -960,8 +994,50 @@ function Dashboard({
                                     <div
                                       className="dropdown board-menu"
                                       id={`board-options-${board.id}`}
-                                      role="group"
+                                      role="region"
                                       aria-label={`Canvas options for ${board.title}`}
+                                      onKeyDown={(event) => {
+                                        const controls = [
+                                          ...event.currentTarget.querySelectorAll<HTMLElement>(
+                                            'button:not(:disabled), select:not(:disabled)',
+                                          ),
+                                        ];
+                                        const index = controls.indexOf(
+                                          document.activeElement as HTMLElement,
+                                        );
+                                        if (event.key === 'Tab') {
+                                          if (
+                                            event.shiftKey
+                                              ? index === 0
+                                              : index === controls.length - 1
+                                          ) {
+                                            setMenu(null);
+                                            document
+                                              .getElementById(`board-options-trigger-${board.id}`)
+                                              ?.focus({ preventScroll: true });
+                                          }
+                                          return;
+                                        }
+                                        if (
+                                          event.target instanceof HTMLSelectElement ||
+                                          !['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(
+                                            event.key,
+                                          )
+                                        )
+                                          return;
+                                        event.preventDefault();
+                                        event.stopPropagation();
+                                        const next =
+                                          event.key === 'Home'
+                                            ? 0
+                                            : event.key === 'End'
+                                              ? controls.length - 1
+                                              : (index +
+                                                  (event.key === 'ArrowDown' ? 1 : -1) +
+                                                  controls.length) %
+                                                controls.length;
+                                        controls[next]?.focus({ preventScroll: true });
+                                      }}
                                     >
                                       <div className="panel-scroll">
                                         <button onClick={() => action(board, 'rename')}>

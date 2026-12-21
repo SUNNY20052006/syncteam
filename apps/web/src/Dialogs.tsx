@@ -4,7 +4,6 @@ import {
   useContext,
   useEffect,
   useId,
-  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -12,6 +11,7 @@ import {
 } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
+import { useModal } from './use-modal';
 
 type Options = {
   title: string;
@@ -110,70 +110,15 @@ function AppDialog({
     cancel = useRef<HTMLButtonElement>(null);
   const titleId = useId(),
     descriptionId = useId();
-  useLayoutEffect(() => {
-    const root = document.getElementById('root');
-    const wasInert = root?.inert ?? false,
-      overflow = document.body.style.overflow;
-    if (root) root.inert = true;
-    document.body.style.overflow = 'hidden';
-    const viewport = window.visualViewport;
-    const fitViewport = () => {
-      const backdrop = panel.current?.parentElement;
-      if (!viewport || !backdrop || !panel.current) return;
-      Object.assign(backdrop.style, {
-        width: `${viewport.width}px`,
-        height: `${viewport.height}px`,
-        left: `${viewport.offsetLeft}px`,
-        top: `${viewport.offsetTop}px`,
-        bottom: 'auto',
-      });
-      panel.current.style.maxHeight = `${Math.max(1, viewport.height - 32)}px`;
-    };
-    fitViewport();
-    viewport?.addEventListener('resize', fitViewport);
-    viewport?.addEventListener('scroll', fitViewport);
-    if (request.kind === 'prompt') {
-      input.current?.focus({ preventScroll: true });
-      input.current?.select();
-    } else cancel.current?.focus({ preventScroll: true });
-    const keyboard = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        event.preventDefault();
-        event.stopPropagation();
-        finish(request.id, null);
-      } else if (event.key === 'Tab') {
-        const items = [
-          ...(panel.current?.querySelectorAll<HTMLElement>(
-            'button:not(:disabled), input:not(:disabled), [href]',
-          ) ?? []),
-        ].filter((e) => e.getClientRects().length);
-        const first = items[0],
-          last = items.at(-1);
-        if (
-          event.shiftKey &&
-          (document.activeElement === first || !panel.current?.contains(document.activeElement))
-        ) {
-          event.preventDefault();
-          last?.focus();
-        } else if (
-          !event.shiftKey &&
-          (document.activeElement === last || !panel.current?.contains(document.activeElement))
-        ) {
-          event.preventDefault();
-          first?.focus();
-        }
-      }
-    };
-    document.addEventListener('keydown', keyboard, true);
-    return () => {
-      document.removeEventListener('keydown', keyboard, true);
-      viewport?.removeEventListener('resize', fitViewport);
-      viewport?.removeEventListener('scroll', fitViewport);
-      document.body.style.overflow = overflow;
-      if (root) root.inert = wasInert;
-      if (request.returnFocus?.isConnected) request.returnFocus.focus({ preventScroll: true });
-    };
-  }, [request, finish]);
+  useModal(panel, () => finish(request.id, null), {
+    returnFocus: request.returnFocus,
+    initialFocus: () => {
+      if (request.kind === 'prompt') {
+        input.current?.focus({ preventScroll: true });
+        input.current?.select();
+      } else cancel.current?.focus({ preventScroll: true });
+    },
+  });
   return (
     <div
       className="modal-backdrop app-dialog-backdrop"

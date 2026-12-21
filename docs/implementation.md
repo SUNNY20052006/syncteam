@@ -1,5 +1,15 @@
 # Initial implementation status
 
+## Final local release review — December 21, 2026
+
+The [final website report](final-qa-2026-12-21.md) and [sanitized results](final-qa-results.json) supersede earlier audit and latency snapshots. The review fixed dashboard Options keyboard navigation and focus restoration, consolidated modal focus/background isolation (including nested confirmations), corrected accessible landmarks and control names, and removed an unsupported homepage claim about comment replies. No persistence, acknowledgement, compaction or local-undo protocol was changed.
+
+Supported development-tool upgrades clear the full dependency audit as well as the production audit. CI/release now audit development dependencies too, without lowering severity or coverage thresholds. Actual operational/workspace-role and scheduled-cleanup tests extend the suite to 154 cases. The newer Vitest coverage calculation passes the existing thresholds; its figures should not be directly compared with the previous coverage engine's denominator.
+
+All 17 primary HTTPS browser suites, distributed collaboration/admin/P2 checks, account/recovery flows and Chromium/Firefox/WebKit checks passed. The review includes a real hour offline with 5,000 native operations, 45 automated accessibility states, and 15 minutes of three-user editing at **343.25 ms P95** remote draw with zero misses. Bounded compact and larger distributed native-input probes also stayed under one-second P95. The separate distributed 400-socket durable-ACK probe reached **1,002.32 ms P95**; this is a different metric/workload.
+
+The compact defaults still admit only four resident rooms and 16 total sockets, with a 64 MiB image budget. An idle-room capacity recovery took about 62 seconds. Uniform 60-fps rendering and the original 150-ms P95 goal remain unestablished. Comments have posting/read/deletion but no editing or threaded replies. Live hosting/providers, public Internet/device behavior and off-host operations need deployment validation. No deployment was performed.
+
 ## Production dependency audit and npm configuration — December 21, 2026
 
 The shared server dependency now requires MongoDB driver `^7.10.1`, with the lockfile resolving one driver version across the application and database-test helper. This includes the published fixes for the [SRV validation advisory](https://github.com/advisories/GHSA-qmhq-mh7j-xr7c), [operation-timeout advisory](https://github.com/advisories/GHSA-77w5-j825-v4qm) and [OIDC environment advisory](https://github.com/advisories/GHSA-c5cf-gf4q-92vj). The application retains its existing transaction, write-concern, journal and acknowledgement logic.
@@ -8,7 +18,7 @@ The shared server dependency now requires MongoDB driver `^7.10.1`, with the loc
 
 The lockfile also updates semver to 7.8.6 and its development-only 6.x copies to 6.3.2, matching the [published patched versions](https://github.com/advisories/GHSA-rfgr-cjwv-66j6). These were explicit dependency updates, without forced audit remediation, vulnerability exclusions or relaxed CI audit thresholds.
 
-The unsupported project-level `prefix` entry is removed from `.npmrc`. Local PowerShell still sets `npm_config_prefix` to `D:\SyncTeam\.tools\npm` through `scripts/env.ps1`; CI uses its normal installation prefix and workspace-scoped caches. The production audit reports zero vulnerabilities. Separate development-toolchain advisories remain outside this production-audit repair and must not be described as a clean full-dependency audit.
+The unsupported project-level `prefix` entry is removed from `.npmrc`. Local PowerShell still sets `npm_config_prefix` to `D:\SyncTeam\.tools\npm` through `scripts/env.ps1`; CI uses its normal installation prefix and workspace-scoped caches. The production audit reported zero vulnerabilities at this stage. The separate development-toolchain advisories were subsequently resolved in the final local release review above.
 
 ## QA and deployment assessment — December 18, 2026
 

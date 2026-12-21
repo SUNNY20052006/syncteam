@@ -53,7 +53,7 @@ try {
   await page.screenshot({ path: resolve(artifacts, 'dashboard-mobile.png'), fullPage: true });
   await page.setViewportSize({ width: 1440, height: 960 });
   results.push('Account registration and dashboard');
-  await page.getByRole('button', { name: 'Create Flowchart canvas', exact: true }).click();
+  await page.getByTitle('Create Flowchart canvas', { exact: true }).click();
   await expect(page.locator('.sync-status')).toContainText('All changes synced', {
     timeout: 20000,
   });

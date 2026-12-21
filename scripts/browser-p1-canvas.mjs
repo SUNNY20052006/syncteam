@@ -237,11 +237,22 @@ try {
       const preview = page.getByRole('img', { name: 'Preview of the selected canvas checkpoint' });
       await expect.poll(() => preview.evaluate((image) => image.naturalWidth)).toBeGreaterThan(0);
       await button('Restore checkpoint').click();
+      const confirmRestore = page.getByRole('alertdialog', { name: 'Restore checkpoint?' });
+      const history = page.locator('[role="dialog"][aria-label="Version history"]');
+      await expect(history.locator('xpath=..')).toHaveJSProperty('inert', true);
+      await page.keyboard.press('Escape');
+      await expect(confirmRestore).toHaveCount(0);
+      await expect(history).toBeVisible();
+      await expect(history.locator('xpath=..')).toHaveJSProperty('inert', false);
+      await expect(button('Restore checkpoint')).toBeFocused();
+      await expect(page.locator('#root')).toHaveJSProperty('inert', true);
+      await button('Restore checkpoint').click();
       await page
         .getByRole('alertdialog', { name: 'Restore checkpoint?' })
         .getByRole('button', { name: 'Restore checkpoint', exact: true })
         .click();
       await synced();
+      await expect(page.locator('#root')).toHaveJSProperty('inert', false);
       expect(await objects()).toEqual(checkpoint);
       await expect.poll(() => objects(peer)).toEqual(checkpoint);
       await button('Undo').click();

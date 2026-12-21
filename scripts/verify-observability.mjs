@@ -23,7 +23,7 @@ import {
 import { ensureIndexes } from '@syncteam/server';
 import { createApp } from '../apps/api/src/app.ts';
 import { createSyncServer } from '../apps/sync/src/server.ts';
-const out = resolve('.cache/observability-verification');
+const out = resolve(process.env.MONITORING_TEST_ARTIFACTS ?? '.cache/observability-verification');
 const execute = promisify(execFile);
 await mkdir(out, { recursive: true });
 const grafanaData = await mkdtemp(resolve('.tmp/grafana-monitoring-'));
