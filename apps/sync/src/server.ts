@@ -154,6 +154,29 @@ export async function createSyncServer(
   const rooms = new Map<string, Room>(),
     loading = new Map<string, Promise<Room>>();
   const claims = new Map<string, ServingOwner>();
+  const ownerRoutes = new Map<string, Promise<ServingOwner>>();
+  async function ownerFor(boardId: string, endpoint: string) {
+    const pending = ownerRoutes.get(boardId);
+    if (pending) return pending;
+    const route = (async () => {
+      const owner = await routeOwner(db, boardId, nodeId, endpoint);
+      if (owner.nodeId !== nodeId) return owner;
+      if (owner.deadline) claims.set(boardId, owner);
+      else {
+        const existing = claims.get(boardId);
+        if (existing?.epoch !== owner.epoch || !canServe(existing))
+          throw new HttpError(503, 'OWNER_RECOVERING', 'Coordinator generation is recovering.');
+        return existing;
+      }
+      return owner;
+    })();
+    ownerRoutes.set(boardId, route);
+    try {
+      return await route;
+    } finally {
+      if (ownerRoutes.get(boardId) === route) ownerRoutes.delete(boardId);
+    }
+  }
   const redis = await redisConnection(),
     subscriber = redis?.duplicate();
   if (subscriber) {
@@ -925,7 +948,7 @@ export async function createSyncServer(
           await registerWorker(db, nodeId, endpoint);
           registered = true;
         }
-        owner = await routeOwner(db, boardId, nodeId, endpoint);
+        owner = await ownerFor(boardId, endpoint);
         if (owner.nodeId !== nodeId) {
           if (owner.endpoint === endpoint)
             throw new HttpError(503, 'OWNER_RECOVERING', 'Previous coordinator lease is expiring.');
@@ -979,13 +1002,6 @@ export async function createSyncServer(
           proxy.on('error', () => socket.destroy());
           proxy.end();
           return;
-        }
-        if (owner.deadline) claims.set(boardId, owner);
-        else {
-          const existing = claims.get(boardId);
-          if (existing?.epoch !== owner.epoch || !canServe(existing))
-            throw new HttpError(503, 'OWNER_RECOVERING', 'Coordinator generation is recovering.');
-          owner = existing;
         }
       }
       const record = await db
@@ -1326,6 +1342,10 @@ export async function createSyncServer(
       });
     })().catch((error) => {
       const status = error instanceof HttpError ? error.status : 500;
+      logger.warn(
+        { status, code: error instanceof HttpError ? error.code : 'INTERNAL_ERROR' },
+        'WebSocket admission rejected',
+      );
       socket.write(`HTTP/1.1 ${status} Rejected\r\nConnection: close\r\n\r\n`);
       socket.destroy();
     });

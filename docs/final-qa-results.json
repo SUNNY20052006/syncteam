@@ -1,34 +1,34 @@
 {
-  "reviewedAt": "2026-12-21T09:53:08.812Z",
+  "reviewedAt": "2026-12-21T10:12:41.262Z",
   "status": "Final functional checks passed within the documented profiles; deployment inputs and remaining measured limitations are described in the report.",
   "scope": "Local production HTTPS on Windows, Node 22.23.4, Intel i5-1235U/12 logical CPUs. No hosted CPU/RAM quota, public Internet latency or physical device certification. Low-rate offline soak ran in a separate fixture during the earlier sequential performance phase.",
   "unit": {
     "files": 18,
-    "passed": 154,
+    "passed": 155,
     "coverage": {
       "lines": {
-        "total": 3074,
-        "covered": 2584,
+        "total": 3086,
+        "covered": 2614,
         "skipped": 0,
-        "pct": 84.05
+        "pct": 84.7
       },
       "statements": {
-        "total": 3432,
-        "covered": 2792,
+        "total": 3447,
+        "covered": 2829,
         "skipped": 0,
-        "pct": 81.35
+        "pct": 82.07
       },
       "functions": {
-        "total": 599,
-        "covered": 487,
+        "total": 601,
+        "covered": 492,
         "skipped": 0,
-        "pct": 81.3
+        "pct": 81.86
       },
       "branches": {
-        "total": 2311,
-        "covered": 1694,
+        "total": 2319,
+        "covered": 1710,
         "skipped": 0,
-        "pct": 73.3
+        "pct": 73.73
       },
       "branchesTrue": {
         "total": 0,
@@ -1097,9 +1097,64 @@
         "retries": 8,
         "startupToDurableRemoteEditMs": 6298.974399999999
       }
+    },
+    "admissionRegression": {
+      "passed": true,
+      "checks": [
+        "HTTPS public-hostname routing, secure cookies, origin enforcement, and private configuration",
+        "Images larger than 1 MB upload through Nginx and remain private across API replicas",
+        "Two ingress nodes route one canvas to a single coordinator, including Redis interruption",
+        "A killed sync server recovers acknowledged board content from MongoDB",
+        "Cold sync-node startup and durable editing work while Redis is unavailable",
+        "Malformed documents stay out of the journal and incomplete catch-up streams have a node-wide memory limit",
+        "Logout revokes access tokens and refresh cookies across both API replicas",
+        "Encrypted backups restore objects and image bytes while excluding reusable sessions",
+        "Authentication throttling is shared across replicas and ignores forged forwarding headers",
+        "100 boards and 400 sockets converge under an overlapping edit workload",
+        "A chunked 2000-object board loads and subsequent edits converge across nodes"
+      ],
+      "durableAckMs": {
+        "p50": 1974.6486000000004,
+        "p95": 3116.037799999991,
+        "p99": 3173.7891999999993
+      },
+      "errors": [],
+      "scope": "Functional regression ran concurrently with backend coverage on this workstation; timings are not a sequential performance baseline."
+    },
+    "postClaimThreeUsers": {
+      "durationSeconds": 180,
+      "editors": 3,
+      "objects": 200,
+      "rate": 6,
+      "offered": 1080,
+      "missing": 0,
+      "latency": {
+        "samples": 2160,
+        "meanMs": 238.88023297345197,
+        "p50Ms": 201.387939453125,
+        "p95Ms": 335.466552734375,
+        "p99Ms": 349.86669921875,
+        "maxMs": 371.54541015625
+      },
+      "gates": {
+        "subsecond": true,
+        "engineeringTarget": true,
+        "cpu": true,
+        "memory": true,
+        "database": true,
+        "complete": true
+      },
+      "averageCpuCores": 0.07716285199696614,
+      "peakApplicationRssMiB": 159.0234375,
+      "durableReplayAndRestart": true,
+      "clockUncertaintyMs": 0.5257568359375
     }
   },
   "retainedFailedAttempts": [
+    {
+      "area": "Third GitHub Windows run and deterministic reproduction",
+      "result": "The load probe still received HTTP 503 after the fixture correction. A delayed-successful-claim regression reproduced OWNER_RECOVERING for concurrent first joins: durable MongoDB ownership was visible before the local claim was installed. Joins now share the in-flight per-board routing/claim promise. The regression fails before and passes after the fix; all 17 coordinator tests, all 155 coverage tests and the rebuilt 11-group HTTPS load verification pass. Admission logs contain status/code only, excluding tickets and credentials."
+    },
     {
       "area": "Second GitHub Windows run",
       "result": "A load connection closed after the restart fixture selected an already signal-terminated process using exitCode alone, launched a duplicate server and mistook the old listener for new readiness. EADDRINUSE is retained in the server log. The helper now selects only a live, non-killed process; the repeated-restart check asserts new node IDs. All 11 distributed groups, including 400 sockets and the 2000-object board, subsequently passed locally with zero load errors. Repeat heavy-load durable ACK P95 was 1326.83 ms."

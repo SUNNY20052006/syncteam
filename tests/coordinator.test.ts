@@ -26,6 +26,7 @@ import {
 import { persistUpdate, compactBoard } from '../apps/sync/src/persistence';
 import { createSyncServer } from '../apps/sync/src/server';
 import { createApp } from '../apps/api/src/app';
+import * as ownership from '../apps/sync/src/ownership';
 
 let mongo: MongoMemoryReplSet, client: MongoClient, app: ReturnType<typeof createApp>;
 const services: Awaited<ReturnType<typeof createSyncServer>>[] = [],
@@ -160,10 +161,54 @@ async function connect(token: string, id: string, index: number, expiresInSecond
   });
   ws.on('error', () => errors.push('SOCKET_ERROR'));
   ws.on('open', () => ws.send(frame(Frame.Vector, Y.encodeStateVector(doc))));
-  await wait(() => ready && ack.size > 0);
+  await wait(() => {
+    if (ws.readyState === WebSocket.CLOSED)
+      throw new Error(`Coordinator join closed: ${errors.join(', ')}`);
+    return ready && ack.size > 0;
+  });
   return { ws, doc, ack, errors, controls, ready, send };
 }
 describe('board coordinators', () => {
+  it('admits simultaneous first joins while a successful owner claim response is delayed', async () => {
+    const id = await board(),
+      user = await account();
+    await client
+      .db()
+      .collection('memberships')
+      .insertOne({ boardId: id, userId: user.id, role: 'owner' });
+    const route = ownership.routeOwner;
+    let delayedClaims = 0;
+    const spy = vi.spyOn(ownership, 'routeOwner').mockImplementation(async (...args) => {
+      const owner = await route(...args);
+      if (args[1] === id && owner.deadline) {
+        delayedClaims++;
+        await new Promise((done) => setTimeout(done, 200));
+      }
+      return owner;
+    });
+    const peers: Awaited<ReturnType<typeof connect>>[] = [];
+    try {
+      peers.push(
+        ...(await Promise.all(Array.from({ length: 4 }, () => connect(user.token, id, 0)))),
+      );
+      expect(delayedClaims).toBe(1);
+      expect(new Set(peers.map((peer) => peer.ready.nodeId)).size).toBe(1);
+      const sequence = peers[0].send(update('parallel-admission'));
+      await wait(
+        () =>
+          peers[0].ack.has(sequence) &&
+          peers.every((peer) => peer.doc.getMap('objects').has('parallel-admission')),
+      );
+      expect(peers.flatMap((peer) => peer.errors)).toEqual([]);
+      expect(readObjects(await loadBoardDocument(client.db(), id))).toHaveLength(1);
+    } finally {
+      spy.mockRestore();
+      for (const peer of peers) {
+        peer.ws.terminate();
+        peer.doc.destroy();
+      }
+    }
+  });
   it('rejects additional joins under RSS pressure while an admitted editor can still commit', async () => {
     const id = await board(),
       user = await account();
