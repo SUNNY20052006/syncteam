@@ -1,5 +1,17 @@
 # Verification record
 
+## First hosted acceptance — December 21, 2026 (in progress)
+
+The public Render Free service at [syncteam-kyup.onrender.com](https://syncteam-kyup.onrender.com) successfully built `b74565d` on Node 22.23.4 and passed `/readyz` against Atlas Free MongoDB 8.0.40. Initial deployment logs report the compact listener on Render's assigned port and live status. Brevo's real API authorization, transactional activation and approved sender inspection passed. Three real verification emails reached the controlled Gmail inbox aliases; Brevo rewrote the Gmail sender to its compliant `brevosend.com` address, as anticipated in the setup guide.
+
+Public signup/code-entry tests passed for all three accounts: no authenticated session before confirmation, direct dashboard navigation remained gated, a wrong code was rejected, leading-zero codes were accepted, and correct codes automatically opened the dashboard with Secure HttpOnly Strict refresh cookies. The mailbox connector hides authentication codes, so the owner supplied the three test codes. None are committed or included in results.
+
+All **10 existing-session three-browser checks** passed against the actual public URL with normal TLS validation and no local host mapping: concurrent shapes/pen, color changes, drags, parallel fields, Y.Text character editing, cursor/selection relay, offline reload while others edit, reconnect merge and identical JSON exports after all three reload. Evidence: `.cache/hosted-deployment/signup-results.json`, `verification-results.json`, and `three-sessions/results.json`. The three browsers share one workstation/network; this is not a distinct-device or crowd-capacity certification.
+
+A separate first parallel sign-in failed. Render logs show two successful password requests at **3,402 ms** and **6,002 ms**, then a third aborted after **7,885 ms** by the frontend's eight-second timeout. The frontend now allows thirty seconds specifically for password-work routes, retaining eight seconds elsewhere. A new nine-second delayed real-login regression passes in **13 SMTP and 15 Brevo account groups**. Typecheck, lint, builds and client-secret scanning pass. This fix is awaiting public deployment and a fresh parallel-login test; the collaboration pass above does not claim that the original parallel sign-in worked.
+
+Actual provider consent, public remote-draw timing, asset/export/restart acceptance and backup restoration are still being completed. Private account/cookie/secret files remain under `.data/render/`, with all browser outputs/profiles under workspace caches. No development account or canvas migration was performed.
+
 ## Render and Brevo preparation checks — December 21, 2026
 
 The Render build, typecheck and lint pass. All **12 deployment configuration cases** pass, covering automatic/custom HTTPS origins, Atlas URI validation, independent secrets, separate owner enrollment, unsafe/placeholder configuration rejection, preflight failure before app startup, and Brevo account/sender inspection with sanitized provider errors.

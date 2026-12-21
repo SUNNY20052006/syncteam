@@ -46,8 +46,14 @@ export function readCache<T>(key: string): T | null {
   }
 }
 async function request(url: string, options: RequestInit) {
+  // Password work can queue on a CPU-limited host. Keep ordinary API deadlines short.
+  const passwordRequest =
+    /^\/api\/v1\/auth\/(?:register|login|verification\/confirm|password\/reset)$/.test(url);
   try {
-    return await fetch(url, { signal: AbortSignal.timeout(8000), ...options });
+    return await fetch(url, {
+      signal: AbortSignal.timeout(passwordRequest ? 30000 : 8000),
+      ...options,
+    });
   } catch {
     throw new ApiError(
       503,

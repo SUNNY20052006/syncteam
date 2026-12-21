@@ -241,6 +241,32 @@ try {
   await page.goto(fixture.origin + '/account');
   await expect(page.getByText('Email verified', { exact: true })).toBeVisible();
   checks.push('Verified account signs in using secure HttpOnly cookies');
+  const slowContext = await browser.newContext(),
+    slowPage = await slowContext.newPage();
+  await slowPage.goto(fixture.origin + '/signin');
+  await slowPage.getByLabel('Email address').fill(email);
+  await slowPage.getByLabel('Password', { exact: true }).fill(password);
+  await slowPage.evaluate(() => {
+    const original = window.fetch.bind(window);
+    window.fetch = async (...args) => {
+      if (String(args[0]).endsWith('/api/v1/auth/login')) {
+        window.fetch = original;
+        await new Promise((done) => setTimeout(done, 9000));
+      }
+      return original(...args);
+    };
+  });
+  await slowPage.getByRole('button', { name: 'Sign in', exact: true }).click();
+  await expect(
+    slowPage.getByRole('button', { name: 'Create a new canvas', exact: true }),
+  ).toBeVisible({ timeout: 20000 });
+  expect(
+    (await slowContext.cookies()).some((c) => c.name === 'refresh' && c.httpOnly && c.secure),
+  ).toBe(true);
+  await slowContext.close();
+  checks.push(
+    'Password sign-in survives a nine-second delay before the real authenticated response',
+  );
   const sessionContext = await browser.newContext({ storageState: await context.storageState() }),
     sessionPage = await sessionContext.newPage();
   await sessionPage.goto(fixture.origin + '/dashboard');

@@ -1,5 +1,15 @@
 # Initial implementation status
 
+## First public deployment — December 21, 2026
+
+SyncTeam is deployed at [syncteam-kyup.onrender.com](https://syncteam-kyup.onrender.com) on one Render Free Node service in Singapore, using the existing Atlas Free MongoDB 8.0.40 cluster in Mumbai and Brevo's HTTPS transactional email API. Initial release `b74565d` built and passed readiness on Render. Its full GitHub Quality workflow passed. The database user has `readWrite` only on `syncteam`, restricted to the selected cluster; Atlas allows the service's two published outbound ranges. Secrets and the separate owner enrollment code are retained only in owner-restricted `.data/render/` and the service's private environment.
+
+Three controlled mailbox aliases received real Brevo verification messages. Correct codes opened the public dashboard with Secure HttpOnly Strict cookies; wrong-code rejection and the unverified dashboard gate passed. All ten three-browser collaboration groups passed over public HTTPS/WebSockets, including concurrent drawing/color/drag/Y.Text changes, presence, offline reload/merge and identical durable recovery. This used verified existing sessions, not a disabled verification setting.
+
+Public parallel password sign-in exposed an eight-second frontend deadline: two responses completed in 3.4 and 6.0 seconds, while the third was aborted after about 7.9 seconds. Password registration, login, verification confirmation and password reset now have a bounded thirty-second request deadline; ordinary API requests retain eight seconds. Password hash cost and the bounded worker queue are unchanged. Both the SMTP and Brevo browser suites pass a nine-second delayed genuine login regression (13 and 15 groups respectively), with typecheck, lint, builds and client-secret scanning also passing. The updated frontend still requires its public release and parallel-login retest.
+
+The existing Google/GitHub registrations now retain localhost callbacks and also include the exact hosted callback URLs. Matching private provider credentials have been staged in Render for the next deployment. Google audience/branding, real provider consent, hosted latency, image/restart checks and operational acceptance remain in progress. Development accounts/data were not migrated to the new public database.
+
 ## Render and Brevo preparation — December 21, 2026
 
 The selected route is now one Render Free compact host, the existing MongoDB Atlas Free cluster, and Brevo's HTTPS transactional email API. Oracle signup requires a payment card and is no longer the active deployment route. No public service has been deployed. The [Render/Brevo guide](render-brevo-deployment.md) records account setup, private configuration, the exact Blueprint/manual service settings, free-tier boundaries and outstanding hosted acceptance.
