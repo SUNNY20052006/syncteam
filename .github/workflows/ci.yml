@@ -6,13 +6,13 @@ jobs:
   check:
     runs-on: ubuntu-latest
     env:
-      MONGOMS_DOWNLOAD_DIR: ${{ github.workspace }}/.cache/mongodb
+      MONGOMS_DOWNLOAD_DIR: ${{ github.workspace }}/.cache/mongodb/verified
       MONGOMS_DISABLE_POSTINSTALL: '1'
       npm_config_cache: ${{ github.workspace }}/.cache/npm
       TMPDIR: ${{ github.workspace }}/.tmp
     steps:
       - uses: actions/checkout@v4
-      - run: mkdir -p .tmp .cache/mongodb
+      - run: mkdir -p .tmp .cache/mongodb/verified
       - uses: actions/setup-node@v4
         with:
           node-version: '22.23.4'
@@ -35,7 +35,7 @@ jobs:
       MONGOMS_DISABLE_POSTINSTALL: '1'
       npm_config_cache: ${{ github.workspace }}/.cache/npm
       PLAYWRIGHT_BROWSERS_PATH: ${{ github.workspace }}/.cache/playwright
-      MONGOMS_DOWNLOAD_DIR: ${{ github.workspace }}/.cache/mongodb
+      MONGOMS_DOWNLOAD_DIR: ${{ github.workspace }}/.cache/mongodb/verified
       TEMP: ${{ github.workspace }}/.tmp
       TMP: ${{ github.workspace }}/.tmp
     steps:

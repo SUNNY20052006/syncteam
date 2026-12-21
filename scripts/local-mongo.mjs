@@ -84,7 +84,7 @@ export async function startLocalMongo({
       replSet: name,
       storageEngine: 'wiredTiger',
     },
-    binary: { version: '7.0.24', downloadDir: resolve(root, '.cache/mongodb') },
+    binary: { version: '7.0.24', downloadDir: resolve(root, '.cache/mongodb/verified') },
   });
   let client;
   try {

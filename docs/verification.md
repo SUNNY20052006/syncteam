@@ -1,5 +1,15 @@
 # Verification record
 
+## CI production-audit remediation — December 21, 2026
+
+`npm audit --omit=dev --audit-level=high` now completes with exit code 0 and **zero production vulnerabilities**. A separate clean production `npm ci` from the updated manifests/lockfile, with no local prefix environment override, installs MongoDB 7.10.1, passes the same audit and emits no project-prefix warning. semver resolves to patched 7.8.6, with development-only 6.x copies patched to 6.3.2. The production audit threshold and CI checks were retained.
+
+TypeScript, ESLint, all **151 tests across 18 files with coverage**, and all workspace production builds/client-secret scan passed. Backend coverage is **88.1% lines/statements, 92.12% functions and 81% branches**, exceeding the existing enforced thresholds. All **five local-startup tests** passed, including transactional persistence through a database restart and rejecting an unrelated occupied port without modifying that server. MongoDB server 7.0.24 remains pinned; the upgraded helper downloads and validates its executable in the separate workspace cache rather than replacing the legacy executable used by the running development database.
+
+All **11 distributed production HTTPS groups** passed with load checks enabled: routing/cookies/access controls, private images across replicas, coordinator/Redis interruption, killed-server recovery, malformed input bounds, logout/throttling, backup restoration, 100-board/400-socket convergence and the chunked 2,000-object board. The compact HTTPS smoke, three-users and p2 browser suites also passed (**27 workflow groups**), covering live text/object edits, durable recovery, offline reload/reconnect, board/workspace actions, guests, comments and export/import. No uncaught browser errors were reported, and owned fixtures were closed.
+
+Evidence: `.cache/dependency-fix/production-audit.json`, `clean-install.json`, `audit-summary.json`, `browsers/results.json`, `.cache/production-verification/results.json` and `.cache/coverage/backend/coverage-summary.json`. This fixes the production dependency gate; a full audit **including development tools** still reports 16 separate advisories (four critical), outside this scoped driver/semver repair. No forced audit upgrade, audit exclusions, integrity-check bypass, database schema change, public deployment or local Docker run was used.
+
 ## README refresh and publication validation — December 18, 2026
 
 The README now describes the interactive homepage, rotating Brainstorm/Flowchart/Sprint planning templates, saved-canvas browsing, account-provider state and the implementation layers without local installation or startup instructions. Four fresh captures show the current homepage, a seven-canvas dashboard, its phone layout and three real editors sharing a launch-plan canvas. The images use isolated demonstration accounts and boards rather than a public deployment.

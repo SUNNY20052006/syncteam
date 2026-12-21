@@ -3,8 +3,8 @@ if ($env:GITHUB_ACTIONS -eq 'true') {
   $env:TEMP = Join-Path $PWD '.tmp'
   $env:TMP = $env:TEMP
   $env:PLAYWRIGHT_BROWSERS_PATH = Join-Path $PWD '.cache/playwright'
-  $env:MONGOMS_DOWNLOAD_DIR = Join-Path $PWD '.cache/mongodb'
-  foreach ($directory in '.tmp', '.tools', '.cache/playwright', '.cache/mongodb') {
+  $env:MONGOMS_DOWNLOAD_DIR = Join-Path $PWD '.cache/mongodb/verified'
+  foreach ($directory in '.tmp', '.tools', '.cache/playwright', '.cache/mongodb/verified') {
     New-Item -ItemType Directory -Force -Path $directory | Out-Null
   }
 } else { . "$PSScriptRoot/env.ps1" }

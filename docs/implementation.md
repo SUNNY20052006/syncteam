@@ -1,8 +1,18 @@
 # Initial implementation status
 
+## Production dependency audit and npm configuration — December 21, 2026
+
+The shared server dependency now requires MongoDB driver `^7.10.1`, with the lockfile resolving one driver version across the application and database-test helper. This includes the published fixes for the [SRV validation advisory](https://github.com/advisories/GHSA-qmhq-mh7j-xr7c), [operation-timeout advisory](https://github.com/advisories/GHSA-77w5-j825-v4qm) and [OIDC environment advisory](https://github.com/advisories/GHSA-c5cf-gf4q-92vj). The application retains its existing transaction, write-concern, journal and acknowledgement logic.
+
+`mongodb-memory-server` is upgraded to `^12.1.0` so development and test clients also use the patched driver. The MongoDB **server binary remains pinned at 7.0.24**, matching the existing local launcher; this is a client-library upgrade rather than an automatic database-server upgrade. The helper's new binary-integrity metadata uses `.cache/mongodb/verified`. Local/CI/release configuration uses that fresh cache so it does not attempt to replace the legacy cached executable while a development database is running. Integrity validation remains enabled and database files are retained in their existing locations.
+
+The lockfile also updates semver to 7.8.6 and its development-only 6.x copies to 6.3.2, matching the [published patched versions](https://github.com/advisories/GHSA-rfgr-cjwv-66j6). These were explicit dependency updates, without forced audit remediation, vulnerability exclusions or relaxed CI audit thresholds.
+
+The unsupported project-level `prefix` entry is removed from `.npmrc`. Local PowerShell still sets `npm_config_prefix` to `D:\SyncTeam\.tools\npm` through `scripts/env.ps1`; CI uses its normal installation prefix and workspace-scoped caches. The production audit reports zero vulnerabilities. Separate development-toolchain advisories remain outside this production-audit repair and must not be described as a clean full-dependency audit.
+
 ## QA and deployment assessment — December 18, 2026
 
-The current implementation completed a local full-stack QA review. Typecheck, lint, 151 tests, builds, 17 primary browser suites, five additional suites, cross-browser compatibility and nine distributed backend verification groups passed. The review found a dashboard Options keyboard-focus defect, continuing homepage ribbon motion under reduced motion and a phone dashboard that places saved work below templates. The dependency audit flags mongodb 6.21.0 and semver 7.8.5. Measured three-editor remote-draw P95/P99 were 336/349 ms, mean application CPU 0.0754 cores and peak RSS 157.42 MiB. Supabase requires a MongoDB-to-Postgres persistence migration. Current Vercel documentation supports WebSockets, subject to function lifecycle/quotas and adaptation of this host. Render plus Atlas remains the existing compact deployment path.
+The pre-remediation implementation completed a local full-stack QA review. Typecheck, lint, 151 tests, builds, 17 primary browser suites, five additional suites, cross-browser compatibility and nine distributed backend verification groups passed. The review found a dashboard Options keyboard-focus defect, continuing homepage ribbon motion under reduced motion and a phone dashboard that places saved work below templates. Its dependency audit flagged mongodb 6.21.0 and semver 7.8.5; the production dependency repair above supersedes that finding. Measured three-editor remote-draw P95/P99 were 336/349 ms, mean application CPU 0.0754 cores and peak RSS 157.42 MiB. Supabase requires a MongoDB-to-Postgres persistence migration. Current Vercel documentation supports WebSockets, subject to function lifecycle/quotas and adaptation of this host. Render plus Atlas remains the existing compact deployment path.
 
 See the [full QA report](qa-audit-2026-12-18.md) and [machine-readable evidence](../.cache/qa-dec18/summary.json).
 
