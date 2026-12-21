@@ -1,11 +1,17 @@
 import { chromium, expect } from '@playwright/test';
 import { createServer } from 'node:tls';
+import { createServer as createHttpsServer } from 'node:https';
 import { generate } from 'selfsigned';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { productionFixture } from './production-fixture.mjs';
 import { browserArgs } from './browser-options.mjs';
-const out = resolve(process.env.BROWSER_ARTIFACTS ?? '.cache/account-browser');
+const brevo = process.argv.includes('--brevo');
+const deployment = brevo ? 'compact' : (process.env.PRODUCTION_TEST_DEPLOYMENT ?? 'distributed');
+const port = Number(process.env.PRODUCTION_TEST_PORT ?? (brevo ? 6243 : 6143));
+const out = resolve(
+  process.env.BROWSER_ARTIFACTS ?? (brevo ? '.cache/brevo-browser' : '.cache/account-browser'),
+);
 await mkdir(out, { recursive: true });
 const certificate = await generate([{ name: 'commonName', value: 'localhost' }], {
   algorithm: 'sha256',
@@ -26,54 +32,98 @@ const trustPath = resolve(out, 'smtp-test-ca.pem');
 await writeFile(trustPath, certificate.cert);
 const messages = [],
   sockets = new Set();
-const smtp = createServer({ key: certificate.private, cert: certificate.cert }, (socket) => {
-  sockets.add(socket);
-  socket.on('close', () => sockets.delete(socket));
-  socket.on('error', () => {});
-  socket.write('220 isolated SMTP fixture\r\n');
-  let buffer = '',
-    data = false,
-    body = '',
-    authenticated = false;
-  socket.on('data', (chunk) => {
-    buffer += chunk;
-    let end;
-    while ((end = buffer.indexOf('\r\n')) >= 0) {
-      const line = buffer.slice(0, end);
-      buffer = buffer.slice(end + 2);
-      if (data) {
-        if (line === '.') {
-          messages.push(body.replace(/=\r\n/g, '').replace(/=3D/g, '='));
-          body = '';
-          data = false;
-          socket.write('250 accepted\r\n');
-        } else body += line + '\r\n';
-      } else if (line.startsWith('EHLO')) socket.write('250-fixture\r\n250 AUTH PLAIN\r\n');
-      else if (line.startsWith('AUTH PLAIN ')) {
-        const fields = Buffer.from(line.slice(11), 'base64').toString().split('\0');
-        authenticated = fields[1] === 'fixture-user' && fields[2] === 'fixture-password';
-        socket.write(authenticated ? '235 authenticated\r\n' : '535 denied\r\n');
-      } else if (line.startsWith('MAIL FROM') && !authenticated)
-        socket.write('530 authentication required\r\n');
-      else if (line === 'DATA') {
-        data = true;
-        socket.write('354 continue\r\n');
-      } else if (line === 'QUIT') socket.end('221 bye\r\n');
-      else socket.write('250 ok\r\n');
-    }
+const providerRequests = [];
+let quotaReplies = 0;
+const smtp = brevo
+  ? createHttpsServer({ key: certificate.private, cert: certificate.cert }, async (req, res) => {
+      if (
+        req.method !== 'POST' ||
+        req.url !== '/brevo/email' ||
+        req.headers['api-key'] !== 'fixture-brevo-http-key-only'
+      ) {
+        res.writeHead(401).end();
+        return;
+      }
+      let content = '';
+      for await (const chunk of req) content += chunk;
+      const mail = JSON.parse(content);
+      providerRequests.push(mail);
+      if (!quotaReplies) {
+        quotaReplies++;
+        res.writeHead(429).end('{}');
+        return;
+      }
+      messages.push(`To: ${mail.to[0].email}\nSubject: ${mail.subject}\n\n${mail.textContent}`);
+      res
+        .writeHead(201, { 'Content-Type': 'application/json' })
+        .end('{"messageId":"isolated-brevo-capture"}');
+    })
+  : createServer({ key: certificate.private, cert: certificate.cert }, (socket) => {
+      sockets.add(socket);
+      socket.on('close', () => sockets.delete(socket));
+      socket.on('error', () => {});
+      socket.write('220 isolated SMTP fixture\r\n');
+      let buffer = '',
+        data = false,
+        body = '',
+        authenticated = false;
+      socket.on('data', (chunk) => {
+        buffer += chunk;
+        let end;
+        while ((end = buffer.indexOf('\r\n')) >= 0) {
+          const line = buffer.slice(0, end);
+          buffer = buffer.slice(end + 2);
+          if (data) {
+            if (line === '.') {
+              messages.push(body.replace(/=\r\n/g, '').replace(/=3D/g, '='));
+              body = '';
+              data = false;
+              socket.write('250 accepted\r\n');
+            } else body += line + '\r\n';
+          } else if (line.startsWith('EHLO')) socket.write('250-fixture\r\n250 AUTH PLAIN\r\n');
+          else if (line.startsWith('AUTH PLAIN ')) {
+            const fields = Buffer.from(line.slice(11), 'base64').toString().split('\0');
+            authenticated = fields[1] === 'fixture-user' && fields[2] === 'fixture-password';
+            socket.write(authenticated ? '235 authenticated\r\n' : '535 denied\r\n');
+          } else if (line.startsWith('MAIL FROM') && !authenticated)
+            socket.write('530 authentication required\r\n');
+          else if (line === 'DATA') {
+            data = true;
+            socket.write('354 continue\r\n');
+          } else if (line === 'QUIT') socket.end('221 bye\r\n');
+          else socket.write('250 ok\r\n');
+        }
+      });
+    });
+if (brevo)
+  smtp.on('connection', (socket) => {
+    sockets.add(socket);
+    socket.on('close', () => sockets.delete(socket));
   });
-});
 await new Promise((done) => smtp.listen(0, '127.0.0.1', done));
 const fixture = await productionFixture({
-  port: Number(process.env.PRODUCTION_TEST_PORT ?? 6143),
-  deployment: process.env.PRODUCTION_TEST_DEPLOYMENT ?? 'distributed',
+  port,
+  deployment,
+  brevoMocks: brevo,
   environment: {
     SMTP_URL: '',
-    SMTP_HOST: 'localhost',
-    SMTP_PORT: String(smtp.address().port),
-    SMTP_SECURE: '1',
-    SMTP_USER: 'fixture-user',
-    SMTP_PASSWORD: 'fixture-password',
+    ...(brevo
+      ? {
+          SMTP_HOST: '',
+          SMTP_USER: '',
+          SMTP_PASSWORD: '',
+          BREVO_API_KEY: 'fixture-brevo-http-key-only',
+          BREVO_TEST_CAPTURE_URL: `https://127.0.0.1:${smtp.address().port}/brevo/email`,
+          WEB_ORIGIN: '',
+          RENDER_EXTERNAL_URL: `https://syncteam.test:${port}`,
+        }
+      : {
+          SMTP_HOST: 'localhost',
+          SMTP_PORT: String(smtp.address().port),
+          SMTP_SECURE: '1',
+          SMTP_USER: 'fixture-user',
+          SMTP_PASSWORD: 'fixture-password',
+        }),
     INVITE_FROM: 'SyncTeam <fixture@example.invalid>',
     REQUIRE_EMAIL_VERIFICATION: '1',
     NODE_EXTRA_CA_CERTS: trustPath,
@@ -287,6 +337,20 @@ try {
   await manualContext.close();
   await originalContext.close();
   checks.push('Standalone resend page accepts the emailed code and password in another browser');
+  if (brevo) {
+    expect(quotaReplies).toBe(1);
+    expect(providerRequests[0]).toEqual(providerRequests[1]);
+    expect(
+      providerRequests.every(
+        (mail) =>
+          mail.sender.email === 'fixture@example.invalid' && typeof mail.textContent === 'string',
+      ),
+    ).toBe(true);
+    checks.push(
+      'Brevo HTTPS 429 leaves verification required and the durable outbox retries the same message',
+    );
+    checks.push('Render-provided HTTPS origin works without WEB_ORIGIN or any SMTP transport');
+  }
   expect(errors).toEqual([]);
   passed = true;
   for (const name of checks) console.log(`PASS ${name}`);
@@ -303,8 +367,8 @@ try {
         passed,
         checks,
         errors,
-        deployment: process.env.PRODUCTION_TEST_DEPLOYMENT ?? 'distributed',
-        scope: `Real browser + ${process.env.PRODUCTION_TEST_DEPLOYMENT === 'compact' ? 'one compact production host' : 'two production API replicas'} + secure loopback SMTP. No external email provider or OAuth provider account used.`,
+        deployment,
+        scope: `Real browser + ${deployment === 'compact' ? 'one compact production host' : 'two production API replicas'} + ${brevo ? 'isolated HTTPS Brevo receiver and automatic Render origin' : 'secure loopback SMTP'}. No external email provider or OAuth provider account used.`,
       },
       null,
       2,

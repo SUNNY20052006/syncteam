@@ -18,6 +18,7 @@ export async function productionFixture({
   deployment = 'distributed',
   hostEntry = 'apps/host/dist/index.js',
   oauthMocks = false,
+  brevoMocks = false,
 } = {}) {
   const dir = await mkdtemp(resolve('.tmp/production-'));
   const host = 'syncteam.test';
@@ -276,6 +277,9 @@ export async function productionFixture({
           ...(kind === 'host' ? ['--max-old-space-size=192'] : []),
           ...(oauthMocks && ['api', 'host'].includes(kind)
             ? ['--import', pathToFileURL(resolve('scripts/oauth-provider-fixture.mjs')).href]
+            : []),
+          ...(brevoMocks && ['api', 'host'].includes(kind)
+            ? ['--import', pathToFileURL(resolve('scripts/brevo-provider-fixture.mjs')).href]
             : []),
           ...((kind === 'sync' || kind === 'host') && process.env.PROFILE_PRODUCTION_LOAD === '1'
             ? [`--inspect=127.0.0.1:${port + 30 + index}`]

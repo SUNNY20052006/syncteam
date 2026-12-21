@@ -1,5 +1,7 @@
 # Zero-budget portfolio deployment
 
+Current operator setup: [Render Free + Atlas + Brevo](render-brevo-deployment.md), prepared December 21, 2026. That guide supersedes the older account/setup status and image-cleanup notes below. No public deployment or live Brevo delivery is claimed.
+
 Assessment date: November 27, 2026. This is an implementation and local feasibility assessment, not a public deployment certificate. No hosting accounts are available. Prices and quotas below were checked against provider documentation on this date. The PRD and historical performance reports are preserved.
 
 ## Decision

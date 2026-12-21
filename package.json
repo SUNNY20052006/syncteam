@@ -20,6 +20,10 @@
     "dev": "concurrently -k -n api,sync,web -c blue,magenta,green \"npm run dev -w @syncteam/api\" \"npm run dev -w @syncteam/sync\" \"npm run dev -w @syncteam/web\"",
     "build": "npm run build --workspaces --if-present",
     "start:free": "node --max-old-space-size=192 apps/host/dist/index.js",
+    "start:render": "node --max-old-space-size=192 scripts/render-start.mjs",
+    "check:render": "node scripts/render-check.mjs",
+    "test:deployment": "node --test scripts/render-config.test.mjs",
+    "test:brevo-browser": "node --import tsx scripts/browser-account.mjs --brevo",
     "test:free": "node --import tsx scripts/free-tier-audit.mjs",
     "test:render-atlas": "node --import tsx scripts/render-atlas-acceptance.mjs",
     "report:render-atlas": "node scripts/report-render-atlas.mjs",
@@ -42,7 +46,7 @@
     "check:production": "node --env-file=.env.production scripts/production-check.mjs",
     "lint": "eslint apps packages tests",
     "format": "prettier --write apps packages tests scripts *.json *.ts *.js",
-    "check": "npm run typecheck && npm run lint && npm test && npm run build"
+    "check": "npm run typecheck && npm run lint && npm run test:deployment && npm test && npm run build"
   },
   "dependencies": {
     "dotenv": "^16.6.1"

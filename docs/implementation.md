@@ -1,5 +1,21 @@
 # Initial implementation status
 
+## Render and Brevo preparation — December 21, 2026
+
+The selected route is now one Render Free compact host, the existing MongoDB Atlas Free cluster, and Brevo's HTTPS transactional email API. Oracle signup requires a payment card and is no longer the active deployment route. No public service has been deployed. The [Render/Brevo guide](render-brevo-deployment.md) records account setup, private configuration, the exact Blueprint/manual service settings, free-tier boundaries and outstanding hosted acceptance.
+
+`render.yaml` now builds and prunes development dependencies, starts through a configuration preflight, and deploys automatically only after CI checks pass. The preflight requires a real HTTPS origin, authenticated Atlas SRV application database, independent server secrets, private owner enrollment hash, required verification and MongoDB image storage. It rejects SMTP on this profile; Render Free blocks SMTP ports. The existing Brevo HTTPS transport and encrypted durable account outbox are retained. No journal, ACK, compaction or undo behavior changed.
+
+`configure-render.ps1` collects Atlas/Brevo credentials through hidden prompts, checks live Brevo account/sender activation without sending email, and writes ignored owner-restricted configuration under `.data/render/`. The owner code is stored separately; only its hash belongs on the server. Existing deployment secrets are never overwritten by setup. The client secret scanner now includes these private files when present. No live Brevo credentials were supplied in this pass.
+
+Twelve deployment configuration tests and a fourteen-group production-HTTPS account run pass, including a simulated Brevo HTTP 429 followed by a durable retry and Render's automatic public-origin fallback. Provider calls use an explicit test-only HTTPS preload; ordinary application startup never loads it. Live Brevo inbox delivery, Atlas connectivity, actual Render readiness and public three-user latency remain unverified.
+
+The complete 155-test suite, builds, typecheck, lint, the existing twelve-group SMTP browser flow and both dependency audits pass. An isolated build with development dependencies pruned passed the ten-group three-browser workflow, durable replay and image/restart recovery with dependency-resolution fallback blocked. The Blueprint matches Render's published schema. These remain local release checks; hosted acceptance is still required.
+
+## Earlier Oracle + Atlas preparation — December 21, 2026
+
+The user authorized a free Oracle Cloud/MongoDB deployment. After the user signed in, the `syncteam` Atlas Free cluster was created and verified active in AWS Mumbai, without sample data. Database user/network access and the application connection are not configured yet. Oracle signup is at address and payment/identity verification, so no VM or public site has been provisioned. The tested `3caafb0` source archive is prepared inside the workspace, and private deployment state is reserved under owner-restricted `.data/oracle/`. The existing compact host is the intended topology. See the [deployment record](oracle-atlas-deployment.md) for the resource plan, configuration work and hosted verification still required.
+
 ## Final local release review — December 21, 2026
 
 The [final website report](final-qa-2026-12-21.md) and [sanitized results](final-qa-results.json) supersede earlier audit and latency snapshots. The review fixed dashboard Options keyboard navigation and focus restoration, consolidated modal focus/background isolation (including nested confirmations), corrected accessible landmarks and control names, and removed an unsupported homepage claim about comment replies. No persistence, acknowledgement, compaction or local-undo protocol was changed.

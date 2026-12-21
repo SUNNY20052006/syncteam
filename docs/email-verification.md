@@ -22,6 +22,8 @@ Resending has a shared 60-second cooldown and replaces the current code. Five in
 
 ## Sender setup
 
+For the selected Render deployment, use the [Brevo HTTPS setup](render-brevo-deployment.md). Render Free blocks SMTP ports. The private cloud configuration is separate from the existing local Gmail configuration described below; it does not disable verification or change code-entry behavior.
+
 The selected Gmail sender and its app password are configured in the ignored private `.env`. The password was supplied through the local hidden prompt. It is not stored in client code, committed templates, logs, or this report. TLS certificate validation remains enabled.
 
 To configure or change a Gmail sender, enable [Google 2-Step Verification and an app password](https://support.google.com/accounts/answer/185833), open PowerShell in `D:\SyncTeam`, and run:

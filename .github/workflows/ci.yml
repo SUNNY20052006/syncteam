@@ -54,6 +54,7 @@ jobs:
       - run: node scripts/production-regression.mjs
       - run: node --import tsx scripts/browser-compatibility.mjs
       - run: node --import tsx scripts/browser-account.mjs
+      - run: npm run test:brevo-browser
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -67,4 +68,6 @@ jobs:
             .cache/browser-compatibility/**/*.png
             .cache/account-browser/*.json
             .cache/account-browser/*.png
+            .cache/brevo-browser/*.json
+            .cache/brevo-browser/*.png
             .tmp/production-*/*.log
