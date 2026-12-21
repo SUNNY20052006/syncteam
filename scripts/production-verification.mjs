@@ -150,6 +150,7 @@ async function connect(token, boardId, doc = new Y.Doc()) {
   );
   let sequence = 10,
     ready,
+    closed,
     acknowledgements = 0;
   const starts = new Map(),
     latencies = [],
@@ -182,12 +183,17 @@ async function connect(token, boardId, doc = new Y.Doc()) {
       }
     }
   });
-  ws.on('error', () => errors.push('SOCKET_ERROR'));
+  ws.on('error', (error) => errors.push(`SOCKET_ERROR: ${error.message}`));
+  ws.on('close', (code, reason) => {
+    closed = `${code}: ${reason.toString()}`;
+  });
   ws.on('open', () => ws.send(frame(Frame.Vector, Y.encodeStateVector(doc))));
   try {
     await until(() => {
       if (ws.readyState === WebSocket.CLOSED)
-        throw new Error('Socket closed before synchronization');
+        throw new Error(
+          `Socket closed before synchronization (${closed ?? 'no close frame'}; ${errors.join(', ') || 'no protocol error'})`,
+        );
       return ready && acknowledgements > 0;
     });
   } catch (error) {
@@ -354,8 +360,24 @@ try {
     'Cold sync-node startup and durable editing work while Redis is unavailable',
     async () => {
       await fixture.stopRedis();
+      const nodeIds = () =>
+        Promise.all(
+          [20, 21].map(
+            async (offset) =>
+              (await (await fetch(`http://127.0.0.1:${fixture.port + offset}/readyz`)).json())
+                .nodeId,
+          ),
+        );
+      const previousNodes = await nodeIds();
       const start = performance.now();
       await Promise.all([fixture.restartSync(0), fixture.restartSync(1)]);
+      const restartedNodes = await nodeIds();
+      for (let index = 0; index < previousNodes.length; index++)
+        assert.notEqual(
+          restartedNodes[index],
+          previousNodes[index],
+          'Restart must replace the live node',
+        );
       const readyMs = performance.now() - start;
       let writer,
         retries = 0;

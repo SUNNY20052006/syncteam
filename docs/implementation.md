@@ -10,6 +10,8 @@ All 17 primary HTTPS browser suites, distributed collaboration/admin/P2 checks, 
 
 The compact defaults still admit only four resident rooms and 16 total sockets, with a 64 MiB image budget. An idle-room capacity recovery took about 62 seconds. Uniform 60-fps rendering and the original 150-ms P95 goal remain unestablished. Comments have posting/read/deletion but no editing or threaded replies. Live hosting/providers, public Internet/device behavior and off-host operations need deployment validation. No deployment was performed.
 
+The final CI review also corrected the test fixture's repeated forced-restart selection, which previously treated signal-terminated children with null exit codes as live. Both host/sync helpers now select a live, non-killed process; the distributed regression asserts changed node identities. All 11 backend groups passed again, with heavy overlapping-write durable-ACK P95 **1,326.83 ms** in that repeat. This does not change application capacity or durability behavior.
+
 ## Production dependency audit and npm configuration — December 21, 2026
 
 The shared server dependency now requires MongoDB driver `^7.10.1`, with the lockfile resolving one driver version across the application and database-test helper. This includes the published fixes for the [SRV validation advisory](https://github.com/advisories/GHSA-qmhq-mh7j-xr7c), [operation-timeout advisory](https://github.com/advisories/GHSA-77w5-j825-v4qm) and [OIDC environment advisory](https://github.com/advisories/GHSA-c5cf-gf4q-92vj). The application retains its existing transaction, write-concern, journal and acknowledgement logic.

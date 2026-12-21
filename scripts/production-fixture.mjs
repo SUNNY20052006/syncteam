@@ -298,6 +298,20 @@ export async function productionFixture({
       );
       return child;
     }
+    async function restartService(kind, index) {
+      const existing = services.findLast(
+        (service) =>
+          service.kind === kind &&
+          service.index === index &&
+          service.child.exitCode === null &&
+          service.child.signalCode === null &&
+          !service.child.killed,
+      );
+      if (!existing) throw new Error(`No running ${kind}-${index} to restart`);
+      if (!existing.child.kill('SIGKILL')) throw new Error(`Could not stop ${kind}-${index}`);
+      await existing.exit;
+      return startService(kind, index);
+    }
     if (deployment === 'compact') await startService('host', 0);
     else
       await Promise.all([
@@ -421,25 +435,13 @@ export async function productionFixture({
       https,
       close,
       startRedis,
-      restartHost: async () => {
-        const existing = services.find((s) => s.kind === 'host' && s.child.exitCode === null);
-        existing.child.kill('SIGKILL');
-        await existing.exit;
-        await startService('host', 0);
-      },
+      restartHost: () => restartService('host', 0),
       adminUri,
       stopRedis: async () => {
         redis.child.kill();
         await redis.exit;
       },
-      restartSync: async (index) => {
-        const existing = services.find(
-          (s) => s.kind === 'sync' && s.index === index && s.child.exitCode === null,
-        );
-        existing.child.kill('SIGKILL');
-        await existing.exit;
-        await startService('sync', index);
-      },
+      restartSync: (index) => restartService('sync', index),
     };
   } catch (error) {
     await close();
