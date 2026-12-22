@@ -2,6 +2,8 @@
 
 **Think out loud. Make it together.**
 
+[Open SyncTeam](https://syncteam-kyup.onrender.com) · [Hosted acceptance and current limits](docs/hosted-deployment-2026-12-22.md)
+
 SyncTeam is an online collaborative whiteboard for small teams to brainstorm, explain ideas, and turn plans into diagrams. Teammates share one infinite canvas, combining drawings, text, sticky notes, images, and flowcharts while seeing each other's work in real time.
 
 It is designed for students, developers, designers, and project teams who need a shared visual workspace for planning, discussion, and review.

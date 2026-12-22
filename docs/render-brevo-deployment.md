@@ -1,6 +1,6 @@
 # Render Free, MongoDB Atlas and Brevo
 
-Status: deployment preparation, December 21, 2026. No public Render service is running and no live Brevo account has been configured or tested by this pass. The existing Atlas `syncteam` Free cluster is active in AWS Mumbai; its application user, network access and application connection still need configuration. Oracle signup stopped at payment verification and is superseded by this route.
+Status: live deployment verified December 22, 2026 at **https://syncteam-kyup.onrender.com** (application release `cabc10b`). Render Free Singapore connects to Atlas Free Mumbai and sends real verification emails through Brevo. See the [hosted acceptance report](hosted-deployment-2026-12-22.md) for passing features, measured latency failures and remaining operator work. The setup instructions below are retained for maintenance/reprovisioning; do not recreate credentials or duplicate resources on the existing deployment.
 
 ## What is prepared
 
@@ -33,9 +33,9 @@ For another verified sender:
 
 Both the Atlas URI and Brevo API key are entered through hidden prompts. The script checks Brevo account activation and sender status with read-only HTTPS requests; it does not send mail. It creates fresh, independent session and metrics secrets and a private owner enrollment code. It refuses to overwrite existing files or silently rotate deployment secrets.
 
-| Private file | Purpose |
-| --- | --- |
-| `.data/render/render.env` | Import these server environment variables into Render. Never commit this file. |
+| Private file                        | Purpose                                                                                                           |
+| ----------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `.data/render/render.env`           | Import these server environment variables into Render. Never commit this file.                                    |
 | `.data/render/admin-setup-code.txt` | Keep locally for first-owner enrollment at `/admin`. Only its SHA-256 hash is included in the Render environment. |
 
 The directory is restricted to the current Windows account before secrets are written. The checked-in `.env.render.example` contains placeholders only. Do not upload the development `.env`, its Gmail app password, local databases, test accounts or caches. The frontend build scanner includes these private Render files when checking for leaked server values.
@@ -48,16 +48,16 @@ Create a Blueprint from the repository's `render.yaml`. It sets the Free plan, r
 
 If using **New Web Service** instead of a Blueprint, mirror these settings:
 
-| Setting | Value |
-| --- | --- |
-| Repository | `SUNNY20052006/syncteam`, branch `main` |
-| Runtime / root | Node / repository root |
-| Instance / region | Free / Singapore |
-| Build command | `npm ci --include=dev && npm run build && npm prune --omit=dev` |
-| Start command | `npm run start:render` |
-| Health check | `/readyz` |
-| Node version | `NODE_VERSION=22.23.4` |
-| Automatic deploys | After CI checks pass |
+| Setting           | Value                                                           |
+| ----------------- | --------------------------------------------------------------- |
+| Repository        | `SUNNY20052006/syncteam`, branch `main`                         |
+| Runtime / root    | Node / repository root                                          |
+| Instance / region | Free / Singapore                                                |
+| Build command     | `npm ci --include=dev && npm run build && npm prune --omit=dev` |
+| Start command     | `npm run start:render`                                          |
+| Health check      | `/readyz`                                                       |
+| Node version      | `NODE_VERSION=22.23.4`                                          |
+| Automatic deploys | After CI checks pass                                            |
 
 Import the private environment file and set `MONGOMS_DISABLE_POSTINSTALL=1` and `CANVAS_ASSET_GC_ENABLED=1`, as in the Blueprint. Empty `SMTP_*` and `REDIS_URL` values are intentional. Do not add `VITE_*` copies of server secrets. `WEB_ORIGIN` can remain absent for the default `https://<service>.onrender.com` address. If adding a custom domain later, explicitly set its exact HTTPS origin, with no trailing slash or path. Configure Google/GitHub credentials separately only after registering their exact hosted callbacks; otherwise leave both providers unconfigured.
 
@@ -74,11 +74,11 @@ The second command checks API authorization, transactional activation and sender
 
 ## Required hosted acceptance
 
-Before sharing the website, use its actual public HTTPS URL to verify signup, inbox receipt and code entry, resend, sign-in, password recovery, secure cookie sessions, owner enrollment, canvas invitations, image upload, export, offline recovery and restart persistence. Test three independent users editing the same board and measure remote-draw P95 under a stated workload. Test a backup restore separately. Provider API acceptance is not proof of inbox delivery. The local Brevo test intentionally uses an isolated HTTPS provider fixture; no live Brevo delivery result is claimed.
+Before sharing the website, use its actual public HTTPS URL to verify signup, inbox receipt and code entry, resend, sign-in, password recovery, secure cookie sessions, owner enrollment, canvas invitations, image upload, export, offline recovery and restart persistence. Test three independent users editing the same board and measure remote-draw P95 under a stated workload. Test a backup restore separately. Provider API acceptance is not proof of inbox delivery. The earlier local Brevo tests intentionally used an isolated HTTPS provider fixture. Actual hosted verification delivery is now confirmed; reset/resend completion, owner enrollment and cloud backup restoration retain the limitations recorded in the hosted report.
 
 ## Free-tier boundaries
 
 - Brevo Free allows **300 emails per day**, shared by verification, resends, password recovery and invitations. Credits do not roll over. Provider quota/rate-limit failures retain the existing durable outbox and retry policy. Codes expire after ten minutes; a prolonged quota exhaustion can require requesting a fresh code after service recovers. Verification stays mandatory. See [Brevo Free limits](https://help.brevo.com/hc/en-us/articles/208580669-FAQs-What-are-the-limits-of-the-Free-plan).
 - Render Free sleeps after 15 minutes without incoming HTTP/WebSocket traffic and waking takes about a minute. A first visit after idle cannot satisfy a sub-second latency promise. Free hosting is appropriate for this bounded portfolio/demo launch, not guaranteed always-on availability. See [Render Free behavior](https://render.com/docs/free).
 - The compact host retains four resident rooms, sixteen total sockets and a **64 MiB image-payload budget**. Atlas Free has a separate **0.5 GB total storage allowance**; accounts, images, journals, checkpoints and indexes share it. Images use MongoDB, not Render's disposable local disk. Safe image cleanup remains enabled, preserving offline/history references. Monitor total database usage and capacity rather than removing durability or admission safeguards. See [Atlas Free limits](https://www.mongodb.com/docs/atlas/reference/free-shared-limitations/).
-- Previously measured local HTTPS remote-draw P95 was about 335 ms in the post-fix three-user run. This is not a Render/Atlas Internet measurement. Free-tier throttling, cold starts, cross-region round trips and user networks remain unmeasured until deployment.
+- Local HTTPS remote-draw P95 was about 335 ms; actual public measurements are slower. The six-edit/second hosted completeness/sub-second gate failed while final states converged. See the hosted report for both workloads, timeout policy and exact timings. Do not substitute local measurements for cloud performance.

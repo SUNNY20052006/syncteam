@@ -1,0 +1,100 @@
+{
+  "date": "2026-12-22",
+  "origin": "https://syncteam-kyup.onrender.com",
+  "applicationCommit": "cabc10b9696e9d5da8901b7717334d24a7b60b0c",
+  "infrastructure": {
+    "render": "Free / Singapore / Node 22.23.4",
+    "atlas": "Free / AWS Mumbai / MongoDB 8.0.40",
+    "email": "Brevo HTTPS API; mandatory verification; real inbox receipt confirmed"
+  },
+  "functional": {
+    "parallelThreeUserGroups": 10,
+    "p2Groups": 9,
+    "imageAndConnectorGroups": 6,
+    "parallelSignInMilliseconds": [9488.368, 4346.268, 7044.443],
+    "persistence": {
+      "passed": true,
+      "boards": 10,
+      "images": 8,
+      "serverNodeChanged": true
+    },
+    "publicSecurityChecks": [
+      "/api/v1/boards unauthorized 401",
+      "/metrics unauthorized 404",
+      "Metrics authorization enforced",
+      "Foreign Origin rejected",
+      "Actual deployed JavaScript excludes configured server secrets",
+      "Real password login sets Secure HttpOnly Strict cookie",
+      "Twelve-object pre-release collaboration board survives redeployment with identical hash",
+      "Changed server node identity; every QA board and image byte hash survived restart"
+    ]
+  },
+  "performance": {
+    "scope": "Render Free Singapore / Atlas Free Mumbai; normal public HTTPS/WSS; three isolated Chromium contexts on one Windows workstation/network. Three visible rectangles; warm session; no background load generator. Native pointerdown to receiving Konva scene draw, including durable server path. Missing observations retain a 20-second penalty.",
+    "light": {
+      "editors": 3,
+      "objects": 3,
+      "durationSeconds": 60,
+      "totalNativeEditsPerSecond": 1,
+      "offered": 60,
+      "receivingObservations": 120,
+      "notObserved": 0,
+      "converged": true,
+      "complete": true,
+      "latencyIncludingTimeoutPenalty": {
+        "samples": 120,
+        "meanMs": 748.3141764322917,
+        "p50Ms": 721.529296875,
+        "p95Ms": 871.370849609375,
+        "p99Ms": 1004.07080078125,
+        "maxMs": 1006.11767578125
+      },
+      "observedOnlyDiagnostic": {
+        "samples": 120,
+        "p95Ms": 871.370849609375
+      },
+      "clockUncertaintyMs": 0.4637451171875,
+      "maximumClockDriftMs": 0.190673828125,
+      "averageApplicationCpuCores": 0.02574518367133349,
+      "peakApplicationRssMiB": 160.05078125
+    },
+    "sixEditsPerSecond": {
+      "editors": 3,
+      "objects": 3,
+      "durationSeconds": 120,
+      "totalNativeEditsPerSecond": 6,
+      "offered": 720,
+      "receivingObservations": 1440,
+      "notObserved": 510,
+      "converged": true,
+      "complete": false,
+      "latencyIncludingTimeoutPenalty": {
+        "samples": 1440,
+        "meanMs": 7759.637153116862,
+        "p50Ms": 1189.57568359375,
+        "p95Ms": 20000,
+        "p99Ms": 20000,
+        "maxMs": 20000
+      },
+      "observedOnlyDiagnostic": {
+        "samples": 930,
+        "p95Ms": 1278.724365234375
+      },
+      "clockUncertaintyMs": 0.357421875,
+      "maximumClockDriftMs": 0.0732421875,
+      "averageApplicationCpuCores": 0.04576041885257522,
+      "peakApplicationRssMiB": 160.5078125
+    },
+    "timeoutPolicy": "An unobserved intermediate target retains a 20,000 ms failure penalty. This is not a measured 20-second delivery delay. Final state equality is checked independently.",
+    "databaseCommandRate": "Unavailable: DB_COMMAND_METRICS was not enabled; zero counter is not a measured zero rate."
+  },
+  "remaining": [
+    "Owner enrollment must be completed in the owner browser with a personally chosen password.",
+    "Google remains in Testing; real owner login passed, wider audience not certified.",
+    "GitHub same-account linking rejected because provider verified primary email differs; accounts were not merged.",
+    "Live password reset/resend code-entry round trips were not repeated; both provider-fixture account suites passed.",
+    "No scheduled off-host Atlas backup or public-cloud restore drill is configured/validated; operator connection failed certificate-validated TLS selection.",
+    "No independent uptime alerting, physical-device or crowd-capacity certification.",
+    "Free hosting sleeps on idle and retains four-room, sixteen-socket and 64 MiB image safeguards."
+  ]
+}

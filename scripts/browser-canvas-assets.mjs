@@ -256,6 +256,18 @@ try {
         }, x);
       expect(alphas).toEqual([0, 255]);
     }
+    await synced();
+    await button('Share canvas').click();
+    await button('Copy link').click();
+    const invite = await owner.getByLabel('Shareable invite link').inputValue();
+    await button('Close dialog').click();
+    await peer.goto(invite);
+    await synced(peer);
+    await expect
+      .poll(async () => (await objects(peer)).filter((o) => o.type === 'image').length)
+      .toBe(3);
+    for (const image of (await objects(peer)).filter((o) => o.type === 'image'))
+      await expect.poll(() => imageLoaded(peer, image.id)).toBe(180);
   });
 
   expect(errors).toEqual([]);
