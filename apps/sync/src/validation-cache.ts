@@ -11,7 +11,8 @@ export type ValidationKey = {
 };
 type Entry = { key: ValidationKey; doc: Y.Doc; prepared?: string; bytes: number; touched: number };
 export type CacheReply = {
-  status: 'loaded' | 'prepared' | 'miss' | 'reload' | 'capacity' | 'committed' | 'discarded';
+  status:
+    'loaded' | 'prepared' | 'miss' | 'reload' | 'capacity' | 'committed' | 'discarded' | 'touched';
   key: ValidationKey;
   result?: ValidationResult;
 };
@@ -160,6 +161,13 @@ export class ValidationCache {
       this.totals.evictions++;
     }
     return { status: 'committed', key };
+  }
+  touch(key: ValidationKey, now = performance.now()): CacheReply {
+    this.assertGeneration(key);
+    const entry = this.entries.get(key.boardId);
+    if (!entry || !revisionMatches(entry.key, key)) return { status: 'miss', key };
+    entry.touched = now;
+    return { status: 'touched', key };
   }
   discard(key: ValidationKey): CacheReply {
     this.assertGeneration(key);

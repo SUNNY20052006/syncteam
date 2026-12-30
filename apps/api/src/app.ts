@@ -42,12 +42,24 @@ import { MongoRateLimitStore } from './rate-limit-store.js';
 import { accountAuth, verificationRequired } from './account-auth.js';
 import { asyncRoute, type Authed } from './http.js';
 import { credentials } from './credentials.js';
+import { previewBarrier } from './preview-barrier.js';
+import { playfulRoutes, type CommittedObjectLookup } from './playful.js';
+import { gameRoutes } from './games.js';
 const colors = ['#7c5cdb', '#2d9a8d', '#d1804b', '#527ad3', '#c15a93'];
 const boardSchema = z.object({
   title: z.string().trim().min(1).max(120),
   cardColor: z.enum(BOARD_CARD_COLORS).optional(),
+  allowRemix: z.boolean().optional(),
+  allowViewerReactions: z.boolean().optional(),
 });
-export function createApp(db: Db, options: { webRoot?: string; publicMetrics?: boolean } = {}) {
+export function createApp(
+  db: Db,
+  options: {
+    webRoot?: string;
+    publicMetrics?: boolean;
+    committedObject?: CommittedObjectLookup;
+  } = {},
+) {
   const app = express();
   const config = settings();
   if (config.production && verificationRequired() && !emailDeliveryConfigured())
@@ -315,6 +327,7 @@ export function createApp(db: Db, options: { webRoot?: string; publicMetrics?: b
   app.post(
     '/api/v1/auth/refresh',
     authLimit,
+    previewBarrier(db, true),
     asyncRoute(async (req, res) => {
       if (req.headers.origin !== config.origin)
         throw new HttpError(403, 'CSRF_DENIED', 'A same-origin request is required.');
@@ -350,6 +363,8 @@ export function createApp(db: Db, options: { webRoot?: string; publicMetrics?: b
   );
   app.post(
     '/api/v1/auth/logout',
+    authLimit,
+    previewBarrier(db, true),
     asyncRoute(async (req, res) => {
       if (req.headers.origin !== config.origin)
         throw new HttpError(403, 'CSRF_DENIED', 'A same-origin request is required.');
@@ -387,10 +402,22 @@ export function createApp(db: Db, options: { webRoot?: string; publicMetrics?: b
         const base = `/boards/${user.guestBoardId}`;
         const read =
           ['GET', 'HEAD'].includes(req.method) &&
-          ([base, `${base}/preview`, `${base}/versions`, `${base}/comments`].includes(req.path) ||
+          ([
+            base,
+            `${base}/preview`,
+            `${base}/versions`,
+            `${base}/comments`,
+            `${base}/playful`,
+          ].includes(req.path) ||
             req.path.startsWith(`${base}/images/`) ||
             req.path.startsWith(`${base}/versions/`));
-        if (!read && !(req.method === 'POST' && req.path === `${base}/ticket`)) {
+        const reaction =
+          ['PUT', 'DELETE'].includes(req.method) &&
+          req.path.startsWith(`${base}/objects/`) &&
+          /^\/boards\/[^/]+\/objects\/[^/]+\/reactions\/(heart|laugh|sparkle|surprise|question)$/.test(
+            req.path,
+          );
+        if (!read && !reaction && !(req.method === 'POST' && req.path === `${base}/ticket`)) {
           next(
             new HttpError(
               403,
@@ -422,6 +449,9 @@ export function createApp(db: Db, options: { webRoot?: string; publicMetrics?: b
       legacyHeaders: false,
     }),
   );
+  app.use('/api/v1', previewBarrier(db));
+  app.use('/api/v1', playfulRoutes(db, assets, options.committedObject));
+  app.use('/api/v1', gameRoutes(db, config.origin, assets));
   app.use('/api/v1', boardExtras(db, config.origin));
   async function checkWorkspace(workspaceId: string | null | undefined, userId: string) {
     if (
@@ -454,7 +484,12 @@ export function createApp(db: Db, options: { webRoot?: string; publicMetrics?: b
       const roles = new Map(members.map((m) => [m.boardId, m.role]));
       const boards = await db
         .collection('boards')
-        .find({ id: { $in: [...roles.keys()] }, deleted: { $ne: true } })
+        .find({
+          id: { $in: [...roles.keys()] },
+          deleted: { $ne: true },
+          libraryStickerId: { $exists: false },
+          gameResultId: { $exists: false },
+        })
         .project({
           _id: 0,
           seq: 0,
@@ -478,7 +513,7 @@ export function createApp(db: Db, options: { webRoot?: string; publicMetrics?: b
   app.post(
     '/api/v1/boards',
     asyncRoute(async (req: Authed, res) => {
-      const { title, workspaceId, cardColor } = boardSchema
+      const { title, workspaceId, cardColor, allowRemix, allowViewerReactions } = boardSchema
         .extend({ workspaceId: z.uuid().optional() })
         .parse(req.body);
       await checkWorkspace(workspaceId, req.user.id);
@@ -491,6 +526,8 @@ export function createApp(db: Db, options: { webRoot?: string; publicMetrics?: b
         updatedAt: new Date(),
         archived: false,
         maxEditors: 4,
+        allowRemix: allowRemix ?? false,
+        allowViewerReactions: allowViewerReactions ?? false,
         seq: 0,
         syncMode: 0,
         ownerNodeId: 0,
@@ -549,9 +586,15 @@ export function createApp(db: Db, options: { webRoot?: string; publicMetrics?: b
         .strict()
         .parse(req.body);
       await checkWorkspace(patch.workspaceId, req.user.id);
-      await db
-        .collection('boards')
-        .updateOne({ id: req.params.id }, { $set: { ...patch, updatedAt: new Date() } });
+      await db.collection('boards').updateOne(
+        { id: req.params.id },
+        {
+          $set: { ...patch, updatedAt: new Date() },
+          ...('allowRemix' in patch || 'allowViewerReactions' in patch
+            ? { $inc: { playfulFence: 1 } }
+            : {}),
+        },
+      );
       res.json({ ok: true });
     }),
   );
@@ -573,6 +616,9 @@ export function createApp(db: Db, options: { webRoot?: string; publicMetrics?: b
           'guest_invites',
           'guest_sessions',
           'board_comments',
+          'board_reactions',
+          'game_sessions',
+          'game_drafts',
         ].map((name) => db.collection(name).deleteMany({ boardId: req.params.id })),
       );
       res.status(204).end();
@@ -711,7 +757,10 @@ export function createApp(db: Db, options: { webRoot?: string; publicMetrics?: b
           { $setOnInsert: { role: invite.role, joinedAt: new Date() } },
           { upsert: true },
         );
-      res.json({ boardId: invite.boardId });
+      res.json({
+        boardId: invite.boardId,
+        ...(invite.sessionId ? { sessionId: invite.sessionId } : {}),
+      });
     }),
   );
   app.post(

@@ -106,6 +106,9 @@ export function CanvasToolMenu({
     const shell = element.closest<HTMLElement>('.canvas-shell')!;
     const toolbar = shell.querySelector<HTMLElement>('.toolbar')!;
     const button = toolbar.querySelector<HTMLElement>(`[aria-label="${anchor}"]`)!;
+    const opener = document.activeElement;
+    if (anchor === 'Pen')
+      element.querySelector<HTMLElement>('button')?.focus({ preventScroll: true });
     const place = () => {
       const area = shell.getBoundingClientRect();
       const trigger = button.getBoundingClientRect();
@@ -119,7 +122,16 @@ export function CanvasToolMenu({
     resize.observe(toolbar);
     resize.observe(element);
     place();
-    return () => resize.disconnect();
+    return () => {
+      resize.disconnect();
+      if (
+        anchor === 'Pen' &&
+        element.contains(document.activeElement) &&
+        opener instanceof HTMLElement &&
+        opener.isConnected
+      )
+        opener.focus({ preventScroll: true });
+    };
   }, [anchor]);
   return (
     <div ref={panel} {...props}>

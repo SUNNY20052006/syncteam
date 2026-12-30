@@ -1,7 +1,7 @@
 # Render and Atlas architecture for subsecond collaboration
 
 Date: November 27, 2026
-Status updated November 28, 2026: implemented locally, with retained-worker validation, bounded caches, guarded adaptive batching and sustained browser tests. See [implementation](implementation.md) and [verification](verification.md) for current measurements and open gates. No deployment has been performed; the original planning budgets below remain estimates.
+This earlier specification was implemented and [tested locally](render-atlas-report.md) with retained-worker validation, bounded caches and guarded adaptive batching. The [subsequent public deployment](hosted-deployment-2026-12-22.md) used fixed 250 ms collection. The original planning budgets below remain historical estimates. See the [new architecture targeting remote updates under 200 ms](real-time-collaboration.md) for proposed preview delivery, frame interpolation and the next hosted tests.
 
 Use **one Render Free Node service, MongoDB Atlas Free, and Brevo Free over HTTPS** for the SyncTeam portfolio deployment. The frontend, API and WebSocket coordinator share the Node service. The next changes target **warm input-to-remote-visible p95 below 1,000 ms**, with a conditional planning estimate of **600–900 ms**, while keeping expected application memory around **200–260 MiB**. These are design estimates, not measured Render results.
 

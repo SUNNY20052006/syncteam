@@ -137,10 +137,24 @@ try {
       await synced(page);
       await expect(page.locator('.canvas-shell')).toHaveAttribute('data-object-count', '2');
       record.checks.push('Text placed directly over a shape');
+      // Text entry can form a separate undo item from text-object creation when
+      // an engine takes longer than the typing capture window. Use an explicit
+      // drawing gesture so this check does not depend on browser typing speed.
+      await button(page, 'Rectangle').click();
+      await page.mouse.move(700, 350);
+      await page.mouse.down();
+      await page.mouse.move(850, 450, { steps: 8 });
+      await page.mouse.up();
+      await button(page, 'Select').click();
+      await synced(page);
+      await expect(page.locator('.canvas-shell')).toHaveAttribute('data-object-count', '3');
       await button(page, 'Undo').click();
       await synced(page);
-      await expect(page.locator('.canvas-shell')).toHaveAttribute('data-object-count', '1');
+      await expect(page.locator('.canvas-shell')).toHaveAttribute('data-object-count', '2');
       await button(page, 'Redo').click();
+      await synced(page);
+      await expect(page.locator('.canvas-shell')).toHaveAttribute('data-object-count', '3');
+      await button(page, 'Undo').click();
       await synced(page);
       await expect(page.locator('.canvas-shell')).toHaveAttribute('data-object-count', '2');
       record.checks.push('Local undo and redo');

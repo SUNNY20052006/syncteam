@@ -9,7 +9,7 @@ import {
   transaction,
   currentEditorLease,
 } from '@syncteam/server';
-import { ownerPredicate, type OwnerFence } from './ownership';
+import { OWNER_LEASE_MS, ownerPredicate, type OwnerFence } from './ownership';
 export { loadBoardDocument as loadDocument } from '@syncteam/server';
 export async function persistUpdate(
   db: Db,
@@ -22,6 +22,8 @@ export async function persistUpdate(
     owner?: OwnerFence;
     sources?: { clientId: string; userId: string; messageId: number }[];
     imageIds?: string[];
+    deletedIds?: string[];
+    game?: { revision?: number; id?: string; endAt?: number };
   } = {},
 ) {
   if (
@@ -40,8 +42,14 @@ export async function persistUpdate(
           ? { ownerNodeId: options.owner.nodeId, ownerEpoch: options.owner.epoch }
           : { syncMode: { $ne: 'coordinator-v1' } }),
         ...(options.expectedSeq === undefined ? {} : { seq: options.expectedSeq }),
+        ...(options.game
+          ? options.game.id
+            ? { 'gamePolicy.id': options.game.id, 'gamePolicy.revision': options.game.revision }
+            : { gamePolicy: { $exists: false } }
+          : {}),
         $expr: {
           $and: [
+            ...(options.game?.endAt ? [{ $lt: ['$$NOW', new Date(options.game.endAt)] }] : []),
             ...(options.owner ? [ownerPredicate(options.owner).$expr] : []),
             ...(
               options.sources ?? (options.userId ? [{ userId: options.userId, clientId }] : [])
@@ -49,8 +57,20 @@ export async function persistUpdate(
           ],
         },
       },
-      { $inc: { seq: 1 }, $set: { updatedAt: new Date() } },
-      { returnDocument: 'after', session },
+      // The owner predicate above checks the live epoch and database clock.
+      // Renew it in the same transaction as the sequence and journal row.
+      options.owner && options.sources?.length
+        ? [
+            {
+              $set: {
+                seq: { $add: [{ $ifNull: ['$seq', 0] }, 1] },
+                updatedAt: '$$NOW',
+                ownerLeaseUntil: { $add: ['$$NOW', OWNER_LEASE_MS] },
+              },
+            },
+          ]
+        : { $inc: { seq: 1 }, $set: { updatedAt: new Date() } },
+      { returnDocument: 'after', projection: { _id: 0, seq: 1 }, session },
     );
     if (!board) {
       const actual = await db
@@ -58,19 +78,24 @@ export async function persistUpdate(
         .aggregate([{ $match: { id: boardId } }, { $set: { serverNow: '$$NOW' } }], { session })
         .next();
       const code =
-        actual?.syncMode === 'coordinator-v1' &&
-        (!options.owner ||
-          actual.ownerNodeId !== options.owner.nodeId ||
-          actual.ownerEpoch !== options.owner.epoch ||
-          actual.ownerLeaseUntil <= actual.serverNow)
-          ? 'OWNER_FENCED'
-          : actual?.archived && (options.userId || options.sources?.length)
-            ? 'ACCESS_CHANGED'
-            : options.expectedSeq !== undefined && actual?.seq !== options.expectedSeq
-              ? 'REVISION_CONFLICT'
-              : options.userId || options.sources?.length
-                ? 'EDITOR_LEASE_EXPIRED'
-                : 'OWNER_FENCED';
+        options.game &&
+        (actual?.gamePolicy?.id !== options.game.id ||
+          actual?.gamePolicy?.revision !== options.game.revision ||
+          (options.game.endAt && options.game.endAt <= actual?.serverNow?.getTime()))
+          ? 'GAME_CHANGED'
+          : actual?.syncMode === 'coordinator-v1' &&
+              (!options.owner ||
+                actual.ownerNodeId !== options.owner.nodeId ||
+                actual.ownerEpoch !== options.owner.epoch ||
+                actual.ownerLeaseUntil <= actual.serverNow)
+            ? 'OWNER_FENCED'
+            : actual?.archived && (options.userId || options.sources?.length)
+              ? 'ACCESS_CHANGED'
+              : options.expectedSeq !== undefined && actual?.seq !== options.expectedSeq
+                ? 'REVISION_CONFLICT'
+                : options.userId || options.sources?.length
+                  ? 'EDITOR_LEASE_EXPIRED'
+                  : 'OWNER_FENCED';
       throw new HttpError(
         409,
         code,
@@ -118,6 +143,21 @@ export async function persistUpdate(
       },
       session ? { session } : { writeConcern: { w: 'majority', j: true } },
     );
+    // Deleted-target reaction cleanup participates in this journal transaction.
+    if (options.deletedIds?.length) {
+      if (
+        options.deletedIds.length > 10000 ||
+        options.deletedIds.some((id) => !id.length || id.length > 64)
+      )
+        throw new HttpError(400, 'INVALID_DELETION', 'Invalid deleted object references.');
+      const removed = await db
+        .collection('board_reactions')
+        .deleteMany({ boardId, objectId: { $in: options.deletedIds } }, { session });
+      if (removed.deletedCount)
+        await db
+          .collection('boards')
+          .updateOne({ id: boardId }, { $inc: { playfulFence: 1 } }, { session });
+    }
     return board.seq as number;
   });
 }

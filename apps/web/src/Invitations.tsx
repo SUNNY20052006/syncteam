@@ -11,6 +11,7 @@ import {
 import { createPortal } from 'react-dom';
 import { ArrowRight, Bell, Check, Inbox, Loader2, Mail, X } from 'lucide-react';
 import { api, type User } from './api';
+import { hasCanvasPresence } from './collaboration';
 
 interface Invitation {
   id: string;
@@ -88,7 +89,15 @@ export function InvitationsProvider({
   useEffect(() => {
     mounted.current = true;
     void reload();
+    let skipped = false;
     const timer = setInterval(() => {
+      // While editing, poll every ten seconds. Opening the inbox, returning
+      // to the tab or reconnecting still triggers an immediate refresh.
+      if (!skipped && user && hasCanvasPresence(user.id)) {
+        skipped = true;
+        return;
+      }
+      skipped = false;
       void reload();
     }, 5000);
     const refresh = () => {

@@ -209,6 +209,9 @@ try {
           };
         });
       await tool('Pen');
+      await expect(page.locator('.brush-menu')).toBeVisible();
+      await btn('Pen').click();
+      await expect(page.locator('.brush-menu')).toHaveCount(0);
       const before = await view();
       await touch('touchStart', [
         [145, 300],

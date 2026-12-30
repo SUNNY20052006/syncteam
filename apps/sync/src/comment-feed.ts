@@ -7,7 +7,7 @@ import { logger, supportsTransactions } from '@syncteam/server';
 export function commentFeed(
   db: Db,
   boards: () => string[],
-  changed: (boardId: string) => Promise<void>,
+  changed: (boardId: string, kind: 'comments' | 'playful') => Promise<void>,
 ) {
   const revisions = new Map<string, number>();
   const abort = new AbortController();
@@ -15,10 +15,12 @@ export function commentFeed(
   let healthy = false,
     polling = false,
     lastPoll = 0;
-  async function deliver(id: string, revision: number) {
-    if (!boards().includes(id) || revision <= (revisions.get(id) ?? -1)) return;
-    await changed(id);
-    revisions.set(id, revision);
+  async function deliver(id: string, revision: number, kind: 'comments' | 'playful' = 'comments') {
+    const key = `${kind}:${id}`;
+    if (!boards().includes(id) || revision <= (revisions.get(key) ?? (kind === 'playful' ? 0 : -1)))
+      return;
+    await changed(id, kind);
+    revisions.set(key, revision);
   }
   const watching = (async () => {
     if (!(await supportsTransactions(db))) return;
@@ -29,7 +31,10 @@ export function commentFeed(
             {
               $match: {
                 operationType: 'update',
-                'updateDescription.updatedFields.commentFence': { $exists: true },
+                $or: [
+                  { 'updateDescription.updatedFields.commentFence': { $exists: true } },
+                  { 'updateDescription.updatedFields.playfulFence': { $exists: true } },
+                ],
               },
             },
           ],
@@ -40,8 +45,14 @@ export function commentFeed(
         lastPoll = 0;
         for await (const event of stream) {
           if (abort.signal.aborted) break;
-          if ('fullDocument' in event && event.fullDocument)
+          if ('fullDocument' in event && event.fullDocument) {
             await deliver(event.fullDocument.id, Number(event.fullDocument.commentFence ?? 0));
+            await deliver(
+              event.fullDocument.id,
+              Number(event.fullDocument.playfulFence ?? 0),
+              'playful',
+            );
+          }
         }
       } catch {
         if (!abort.signal.aborted)
@@ -59,7 +70,8 @@ export function commentFeed(
     if (polling || abort.signal.aborted || (healthy && Date.now() - lastPoll < 30000)) return;
     const ids = boards();
     const active = new Set(ids);
-    for (const id of revisions.keys()) if (!active.has(id)) revisions.delete(id);
+    for (const id of revisions.keys())
+      if (!active.has(id.slice(id.indexOf(':') + 1))) revisions.delete(id);
     if (!ids.length) return;
     polling = true;
     try {
@@ -67,9 +79,11 @@ export function commentFeed(
         .collection('boards')
         .find(
           { id: { $in: ids }, deleted: { $ne: true } },
-          { projection: { id: 1, commentFence: 1 } },
-        ))
+          { projection: { id: 1, commentFence: 1, playfulFence: 1 } },
+        )) {
         await deliver(board.id, Number(board.commentFence ?? 0));
+        await deliver(board.id, Number(board.playfulFence ?? 0), 'playful');
+      }
       lastPoll = Date.now();
     } finally {
       polling = false;

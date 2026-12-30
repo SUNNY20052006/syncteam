@@ -1,5 +1,178 @@
 # Verification record
 
+## CPU headroom retest
+
+The [headroom retest](collaboration-headroom-retest.md) measures each receiving browser separately under the same Windows CPU and memory job limits. It retains a matched 200-object, three-editor busy trial at six gestures per second with reactions, and tests native dense ink, timed turns, and four large rooms separately. Completed positions, durable acknowledgements, browser input cadence, rolling CPU and peak memory have independent checks. Older trial results stay recorded below.
+
+The rebuilt compact profile measured 429 ms P95 for ordinary drawing, 547 ms for busy drag and reactions, and 566 ms for six timed doodle turns. Every expected peer observation appeared in these three runs. The busy profile acknowledged every transmitted batch and recovered the final scene after restart. Ordinary resource checks passed, and busy CPU peaked at 0.0806 cores against a 0.080-core headroom gate. Both latency targets remain open. The source check, all three game browser workflows, Playful Canvas checks, capped turn handoffs and preview fidelity rerun passed.
+
+## Live ink and shared save scheduler qualification
+
+The [qualification matrix](free-tier-collaboration-design.md#what-qualifies-as-the-worst-case) covers ordinary ink, dense strokes, busy games and multiple rooms at the compact host's configured capacity. The opt-in implementation is exercised against a local HTTPS host and real MongoDB replica set. The test job applies a Windows CPU rate limit plus a 512 MB memory limit. Browser clients, the HTTPS proxy, and the database run outside that job. Earlier measurements below are the matching baseline where the workload and scope agree.
+
+See the [qualification results](free-tier-collaboration-results.md) for both successful regressions and workload failures. Observed low memory use on an admitted connection does not validate the four-room ceiling. The benchmark records missing visual observations separately from persisted final state.
+
+## Compact host CPU-limit verification — December 30, 2026
+
+See the [full report](free-tier-cpu.md) and [exact result record](free-tier-cpu-results.json). Three-user native ink trials under an OS CPU cap delivered all 1,296/1,296/216 receiving observations for ordinary drawing, Draw Together and six real doodle turns. Their peer scene-draw P95 was about 803/877/1,185 ms. An uncapped normal-ink comparison measured about 0.079 cores and 552 ms P95; CPU demand is therefore distinguished from throttled consumption.
+
+All three game workflows and the delayed-private-save regression passed. The extra capped held-stroke test verified live growing ink, no ordinary handoff disconnect, and rejection/recovery of an intentionally invalid turn write without page reload. Private saves remain one request in flight per user. The secret comparison test uses two private drawers and a third account for access checks, rather than certifying three simultaneous private drawers.
+
+The capped busy drag/reaction trial still misses intermediate visible/committed positions despite acknowledging every transmitted update and recovering the correct final state after restart. Its timeout penalties are not reported as actual delivered-update P95. The dense trial preserved all 4,320 generated points, but generator lateness invalidates the requested steady 20-Hz claim. Windows quota scheduling, initial connection/authentication, short trial duration, and the absence of a new public Render/Atlas run remain material limits. The report records final source checks, coverage, browser regressions and audit results; earlier sections below are historical.
+
+## Release review — December 29, 2026
+
+The [release review](release-review.md) and [machine-readable record](release-review-results.json) cover the current unpushed architecture, games, reactions, stickers and existing product regressions. All 17 legacy HTTPS suites passed across the initial run and repaired reruns, as did 14 additional architecture/feature suites. Chromium, Firefox and WebKit each passed eight checks again after the short-viewport dashboard repair. The review found and fixed a dashboard sidebar overflow at 320×568 and updated five stale browser drivers without removing their behavior assertions.
+
+`npm run check` passed typecheck, lint, 13 deployment checks, 212 tests in 22 files, builds and client-secret scanning. Coverage passed: statements 84.59%, branches 76.67%, functions 85.03%, lines 87.10%. Production-only and full dependency audits both reported zero vulnerabilities. The frontend was rebuilt after the CSS repair. Review fixture HTTPS listeners were closed at completion; no push or deployment was performed.
+
+The distributed 100-board/400-socket burst converged without protocol errors but measured **1,441.5 ms durable ACK P95**. Earlier isolated three-user drawing P95 remained below one second, while CPU and intermediate committed-render completeness gates remained failed. These are different workloads and metrics. No fresh public hosting/provider or Linux container validation was performed. Functional regression success is therefore not unconditional production certification; see the report for remaining limits and raw artifacts.
+
+## Pass the Doodle handoff — December 29, 2026
+
+Current validation passed typecheck, lint, builds, client-secret scanning, 13 deployment checks, **59 relevant tests in four files** and **31 browser groups**. The final focused run also verified the no-advertised-limit fallback. Fresh ink measured **569.7 ms P95** across 216 receiving observations, with no missing draws or ACKs. Valid simultaneous-editor trials measured **437.1 ms P95** with deployment-template flags and **50.7 ms visible P95 / 447.5 ms committed P95** with optimized switches. Their strict performance acceptance failed: two/four intermediate committed positions were missed, and mean CPU exceeded the configured budget. Final saved state and restart checks passed. See the report for workload, clocks and all failed gates; these are local measurements, not deployed results.
+
+The prior game review did not cover a held stroke crossing its deadline. The new native regression reproduced `GAME_AREA_LOCKED`, a closed socket and a blocked/offline client that stopped receiving further drawings. The fixed regression checks growing ink on waiting players before release, clean timed handoff, and an intentionally rejected write that stays rejected while the client preserves a recovery and rejoins without page navigation. Later-turn drawing is verified on the other browsers.
+
+See the [behavior report](doodle-handoff.md) and [current validation/latency record](doodle-handoff-results.json). Performance trials run separately from regression workloads and report missing observations rather than dropping them. These local results are not public deployment measurements or free-tier capacity guarantees. Earlier counts and P95 figures below are historical.
+
+## Playable multiplayer games — December 29, 2026
+
+Final validation passed **212 tests in 22 files**, **13 deployment-configuration checks**, typecheck, lint, builds and client-secret scanning. Coverage passed the existing gates with **86.92% lines, 84.40% statements, 84.53% functions and 76.50% branches**. All **34 browser groups** passed with no page errors, including nine real ten-second doodle turns across three players. All five browser-fixture ports were clear after teardown. No threshold was changed.
+
+The [playability report](playable-games.md) explains the invitation/admission fix, 120 funny prompts and repeated turns per player. The [current validation record](playable-games-verification.json) records source checks, test totals, browser assertions, screenshots and fixture teardown. Earlier validation sections below are historical.
+
+The new browser acceptance test follows real invitation URLs instead of pre-joining players through the API. It checks a player joining after the host starts Secret Reveal, simultaneous private robot/donkey drawings with independent saved drafts, all submitted work in the comparison, a non-owner changing the shared prompt, three native shared contributions and three ten-second doodle turns for each of three players. No deadline or turn count is shortened in the fixture. Local storage, databases, tools and test outputs stay inside `D:\SyncTeam`; no deployment or external mail is part of this pass.
+
+## Saved round results and library editing — December 29, 2026
+
+The final source checks passed **209 tests in 22 files**, **13 deployment-configuration checks**, typecheck, lint, builds and client-secret scanning. Coverage passed the existing gates: **86.44% lines, 83.88% statements and 84.25% functions** (75.92% branches; no threshold was lowered).
+
+The browser review covers manual secret reveal, automatic shared timer results, manual and final-turn doodle results, immutable history with Back navigation, real library editing, independent shared sticker imports, the compact reaction animation and the square eraser cursor. The three preceding browser suites also passed: 11 broad editor/collaboration groups, six real-timer game groups and six editor-refinement groups. The [current validation record](round-results-verification.json) records the final result of the focused eight-group suite and fixture cleanup. [The detailed report](round-results.md) links its screenshots and explains committed-artwork and legacy-history limitations.
+
+All checks use local compiled HTTPS fixtures and isolated MongoDB/Chromium state inside the workspace. No deployment, external email delivery, new latency measurement or hosted-capacity certification is included. Earlier results below remain historical.
+
+## Sticker, round and editor refinement — December 28, 2026
+
+This pass replaces whole-object erasing with square region cuts; adds compact sticker tiles, add/import popovers and viewport-centered insertion; renders real minimap artwork; separates sidebar invitations; and makes Enter finish text while Shift+Enter inserts a newline. Completed rounds fold into Play and release the canvas. Private rounds now use the shared object renderer for non-image drawing tools, with independently remapped result references. Turn permissions, private recovery and durable journal acknowledgements are preserved.
+
+The [behavior and limitations report](editor-polish.md) and [machine-readable verification](editor-polish-results.json) describe the current pass. Older pen-only private-surface and whole-object eraser descriptions below are historical. No deployment, new latency/capacity benchmark or external email test is part of this change.
+
+Current validation passed **204 tests in 22 files**, **13 deployment-configuration checks**, typecheck, lint, builds and client-secret scanning. Coverage passed the existing gates: **86.13% lines, 83.61% statements and 83.72% functions** (75.48% branches; no branch gate was introduced). Browser validation passed **23 groups**: 11 editor regressions, six real-timer three-user game reviews and six focused refinement checks. Native pixel checks verified surviving and erased pixels in Konva and SVG. Private minimap rendering remained local. Test fixtures stopped. No hosted deployment or new latency measurement was performed.
+
+## Direct game canvas flow — December 28, 2026
+
+Current validation passed **70 focused tests in five files**, typecheck, lint, builds and client-secret scanning. The browser suite passed **11 editor regression groups** and **six game-flow groups**, including private main-canvas colour/thickness, undo/redo/erase, keyboard shortcuts, first-stroke placement, nested Back navigation, ten screenshots and real timed results. Two injected policy races prove that allowed work is revalidated before ACK and a revoked turn is never saved. All test fixtures stopped. See [machine-readable results](game-regression-results.json).
+
+The current review covers illustrated game cards, italic prompts and enlarged Start, nested Back navigation, automatic transition from lobby to the drawing canvas, and removal of empty-state/Go to round controls. Secret Reveal is drawn directly in the centred round with isolated recovery and autosave. The browser checks main-toolkit ink/thickness, private undo/redo/erase, privacy until expiry, first-stroke placement inside the public round, and distinct tool cursors. [Current workflow report and screenshots](game-workflows.md) supersede the older private modal images.
+
+## Three-game workflow refinement — December 28, 2026
+
+Validation passed **195 tests in 21 files**, 13 deployment-configuration checks, typecheck, lint, builds and client-secret scanning. The broader four-context browser regression passed **11 groups**; the final three-user game review passed **five groups**, including real timed turns, private comparison layout, nonparticipant privacy and eight screenshots. The narrow-screen reaction/sticker buttons stayed within the viewport. Fixture servers were stopped. [Machine-readable validation](game-regression-results.json) records both browser reports.
+
+The [workflow review](game-workflows.md) and [browser results](screenshots/games/results.json) cover the revised three-game sidebar popover, independent sticker/reaction actions, style-only brush picker, centred round camera, deadline-only automatic secret comparison and whole-canvas doodle turns. Screenshots show real browser input and timer-driven results, including three users taking successive doodle turns. The original six-feature catalogue and early Ready reveal described in older records are superseded. Earlier latency numbers are historical; this refinement does not claim a new performance measurement.
+
+## Playful Canvas and architecture integration — December 28, 2026
+
+This pass uses [implementation.md](implementation.md) as the architecture source and preserves the Playful Canvas brief. The [detailed local report](playful-verification.md), [sanitized results](playful-results.json) and [feature behavior](playful-canvas.md) describe the additions and their limits. Twelve browser groups passed against four isolated contexts on the compiled compact HTTPS host: all brush styles and exports, local undo, resize, offline recovery, reactions, authorized sticker/remix copies, private streamed drafts/reveal, four-player rounds, turn/disconnect enforcement, game routing and mobile panels. The expired-timer regression made eight session reads without a request loop.
+
+Final source validation passed **194 tests in 21 files** with coverage: **85.70% lines, 83.20% statements, 83.13% functions, 75.54% branches**. The existing 80% line/statement/function gates passed; no branch threshold was introduced or lowered. Typecheck, lint, 13 deployment-configuration tests, builds and the client-secret scan passed. Timed trials ran separately from these checks. All fixture servers stopped; the benchmark HTTPS port had no remaining listener. Test storage and outputs stayed in `D:\SyncTeam`.
+
+| Current local cohort                                | Exact visible P95 | Committed draw P95 | Offered gestures/s | Mean host CPU |
+| --------------------------------------------------- | ----------------: | -----------------: | -----------------: | ------------: |
+| Three editors, ordinary canvas                      |           94.0 ms |           432.6 ms |              6.010 |  0.1694 cores |
+| Three editors, brushes + round + reactions          |          109.7 ms |           484.9 ms |              6.007 |  0.2344 cores |
+| Four editors, active features, input-limited repeat |          302.9 ms |           750.9 ms |              4.803 |  0.2607 cores |
+
+The matched active three-editor case improved from 210.7 ms visible P95 (47.9% lower) and 0.3325 cores (29.5% lower) after reducing metadata traffic. Ordinary-canvas visible P95 was essentially unchanged. Both revised four-editor attempts failed the requested six-gesture input-rate gate, so no matched four-editor speedup is claimed. The tests move existing objects, including styled strokes; they are not fresh-ink latency measurements.
+
+Every revised trial showed all exact targets and passed final saved-state replay and hard restart. Each revised three-editor trial still missed one intermediate committed-position draw; the four-editor repeat missed five. The strict render-completeness gate remains failed. All exceeded the 0.08-core safety threshold and the nominal 0.1-core free-host allocation, while passing the measured memory/database gates. These short local measurements do not certify busy free-tier capacity, hosted latency or endurance. With previews enabled and enough CPU headroom, the warm-production planning estimate is 0.2–0.6 s visible P95 and 0.6–1.5 s committed P95; the busy free tier may exceed one second. No deployment, GitHub push or live configuration change occurred.
+
+## Compact host CPU follow-up — December 27, 2026
+
+**One local pass, with repeatability still open.** As of December 28, the revised build reached 0.0746 cores at 50.1 ms visible p95 in a two-minute run on external power. It failed the sustained test and a repeat on battery. Do not use the single pass as a Render capacity or latency guarantee.
+
+This follow-up uses the same three-editor, 200-object browser workload and [PowerShell recipe below](#collaboration-cpu-comparison--december-27-2026). Set `RENDER_BENCH_SECONDS` to 120 for the matched run or 240 for the sustained run. Use distinct labels. The [sanitized measurements](local-cpu-results.json) distinguish exact visible positions, committed browser draws, journal ACKs, process CPU and unsuccessful trials. The [implementation notes](implementation.md#follow-up-on-the-compact-host-cpu-budget--december-27-2026) describe the tradeoffs.
+
+The reference is the previous two-minute run (`confirm`). The first adaptive scheduling and socket change (`cadence`) averaged 0.08895 cores with 49.7 ms visible p95. The combined authorization, lease and background work changes (`reuse`) averaged 0.080039 cores at 48.2 ms. That still failed the CPU gate before rounding. The final scheduler also responds to the most recent one-second CPU burst and tolerates up to two frames of arrival jitter. The acceptance calculation still includes all the measured editing time.
+
+| Local measurement, 720 gestures in 120 seconds | Previous build (`confirm`) | Revised build (`burst`) |
+| ---------------------------------------------- | -------------------------: | ----------------------: |
+| Average host CPU in cores                      |                    0.09409 |                 0.07458 |
+| Exact visible p95 / p99 in ms                  |                48.4 / 51.9 |             50.1 / 52.4 |
+| Committed draw p95 in ms                       |                      283.2 |                   448.2 |
+| Journal ACK p95 in ms                          |                      271.4 |                   433.7 |
+| Sampled peak RSS in MiB                        |                      133.9 |                   131.5 |
+| Application database units/s                   |                      23.80 |                   16.35 |
+| Transactions carrying the edits                |                        377 |                     262 |
+| Remote draws received                          |              1,440 / 1,440 |           1,440 / 1,440 |
+
+The matched run met the mean CPU gate and passed replay and restart. Average CPU fell about 21% while visible p95 rose 1.8 ms. The highest five-second interval was about 0.19 cores. The local machine was not CPU-capped. Longer save latency is the main cost of collecting a third edit. The 0.08-core result is specific to this run.
+
+**Reliability limits.** In the four-minute follow-up (`sustained`), the driver took 317.7 seconds to issue 1,440 gestures. All three clients logged abnormal WebSocket closures (1006). Eleven exact positions and 33 committed draws were missed. The final journal and hard restart checks passed, but the performance test failed. An experimental 2 ms initial preview delay (`first`) also experienced a slowdown. All three sockets reported coordinator expiry (4410). The driver took 259.7 seconds to issue 720 gestures, and a saved position differed from its expected value before restart. Those runs cannot establish performance at a stable six edits per second. The input traces alone do not identify why the saved position differed. The shipped source retains the 8 ms initial delay.
+
+The December 28 battery repeats used the same host and browser workload. The 2 ms experiment (`recheck2`) reached 0.1499 cores and 83.3 ms visible p95, missing two committed draws. After restoring the original 8 ms client bundle (`repeat8`), issuing 720 gestures took 124.8 seconds. The host used 0.1816 cores at 210.7 ms visible p95. All 1,440 exact positions appeared, with nine intermediate committed draws missed and no socket closures. Both repeats verified final positions before and after restart. Power state, competing load, browser scheduling and server performance were not independently controlled. The differences cannot be attributed to one of them. A release assessment needs an isolated load generator and a CPU-limited host with repeatable power and network conditions.
+
+Separate local experiments with V8 inlining disabled, baseline compilation only, and a higher hot-code threshold all exceeded the CPU limit. No experimental runtime settings are shipped. The sampling profiler ran separately from acceptance testing.
+
+The workspace check passed typecheck, lint, all 13 deployment checks, 174 tests across 19 files, builds and frontend secret scanning. Tests cover sender-only ACK order, mixed access and preview requests, lease renewal, stale owner rejection, and fallback to pairs after slow saves. The seven browser fidelity groups and the compact HTTPS invitation suite passed, including automatic notifications on another canvas. No Render rollout or Atlas change was performed.
+
+## Collaboration CPU comparison — December 27, 2026
+
+The [implementation notes](implementation.md#cpu-headroom-for-collaborative-editing--december-27-2026) explain the scheduling and authorization changes. The [sanitized results](local-cpu-results.json) include unsuccessful trials. The paired local production-HTTPS runs used three Chromium editors on one 200-object board, a 30-second warmup and 90 seconds of six discrete position edits per second in total. Each of the 540 gestures had two receivers. The test includes queuing, measures the first exact Konva draw on the receiving browser, and measures committed draws and sender ACKs independently. A missing draw incurs a 20-second penalty. The 0.08-core setting is a controller threshold and acceptance gate. The local host has no CPU quota.
+
+| Local measurement                     | Original server repeat | Revised build |
+| ------------------------------------- | ---------------------: | ------------: |
+| Mean application CPU in cores         |                 0.1281 |        0.1011 |
+| Sampled peak RSS in MiB               |                  149.8 |         134.0 |
+| Database diagnostic units per second  |                  40.38 |         24.30 |
+| Exact remote position p95 / p99 in ms |          384.2 / 432.0 |   48.1 / 52.4 |
+| Committed remote draw p95 in ms       |                  389.5 |         285.8 |
+| Sender durable ACK p95 in ms          |                  365.8 |         274.3 |
+| First draws via preview               |            294 / 1,080 | 1,080 / 1,080 |
+| Missing committed draws               |                      0 |             0 |
+
+The revised build used 21% less CPU and recorded 40% fewer database diagnostic units per second in this pair. The CPU gate failed. The worst receiver's exact p95 was 48.2 ms with 1.24 ms or less of clock uncertainty. Both builds passed journal replay and hard restart. These figures cover discrete gestures, with no claim about sustained continuous drawing, larger boards or hosted performance.
+
+**Two-minute confirmation.** With `RENDER_BENCH_SECONDS=120` and the same revised build, 720 gestures produced all 1,440 expected remote draws. Exact-position p95 / p99 was 48.4 / 51.9 ms, committed p95 / p99 was 283.2 / 295.5 ms and durable ACK p95 / p99 was 271.4 / 285.0 ms. Mean host CPU was 0.0941 cores, sampled peak RSS was 133.9 MiB and database activity was 23.80 units/s. Replay and hard restart passed. CPU was the only failed acceptance gate. Reaching 0.08 cores requires about a further 15% reduction from this result. The public configuration remains unchanged.
+
+The reference server was rebuilt from the pre-change sync sources in the workspace's local build source maps. Both clients collected the first pose for up to 8 ms. The last revision also suppressed identical quick-release samples, so this comparison includes changes to both client traffic and server processing. The local MongoDB replica set, browser processes and load driver are separate from the measured Node host. CPU includes worker threads. Database units count application-side command activity. Moving work into MongoDB lookups can reduce that count while still using database CPU. The benchmark measures neither Atlas utilization nor Render network latency.
+
+The earlier 158.1 ms **committed** p95 used a development CPU allowance of 0.25 cores. The corresponding strict run recorded 344.8 ms and 0.0997 cores. Both are historical context. In this series the original server varied from 0.1188 to 0.2115 cores across sessions and power conditions. The laptop switched to external power during one comparison, so the table uses the repeat on external power. The changes in CPU cannot be isolated from clock speed and background load in a single run.
+
+The initial 375 ms grouping trial with reduced previews delivered all 1,080 positions at an exact p95 of 85.9 ms, but the committed p95 rose to 484.2 ms. With grouping restricted to pressure periods, another 375 ms trial missed one intermediate committed draw. The affected receiver had shown the correct preview in 119.7 ms and journal replay passed. The miss still counted against the completion gate. The final scheduler caps grouping at 225 ms and uses observed arrival spacing to choose a pair or a triple.
+
+The workspace check passed typecheck, lint, 13 deployment checks, 173 tests across 19 files, all builds and the frontend secret scan. The new cases cover fresh membership and session checks, CPU-limited relay and expired permissions, short-gesture coverage ordering, and bounded collection deadlines. Protocol tests use isolated CPU accounting. Performance runs use the unmocked host sampler. All seven browser fidelity groups passed on the revised build, including actual pixels before settlement, transforms, pen scaling, export isolation, undo, offline replay and hard restart.
+
+To repeat the revised run after the workspace build, use the following in PowerShell from the project root. The local fixture supplies its own credentials and test data.
+
+```powershell
+. .\scripts\env.ps1
+$env:RENDER_BENCH_LABEL = 'cpu-recheck'
+$env:RENDER_BENCH_SECONDS = '90'
+$env:RENDER_BENCH_RATE = '6'
+$env:RENDER_BENCH_WARMUP_MS = '30000'
+$env:RENDER_BENCH_PREVIEWS = '1'
+$env:RENDER_BENCH_ENV_JSON = '{"SYNC_ADAPTIVE_BATCHING":"0","SYNC_BATCH_DELAY_MS":"250","SYNC_LATENCY_BATCHING":"1","SYNC_CPU_BUDGET":"0.08","SYNC_PREVIEW_AUTH_CACHE":"1","DB_COMMAND_METRICS":"1","SYNC_PREVIEWS":"1"}'
+node.exe --import tsx scripts/render-atlas-latency.mjs
+```
+
+## Local collaboration preview checks — December 23, 2026
+
+The [local report](local-preview-architecture-2026-12-23.md) and [sanitized results](local-preview-results.json) record the preview implementation and its independent performance/resource failures. Nothing was deployed. Public Render/Atlas figures below remain the hosted baseline; local preview results must not be compared directly with those Internet measurements as a deployment speedup.
+
+The full check passed typecheck, lint, **13 deployment checks, 169 tests in 19 files**, workspace builds and the configured-secret frontend scan. Full backend coverage also passed the existing thresholds: **85.01% lines, 82.36% statements, 82.53% functions and 74.84% branches**. Fourteen preview protocol/reconciliation cases include permission revocation, mixed clients, serving-generation overlap, ingress coverage binding, stale settlement, bounded abandoned barriers, cross-board cancellation, exact final samples and reconnect/local-manipulation suppression. Protocol tests isolate their process CPU sampler; separate performance hosts use real, unmocked CPU accounting.
+
+The seven-group browser fidelity run on 300 objects with camera caching passed actual preview/restored committed pixels and attached arrows, resize/rotation, real pen-point scaling, JSON/SVG/viewport-PNG isolation while a source durable frame is withheld, remote-safe local undo, offline IndexedDB replay and hard host restart. The source remains unsaved until the real journal ACK. Eight relevant production-HTTPS browser suites passed across three-user collaboration, canvas tools, layer order, line/pen/label/export fixes, image assets, edge auditing, P2 workflows and live comments. One initial tools check selected a layer by numeric index; it was corrected to find the Transformer layer and all eight original anchor assertions passed on repeat.
+
+All performance cohorts retain the full scheduled population, both receiving browsers and a 20-second penalty for missed committed positions. A visible preview can pass its own endpoint measurement while an intermediate committed draw remains missing; the latter is reported separately as a failed observation. Development CPU budgets do not change the 0.08-core free-tier acceptance gate. The three-by-fifteen-minute hosted trials, physical-device/network cohorts, live resource dashboards and same-region migration/recovery rehearsal have not been completed.
+
+The final sequential, frozen-build trials completed **2,280 native gestures and 4,560 receiving draws**, with zero missing first/exact/committed positions and successful journal replay/hard host restart in all four runs. At six gestures/second, baseline exact P95 was **350.09 ms**; the development profile reached **36.19 ms exact / 158.08 ms committed / 151.10 ms durable ACK P95**, at 0.1473 average CPU cores. The strict one-gesture/second trial passed all measured local gates (**26.12 ms exact P95**, 0.0446 cores). The strict six-gesture/second trial failed the 200 ms and CPU gates (**340.62 ms exact P95**, 0.0997 cores), with committed fallback for 1,046/1,440 first draws. Per-receiver percentiles, uncertainty, resource costs and earlier failed iterations are retained in the linked result summary. No hosted improvement is claimed.
+
+## Proposed remote canvas updates under 200 ms
+
+The [real-time collaboration acceptance plan](real-time-collaboration.md#8-how-to-demonstrate-the-result) measures the first visible edit, exact target, committed draw and durable acknowledgement independently. A separate 80-sample diagnostic on the hosted QA board measured 95.8 ms p95 for WebSocket ping and 145.8 ms p95 for cursor receipt on a second connection on the same workstation. These transport timings exclude scene drawing. The prior hosted edit results below remain the benchmark. Preview performance and interpolation are estimates pending implementation and hosted trials.
+
 ## Public Render / Atlas / Brevo acceptance — December 22, 2026
 
 SyncTeam is live at [syncteam-kyup.onrender.com](https://syncteam-kyup.onrender.com), using Render Free Singapore, Atlas Free MongoDB 8.0.40 Mumbai and real Brevo transactional email. Application commit `cabc10b` passed both GitHub Quality jobs and is deployed. Three actual inbox/code-verification flows, 10 parallel three-user collaboration groups, 9 P2 workflows and 6 connector/image groups passed. After a hosted restart, 10 QA boards and 8 image payloads retained identical hashes; an earlier twelve-object board also survived the release unchanged. Public HTTPS/cookie/origin/access/metrics guards and the deployed-JavaScript secret scan passed.

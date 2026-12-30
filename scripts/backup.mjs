@@ -29,6 +29,7 @@ const ephemeral = new Set([
   'admin_sessions',
   'online_presence',
   'sync_nodes',
+  'preview_authority',
   'oauth_states',
   'account_tokens',
   'auth_mail_limits',

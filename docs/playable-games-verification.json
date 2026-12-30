@@ -1,0 +1,196 @@
+{
+  "checkedAt": "2026-12-29T09:15:47.333Z",
+  "passed": true,
+  "scope": "Three separate signed-in Chromium users, real game invitation links, native pointer input, a compiled HTTPS host and an isolated MongoDB replica set. No API pre-joining, shortened deadlines, deployment or external mail.",
+  "funnyPrompts": 120,
+  "automatedTests": {
+    "passed": 212,
+    "files": 22,
+    "coverageGates": "passed",
+    "coverage": {
+      "lines": {
+        "total": 4391,
+        "covered": 3817,
+        "skipped": 0,
+        "pct": 86.92
+      },
+      "statements": {
+        "total": 4913,
+        "covered": 4147,
+        "skipped": 0,
+        "pct": 84.4
+      },
+      "functions": {
+        "total": 815,
+        "covered": 689,
+        "skipped": 0,
+        "pct": 84.53
+      },
+      "branches": {
+        "total": 3511,
+        "covered": 2686,
+        "skipped": 0,
+        "pct": 76.5
+      },
+      "branchesTrue": {
+        "total": 0,
+        "covered": 0,
+        "skipped": 0,
+        "pct": 100
+      }
+    }
+  },
+  "typecheck": "passed",
+  "lint": "passed",
+  "deploymentConfigurationTests": 13,
+  "builds": "passed",
+  "clientSecretScan": "passed",
+  "browserGroups": 34,
+  "suites": [
+    {
+      "name": "Multiplayer admission and repeated turns",
+      "path": "docs/screenshots/playable-games/results.json",
+      "groups": 3,
+      "passed": true,
+      "checks": [
+        "An invited player can join after Secret Reveal starts and both players draw simultaneously in isolated private rounds",
+        "Any joined player can choose or shuffle the shared funny prompt; all three draw together and get the timed result",
+        "Pass the Doodle gives three users three real ten-second turns each, locks waiting players and reveals all nine contributions"
+      ],
+      "errors": []
+    },
+    {
+      "name": "Broad collaboration/editor regression",
+      "path": ".cache/playful-browser/results.json",
+      "groups": 11,
+      "passed": true,
+      "checks": [
+        "Four editors draw four different brushes, with matching reloads and exports",
+        "Brush picker deep links, browser Back and local undo preserve other editors’ work",
+        "Styled strokes resize their geometry and preserve local undo",
+        "Offline brush drawing survives reload and rejoins the shared canvas",
+        "Reactions attach, group, withdraw and follow moved artwork",
+        "Sticker creation, authorized sharing, insertion, credit and library deletion",
+        "Draw Together lobby, four-player joining, authoritative pause/resume and saved rounds",
+        "Secret Reveal keeps private recovery and reveals side by side only after the timer",
+        "Pass the Doodle orders players, advances turns and pauses a disconnected active player",
+        "Games uses a three-game dashboard popover and mobile panels keep actions within the viewport",
+        "Expired secret timers remain server-authoritative without a request loop"
+      ],
+      "errors": []
+    },
+    {
+      "name": "Three-user timed game review",
+      "path": "docs/screenshots/games/results.json",
+      "groups": 6,
+      "passed": true,
+      "checks": [
+        "Games opens as a three-game sidebar popover without leaving the dashboard",
+        "Same-prompt private drawings remain hidden, Ready cannot reveal early, timer automatically publishes one shared side-by-side result",
+        "Both users draw concurrently in the centred shared area; timer completion preserves their combined garden",
+        "Three real timed turns rotate edit permission across the entire canvas, show explicit drawing/watching messages, and preserve the combined creature",
+        "Stickers and reactions sit beside history, download and Share; brush menu contains styles only",
+        "Game cards have distinct doodles; lobby Back and Start flow work; the first centre stroke works; canvas tool cursors are distinct"
+      ],
+      "errors": []
+    },
+    {
+      "name": "Editor refinement regression",
+      "path": ".cache/editor-polish-browser/results.json",
+      "groups": 6,
+      "passed": true,
+      "checks": [
+        "Square area eraser cuts only its swept region, including overlapping cuts, and syncs with local undo",
+        "Enter finalizes text and sticky notes; Shift+Enter inserts a newline",
+        "Compact sticker drawer inserts grouped copies at the current viewport center",
+        "Minimap shows real artwork, text, brush paths and eraser masks",
+        "Secret rounds support every drawing shape, text, notes, connectors, selection and region erasing while hiding drafts",
+        "Completed rounds tuck into Play, remove the boundary, restore editing and reopen with Another round highlighted"
+      ],
+      "errors": []
+    },
+    {
+      "name": "Round results and library regression",
+      "path": "docs/screenshots/round-results/results.json",
+      "groups": 8,
+      "passed": true,
+      "checks": [
+        "Manual secret ending reveals both drawings automatically and Playing is yellow",
+        "Round history stays on the canvas, enlarges old results and returns with Back",
+        "A real shared timer opens the complete result for both users and freezes it",
+        "Doodle manual and final-turn endings open results for all three users",
+        "The pencil edits the saved sticker without inserting it, and Done returns to the drawer",
+        "Sharing opens a link panel with an independent permission button and works for a signed-in nonmember",
+        "Reactions use a small anchored popup, animate for one second, settle and attach normally",
+        "Eraser keeps the eraser toolbox icon, square canvas cursor and adjustable size"
+      ],
+      "errors": []
+    }
+  ],
+  "doodleTurns": [
+    {
+      "turn": 1,
+      "player": "Alex",
+      "seconds": 10
+    },
+    {
+      "turn": 2,
+      "player": "Jamie",
+      "seconds": 10
+    },
+    {
+      "turn": 3,
+      "player": "Morgan",
+      "seconds": 10
+    },
+    {
+      "turn": 4,
+      "player": "Alex",
+      "seconds": 10
+    },
+    {
+      "turn": 5,
+      "player": "Jamie",
+      "seconds": 10
+    },
+    {
+      "turn": 6,
+      "player": "Morgan",
+      "seconds": 10
+    },
+    {
+      "turn": 7,
+      "player": "Alex",
+      "seconds": 10
+    },
+    {
+      "turn": 8,
+      "player": "Jamie",
+      "seconds": 10
+    },
+    {
+      "turn": 9,
+      "player": "Morgan",
+      "seconds": 10
+    }
+  ],
+  "screenshots": [
+    "docs/screenshots/playable-games/secret-invited-player.png",
+    "docs/screenshots/playable-games/secret-two-player-comparison.png",
+    "docs/screenshots/playable-games/draw-together-three-player-result.png",
+    "docs/screenshots/playable-games/doodle-three-turns-lobby.png",
+    "docs/screenshots/playable-games/doodle-second-cycle.png",
+    "docs/screenshots/playable-games/doodle-nine-turn-result.png"
+  ],
+  "fixturesStopped": true,
+  "listenerCheck": {
+    "ports": [6543, 6643, 6843, 6943, 7443],
+    "remainingListeners": []
+  },
+  "limitations": [
+    "Four-player game limit. Existing viewers need editing access to play; links do not escalate their role.",
+    "Doodle roster is fixed on Start; late players wait for the next lobby. Private/shared late joiners use the remaining round time.",
+    "Results contain server-received artwork, not unsent or offline marks.",
+    "Local functional validation only; no deployment, external email delivery, latency benchmark or production capacity certification."
+  ]
+}

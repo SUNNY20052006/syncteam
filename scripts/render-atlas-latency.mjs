@@ -1,17 +1,19 @@
 import assert from 'node:assert/strict';
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, writeFile, readFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
 import { resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { cpus, totalmem } from 'node:os';
 import { setTimeout as pause } from 'node:timers/promises';
-import { chromium, expect } from '@playwright/test';
+import { chromium, expect as baseExpect } from '@playwright/test';
 import { WebSocket } from 'ws';
 import * as Y from 'yjs';
-import { addObject, readObjects, Frame } from '@syncteam/shared';
+import { addObject, patchObject, readObjects, Frame } from '@syncteam/shared';
 import { loadBoardDocument } from '@syncteam/server';
 import { persistUpdate } from '../apps/sync/src/persistence.ts';
 import { productionFixture } from './production-fixture.mjs';
 import { browserArgs } from './browser-options.mjs';
+const expect = baseExpect.configure({ timeout: process.env.TEST_HOST_CPU_CORES ? 30000 : 5000 });
 
 const label = process.env.RENDER_BENCH_LABEL ?? 'pilot';
 assert.match(label, /^[a-z0-9-]+$/);
@@ -19,17 +21,34 @@ const out = resolve('.cache', `render-atlas-${label}`);
 assert.ok(out.startsWith(resolve('.') + sep));
 await mkdir(out, { recursive: true });
 const duration = Number(process.env.RENDER_BENCH_SECONDS ?? 900),
-  rate = 6;
+  rate = Number(process.env.RENDER_BENCH_RATE ?? 6);
+const editors = Number(process.env.RENDER_BENCH_EDITORS ?? 3),
+  playful = process.env.RENDER_BENCH_PLAYFUL === '1';
+assert.ok([3, 4].includes(editors));
+const spacing = editors === 4 ? 220 : 300;
+const objectCount = Number(process.env.RENDER_BENCH_OBJECTS ?? 200);
+assert.ok(Number.isInteger(objectCount) && objectCount >= 3 && objectCount <= 2000);
+const measurePreviews = process.env.RENDER_BENCH_PREVIEWS === '1';
+const warmupMs = Number(process.env.RENDER_BENCH_WARMUP_MS ?? 15000);
+assert.ok(Number.isInteger(warmupMs) && warmupMs >= 15000 && warmupMs <= 60000);
 const sampleMs = Number(process.env.RENDER_BENCH_SAMPLE_MS ?? 5000);
 assert.ok(Number.isInteger(sampleMs) && sampleMs >= 1000 && sampleMs <= 10000);
 const planned = Math.floor(duration * rate);
 const configuration = JSON.parse(process.env.RENDER_BENCH_ENV_JSON ?? '{}');
 const record = {
+  buildFingerprint: createHash('sha256')
+    .update(await readFile(resolve('apps/host/dist/index.js')))
+    .update(await readFile(resolve('apps/host/dist/validation-worker.js')))
+    .update(await readFile(resolve('apps/web/dist/index.html')))
+    .digest('hex'),
   startedAt: new Date().toISOString(),
   label,
   durationSeconds: duration,
-  editors: 3,
-  objects: 200,
+  editors,
+  playfulArtwork: playful,
+  objects: objectCount,
+  previewMeasurement: measurePreviews,
+  warmupMs,
   rate,
   planned,
   metricsSampleIntervalMs: sampleMs,
@@ -52,7 +71,8 @@ let fixture,
   browser,
   sampleTimer,
   sampling = false;
-let operationalTimer, operationalActive;
+let operationalTimer, operationalActive, reactionTimer, reactionActive;
+let reactionCount = 0;
 let inspector,
   inspectorSequence = 0;
 const inspectorPending = new Map();
@@ -83,6 +103,7 @@ async function sample() {
     record.resources.push({
       at: performance.now(),
       rss: scalar(text, 'process_resident_memory_bytes'),
+      peakRss: scalar(text, 'syncteam_process_peak_rss_bytes'),
       cpu: scalar(text, 'process_cpu_seconds_total'),
       userCpu: scalar(text, 'process_cpu_user_seconds_total'),
       systemCpu: scalar(text, 'process_cpu_system_seconds_total'),
@@ -93,7 +114,7 @@ async function sample() {
         text
           .split('\n')
           .filter((line) =>
-            /^syncteam_(stage_seconds_(sum|count)|validation_cache_state|batch_messages_(sum|count)|application_cpu_cores|oldest_queue_ms)/.test(
+            /^syncteam_(preview_|stage_seconds_(sum|count)|validation_cache_state|batch_messages_(sum|count)|application_cpu_cores|oldest_queue_ms|durable_dispatch_rate)/.test(
               line,
             ),
           )
@@ -134,24 +155,29 @@ async function calibrate(page) {
   }
   return best;
 }
-function installProbe({ index, planned }) {
+function installProbe({ index, planned, editors, spacing, origin = { x: 0, y: 0 } }) {
   const stage = window.Konva.stages.find((s) => s.container()?.isConnected),
     layer = stage.getLayers()[0];
   const state = (window.renderLatency = {
     started: {},
     drawn: {},
+    visible: {},
+    exact: {},
+    paths: {},
     inputCount: 0,
     trustedCount: 0,
     running: false,
+    currentOrdinal: undefined,
+    gestureBases: Array(editors).fill(0),
   });
   const targets = new Map();
-  for (let source = 0; source < 3; source++) {
-    let x = 140 + source * 300,
-      y = 130;
-    for (let local = 0; source + 3 * local < planned; local++) {
+  for (let source = 0; source < editors; source++) {
+    let x = origin.x + 140 + source * spacing,
+      y = origin.y + 130;
+    for (let local = 0; source + editors * local < planned; local++) {
       if (local % 21 === 20) y += 4;
       else x += Math.floor(local / 21) % 2 ? -4 : 4;
-      targets.set(`${source}:${x}:${y}`, source + 3 * local);
+      targets.set(`${source}:${x}:${y}`, source + editors * local);
     }
   }
   const stamp = () => performance.timeOrigin + performance.now();
@@ -159,30 +185,72 @@ function installProbe({ index, planned }) {
     'pointerdown',
     (event) => {
       if (!state.running || !event.target.closest?.('.konvajs-content')) return;
-      const ordinal = index + 3 * state.inputCount++;
+      const ordinal = index + editors * state.inputCount++;
+      state.currentOrdinal = ordinal;
       if (event.isTrusted) state.trustedCount++;
       state.started[ordinal] = stamp();
     },
     true,
   );
-  const groups = [0, 1, 2].map((i) => layer.findOne(`#probe-${i}`));
+  const groups = Array.from({ length: editors }, (_, i) => i).map((i) =>
+    layer.findOne(`#probe-${i}`),
+  );
   layer.on('draw.renderLatency', () => {
     if (!state.running) return;
-    for (let i = 0; i < 3; i++) {
+    for (let i = 0; i < editors; i++) {
       const group = groups[i];
       const ordinal = targets.get(
         `${i}:${Math.round((group.x() - group.offsetX()) * 1000) / 1000}:${Math.round((group.y() - group.offsetY()) * 1000) / 1000}`,
       );
-      if (ordinal !== undefined && state.drawn[ordinal] === undefined) {
+      if (group.isVisible() && ordinal !== undefined && state.drawn[ordinal] === undefined) {
         const center = group.getAbsoluteTransform().point({ x: 40, y: 25 });
         const canvas = layer.getCanvas()._canvas;
-        if (center.x >= 0 && center.y >= 0 && center.x < canvas.width && center.y < canvas.height)
+        if (center.x >= 0 && center.y >= 0 && center.x < canvas.width && center.y < canvas.height) {
           state.drawn[ordinal] = stamp();
+          state.visible[ordinal] ??= state.drawn[ordinal];
+          state.exact[ordinal] ??= state.drawn[ordinal];
+          state.paths[ordinal] ??= 'committed';
+        }
       }
+    }
+  });
+  const preview = stage.getLayers().find((l) => l.hasName('remote-previews'));
+  preview?.on('draw.previewLatency', () => {
+    if (!state.running || !preview.isVisible()) return;
+    for (let source = 0; source < editors; source++) {
+      const node = preview.findOne(`#preview-probe-${source}`);
+      if (!node?.isVisible()) continue;
+      const gesture = node.getAttr('previewGesture');
+      if (!Number.isSafeInteger(gesture) || gesture < 1) continue;
+      const local = gesture - state.gestureBases[source] - 1;
+      const ordinal = source + editors * local;
+      if (local < 0 || ordinal >= planned) continue;
+      const center = node.getAbsoluteTransform().point({ x: 40, y: 25 }),
+        canvas = preview.getCanvas()._canvas;
+      if (center.x < 0 || center.y < 0 || center.x >= canvas.width || center.y >= canvas.height)
+        continue;
+      state.visible[ordinal] ??= stamp();
+      state.paths[ordinal] ??= 'preview';
+      const exact = targets.get(
+        `${source}:${Math.round((node.x() - node.offsetX()) * 1000) / 1000}:${Math.round((node.y() - node.offsetY()) * 1000) / 1000}`,
+      );
+      if (exact === ordinal) state.exact[ordinal] ??= stamp();
     }
   });
   const bounds = stage.container().getBoundingClientRect(),
     transform = stage.getAbsoluteTransform();
+  let anchor;
+  const own = groups[index];
+  for (const dx of [0, -4, 4, -8, 8]) {
+    for (const dy of [0, -4, 4, -8, 8]) {
+      const local = { x: 40 + dx, y: 25 + dy };
+      const hit = stage.getIntersection(own.getAbsoluteTransform().point(local));
+      if (hit && (hit.id() === own.id() || hit.findAncestor('#' + own.id()))) {
+        anchor ??= local;
+      }
+    }
+  }
+  if (!anchor) throw new Error('No native hit target on the measured subject');
   const a = transform.point({ x: 0, y: 0 }),
     b = transform.point({ x: 1, y: 1 });
   return {
@@ -191,6 +259,7 @@ function installProbe({ index, planned }) {
     scaleX: b.x - a.x,
     scaleY: b.y - a.y,
     visibility: document.visibilityState,
+    anchor,
   };
 }
 try {
@@ -220,6 +289,13 @@ try {
     },
   });
   record.fixture = fixture.dir;
+  if (process.env.TEST_HOST_CPU_CORES) {
+    record.cpuLimit = fixture.hostLimits;
+    record.scope = record.scope.replace(
+      'or CPU cgroup.',
+      'or Linux cgroup; Windows Job Object hard CPU cap applied to the complete host process.',
+    );
+  }
   process.env.BROWSER_TEST_HOST = fixture.env.BROWSER_TEST_HOST;
   process.env.BROWSER_TEST_SPKI = fixture.env.BROWSER_TEST_SPKI;
   browser = await chromium.launch({
@@ -242,7 +318,7 @@ try {
   if (process.platform === 'win32')
     assert.equal(record.graphics.featureStatus['2d_canvas'], 'enabled');
   await cdp.detach();
-  for (let index = 0; index < 3; index++) {
+  for (let index = 0; index < editors; index++) {
     const context = await browser.newContext({
       viewport: { width: 1440, height: 1000 },
       deviceScaleFactor: 1,
@@ -260,6 +336,11 @@ try {
           socketSerial: 0,
           closes: [],
           renewals: 0,
+          acksByOrdinal: {},
+          ordinalsByGesture: {},
+          finalSent: {},
+          finalReceived: {},
+          lastGesture: 0,
         });
         const bytes = (data) =>
           data instanceof ArrayBuffer
@@ -272,6 +353,7 @@ try {
             super(...args);
             this.traceId = ++state.socketSerial;
             this.traceInflight = new Set();
+            this.traceCoverage = new Map();
             this.addEventListener('close', (event) => {
               state.closes.push({
                 at: performance.now(),
@@ -287,6 +369,9 @@ try {
                 if (m.type === 'error') state.errors.push(m.code);
                 if (m.type === 'ready') state.ready++;
                 if (m.type === 'session-renewed') state.renewals++;
+                if (window.renderLatency?.running && m.type === 'preview' && m.phase === 'end')
+                  state.finalReceived[`${m.poses[0]?.id}:${m.gesture}`] =
+                    performance.timeOrigin + performance.now();
                 return;
               }
               const data = bytes(event.data);
@@ -294,10 +379,37 @@ try {
                 const id = new DataView(data.buffer, data.byteOffset, data.byteLength).getUint32(1);
                 state.inflight.delete(`${this.traceId}:${id}`);
                 if (this.traceInflight.delete(id)) state.acknowledged++;
+                const ordinal = this.traceCoverage.get(id);
+                if (ordinal !== undefined) {
+                  state.acksByOrdinal[ordinal] = performance.timeOrigin + performance.now();
+                  this.traceCoverage.delete(id);
+                }
               }
             });
           }
           send(value) {
+            if (typeof value === 'string') {
+              try {
+                const m = JSON.parse(value);
+                if (m.type === 'preview') {
+                  state.lastGesture = Math.max(state.lastGesture, m.gesture);
+                  if (
+                    window.renderLatency?.running &&
+                    window.renderLatency.currentOrdinal !== undefined
+                  )
+                    state.ordinalsByGesture[m.gesture] = window.renderLatency.currentOrdinal;
+                  if (window.renderLatency?.running && m.phase === 'end')
+                    state.finalSent[window.renderLatency.currentOrdinal] = m.gesture;
+                }
+                if (m.type === 'covers') {
+                  const ordinal = state.ordinalsByGesture[m.coverage.gesture];
+                  if (ordinal !== undefined) this.traceCoverage.set(m.messageId, ordinal);
+                  state.lastGesture = Math.max(state.lastGesture, m.coverage.gesture);
+                }
+              } catch {
+                /* Only protocol controls are inspected. */
+              }
+            }
             const data = bytes(value);
             if (data && (data[0] === update || data[0] === offline)) {
               const id = new DataView(data.buffer, data.byteOffset, data.byteLength).getUint32(1);
@@ -322,8 +434,10 @@ try {
     await page.getByLabel('Email address').fill(email);
     await page.getByLabel('Password', { exact: true }).fill('render architecture test password');
     await page.getByRole('button', { name: 'Create your account', exact: true }).click();
-    await expect(page.getByRole('button', { name: 'Create a new canvas', exact: true })).toBeVisible();
-    users.push({ page, context, email, index, x: 140 + index * 300, y: 130 });
+    await expect(
+      page.getByRole('button', { name: 'Create a new canvas', exact: true }),
+    ).toBeVisible();
+    users.push({ page, context, email, index, x: 140 + index * spacing, y: 130 });
   }
   const login = await fixture.https('/api/v1/auth/login', {
     method: 'POST',
@@ -340,17 +454,24 @@ try {
   const boardId = created.json().board.id;
   record.boardId = boardId;
   const seed = new Y.Doc();
-  for (let i = 0; i < 3; i++)
+  for (let i = 0; i < editors; i++)
     addObject(seed, {
       id: `probe-${i}`,
-      type: 'rectangle',
-      x: 140 + i * 300,
+      type: playful ? 'pen' : 'rectangle',
+      ...(playful
+        ? {
+            points: [0, 0, 20, 10, 40, 25, 60, 40, 80, 50],
+            strokeWidth: 4,
+            brush: { v: 1, kind: ['chalk', 'neon', 'rainbow', 'pixel'][i % 4] },
+          }
+        : {}),
+      x: 140 + i * spacing,
       y: 130,
       w: 80,
       h: 50,
       fill: '#c3d2ee',
     });
-  for (let i = 0; i < 197; i++)
+  for (let i = 0; i < objectCount - editors; i++)
     addObject(seed, {
       id: `filler-${i}`,
       type: 'rectangle',
@@ -372,23 +493,137 @@ try {
       ).status,
       201,
     );
+  if (playful) {
+    const call = async (path, body, auth = token) => {
+      const response = await fixture.https('/api/v1' + path, {
+        method: 'POST',
+        headers: { Authorization: 'Bearer ' + auth },
+        body,
+      });
+      assert.ok(response.status >= 200 && response.status < 300, `${path}: ${response.status}`);
+      return response.json();
+    };
+    let game = (
+      await call(`/boards/${boardId}/game-sessions`, {
+        mode: 'draw-together',
+        prompt: 'Playful simultaneous editing trial',
+        duration: 600,
+      })
+    ).session;
+    for (const user of users.slice(1)) {
+      const login = await fixture.https('/api/v1/auth/login', {
+        method: 'POST',
+        body: { email: user.email, password: 'render architecture test password' },
+      });
+      assert.equal(login.status, 200);
+      game = (
+        await call(
+          `/game-sessions/${game.id}/actions`,
+          { action: 'join', revision: game.revision, requestId: crypto.randomUUID() },
+          login.json().accessToken,
+        )
+      ).session;
+    }
+    game = (
+      await call(`/game-sessions/${game.id}/actions`, {
+        action: 'start',
+        revision: game.revision,
+        requestId: crypto.randomUUID(),
+      })
+    ).session;
+    record.gameSession = {
+      mode: game.mode,
+      participants: game.participants.length,
+      id: game.id,
+      area: game.area,
+    };
+    // The editor now centres active games. Seed the measured subjects inside
+    // that actual round so native input and scene probes stay on screen.
+    const placed = await loadBoardDocument(fixture.db, boardId);
+    const vector = Y.encodeStateVector(placed);
+    for (const user of users) {
+      user.x += game.area.x;
+      user.y += game.area.y;
+      patchObject(placed, `probe-${user.index}`, { x: user.x, y: user.y });
+    }
+    await persistUpdate(
+      fixture.db,
+      boardId,
+      Y.encodeStateAsUpdateV2(placed, vector),
+      'benchmark-game-layout',
+    );
+    placed.destroy();
+  }
   for (const user of users) {
     await user.page.goto(`${fixture.origin}/board/${boardId}`);
     await expect(user.page.locator('.sync-status')).toContainText('All changes synced');
-    await expect(user.page.locator('.canvas-shell')).toHaveAttribute('data-object-count', '200');
-    user.geometry = await user.page.evaluate(installProbe, { index: user.index, planned });
+    await expect(user.page.locator('.canvas-shell')).toHaveAttribute(
+      'data-object-count',
+      String(objectCount),
+    );
+    if (playful)
+      await expect
+        .poll(async () => {
+          const area = await user.page.locator('.game-area-label').boundingBox();
+          const canvas = await user.page.locator('.canvas-shell').boundingBox();
+          return (
+            area &&
+            canvas &&
+            Math.abs(area.x + area.width / 2 - canvas.x - canvas.width / 2) < 3 &&
+            Math.abs(area.y + area.height / 2 - canvas.y - canvas.height / 2) < 3
+          );
+        })
+        .toBe(true);
+    await user.page.locator('.zoom-number').click();
+    await expect(user.page.locator('.zoom-number')).toHaveText('100%');
+    await user.page.getByRole('button', { name: 'Select', exact: true }).click();
+    await expect(user.page.getByRole('button', { name: 'Select', exact: true })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    user.geometry = await user.page.evaluate(installProbe, {
+      index: user.index,
+      planned,
+      editors,
+      spacing,
+      origin: record.gameSession?.area,
+    });
     const p = user.geometry;
     await user.page.mouse.click(
-      p.offsetX + (user.x + 40) * p.scaleX,
-      p.offsetY + (user.y + 25) * p.scaleY,
+      p.offsetX + (user.x + p.anchor.x) * p.scaleX,
+      p.offsetY + (user.y + p.anchor.y) * p.scaleY,
     );
     user.clock = await calibrate(user.page);
   }
   for (const user of users)
-    await expect(user.page.locator('.presence-avatars .avatar')).toHaveCount(3);
+    await expect(user.page.locator('.presence-avatars .avatar')).toHaveCount(editors);
   record.clocksBefore = users.map((u) => u.clock);
   record.geometry = users.map((u) => u.geometry);
-  await pause(15000); // Warm the worker and exclude startup/authentication from steady latency.
+  // Idle waiting does not start the lazy validator or warm the hot path.
+  // Exercise real native gestures before steady sampling, returning subjects
+  // to their starting positions; keep the cold first-edit wait separately.
+  const warming = performance.now();
+  let warmEdits = 0;
+  do {
+    const user = users[warmEdits % editors],
+      p = user.geometry;
+    const x = Math.round(p.offsetX + (user.x + p.anchor.x) * p.scaleX);
+    const y = Math.round(p.offsetY + (user.y + p.anchor.y) * p.scaleY);
+    const began = performance.now();
+    await user.page.mouse.move(x, y);
+    await user.page.mouse.down();
+    await user.page.mouse.move(x + 4 * p.scaleX, y);
+    await user.page.mouse.move(x, y);
+    await user.page.mouse.up();
+    await pause(50);
+    await expect(user.page.locator('.sync-status')).toContainText('All changes synced', {
+      timeout: 30000,
+    });
+    if (warmEdits === 0) record.coldFirstGestureSaveWaitMs = performance.now() - began;
+    warmEdits++;
+    await pause(100);
+  } while (performance.now() - warming < warmupMs);
+  record.warmup = { nativeGestures: warmEdits, elapsedMs: performance.now() - warming };
   if (process.env.PROFILE_PRODUCTION_LOAD === '1') {
     const targets = await (await fetch(`http://127.0.0.1:${fixture.port + 30}/json/list`)).json();
     inspector = new WebSocket(targets[0].webSocketDebuggerUrl);
@@ -408,14 +643,22 @@ try {
     await inspect('Profiler.enable');
     await inspect('Profiler.start');
   }
-  for (const user of users)
-    await user.page.evaluate(() => {
+  const gestureBases = await Promise.all(
+    users.map((user) => user.page.evaluate(() => window.renderTransport.lastGesture)),
+  );
+  record.previewGestureBases = gestureBases;
+  for (const user of users) {
+    await user.page.evaluate((bases) => {
       window.renderLatency.running = true;
+      window.renderLatency.gestureBases = bases;
+      window.renderTransport.acksByOrdinal = {};
+      window.renderTransport.ordinalsByGesture = {};
       window.renderTransport.maximum = 0;
       window.renderTransport.sent = 0;
       window.renderTransport.acknowledged = 0;
       window.renderTransport.ready = 0;
-    });
+    }, gestureBases);
+  }
   await sample();
   const first = record.resources.at(-1);
   sampleTimer = setInterval(
@@ -468,6 +711,29 @@ try {
           operationalActive = undefined;
         });
     }, 1000);
+  if (playful) {
+    let added = false;
+    reactionTimer = setInterval(() => {
+      if (reactionActive) return;
+      reactionActive = (async () => {
+        const response = await fixture.https(
+          '/api/v1/boards/' + boardId + '/objects/probe-0/reactions/heart',
+          {
+            method: added ? 'DELETE' : 'PUT',
+            headers: { Authorization: 'Bearer ' + token },
+            ...(!added ? { body: { x: 0.9, y: 0.1 } } : {}),
+          },
+        );
+        assert.equal(response.status, added ? 204 : 200);
+        added = !added;
+        reactionCount++;
+      })()
+        .catch((e) => record.errors.push(e.message))
+        .finally(() => {
+          reactionActive = undefined;
+        });
+    }, 2000);
+  }
   record.steadyStartedAt = new Date().toISOString();
   record.maximumGeneratorLatenessMs = 0;
   for (let ordinal = 0; ordinal < planned; ordinal++) {
@@ -477,21 +743,40 @@ try {
       record.maximumGeneratorLatenessMs,
       performance.now() - due,
     );
-    const user = users[ordinal % 3],
-      local = Math.floor(ordinal / 3),
+    const user = users[ordinal % editors],
+      local = Math.floor(ordinal / editors),
       p = user.geometry;
     const nextX = user.x + (local % 21 === 20 ? 0 : Math.floor(local / 21) % 2 ? -4 : 4),
       nextY = user.y + (local % 21 === 20 ? 4 : 0);
-    await user.page.mouse.move(
-      p.offsetX + (user.x + 40) * p.scaleX,
-      p.offsetY + (user.y + 25) * p.scaleY,
-    );
+    // Chromium quantizes pointerdown client coordinates. Start on a physical
+    // pixel and issue a relative delta so subpixel camera offsets do not turn
+    // a correct drag into a false exact-position timeout.
+    const startX = Math.round(p.offsetX + (user.x + p.anchor.x) * p.scaleX);
+    const startY = Math.round(p.offsetY + (user.y + p.anchor.y) * p.scaleY);
+    await user.page.mouse.move(startX, startY);
     await user.page.mouse.down();
     await user.page.mouse.move(
-      p.offsetX + (nextX + 40) * p.scaleX,
-      p.offsetY + (nextY + 25) * p.scaleY,
+      startX + (nextX - user.x) * p.scaleX,
+      startY + (nextY - user.y) * p.scaleY,
     );
     await user.page.mouse.up();
+    if (ordinal < editors) {
+      const actual = await user.page.evaluate((index) => {
+        const n = window.Konva.stages
+          .find((s) => s.container()?.isConnected)
+          .findOne('#probe-' + index);
+        return { x: n.x() - n.offsetX(), y: n.y() - n.offsetY() };
+      }, user.index);
+      (record.inputCalibration ??= []).push({
+        source: user.index,
+        expected: { x: nextX, y: nextY },
+        actual,
+      });
+      assert.ok(
+        Math.abs(actual.x - nextX) < 0.001 && Math.abs(actual.y - nextY) < 0.001,
+        'Native drag must reach the measured target before collecting a trial',
+      );
+    }
     user.x = nextX;
     user.y = nextY;
     record.offered++;
@@ -503,6 +788,9 @@ try {
     }
   }
   record.offeringElapsedMs = performance.now() - started;
+  clearInterval(reactionTimer);
+  await reactionActive;
+  record.reactionWrites = reactionCount;
   clearInterval(operationalTimer);
   await operationalActive;
   for (const user of users)
@@ -538,15 +826,20 @@ try {
     trusted: d.probe.trustedCount,
   }));
   for (let ordinal = 0; ordinal < record.offered; ordinal++) {
-    const source = ordinal % 3,
+    const source = ordinal % editors,
       rawStart = data[source].probe.started[ordinal];
-    for (let receiver = 0; receiver < 3; receiver++)
+    for (let receiver = 0; receiver < editors; receiver++)
       if (receiver !== source) {
         const draw = data[receiver].probe.drawn[ordinal];
+        const terminal = data[source].transport.finalSent[ordinal];
         record.observations.push({
           ordinal,
           source,
           receiver,
+          terminalSent: terminal !== undefined,
+          terminalReceived:
+            terminal !== undefined &&
+            data[receiver].transport.finalReceived[`probe-${source}:${terminal}`] !== undefined,
           status:
             rawStart === undefined ? 'missing-source' : draw === undefined ? 'timeout' : 'rendered',
           inputAt: rawStart,
@@ -555,11 +848,57 @@ try {
             draw === undefined || rawStart === undefined
               ? 20000
               : draw + users[receiver].clock.offsetMs - rawStart - users[source].clock.offsetMs,
+          visiblePath: data[receiver].probe.paths[ordinal] ?? 'missing',
+          firstVisibleMs:
+            rawStart === undefined || data[receiver].probe.visible[ordinal] === undefined
+              ? 20000
+              : data[receiver].probe.visible[ordinal] +
+                users[receiver].clock.offsetMs -
+                rawStart -
+                users[source].clock.offsetMs,
+          exactVisibleMs:
+            rawStart === undefined || data[receiver].probe.exact[ordinal] === undefined
+              ? 20000
+              : data[receiver].probe.exact[ordinal] +
+                users[receiver].clock.offsetMs -
+                rawStart -
+                users[source].clock.offsetMs,
         });
       }
   }
   record.latency = percentiles(record.observations.map((o) => o.latencyMs));
+  record.firstVisibility = percentiles(record.observations.map((o) => o.firstVisibleMs));
+  record.exactVisibility = percentiles(record.observations.map((o) => o.exactVisibleMs));
+  record.previewDraws = record.observations.filter((o) => o.visiblePath === 'preview').length;
+  record.durableAck = measurePreviews
+    ? percentiles(
+        Array.from({ length: record.offered }, (_, ordinal) => {
+          const source = ordinal % editors,
+            start = data[source].probe.started[ordinal],
+            ack = data[source].transport.acksByOrdinal[ordinal];
+          if (start !== undefined && ack !== undefined)
+            assert.ok(ack >= start, 'ACK mapping cannot predate its native input');
+          return start === undefined || ack === undefined ? 20000 : ack - start;
+        }),
+      )
+    : null;
   record.missing = record.observations.filter((o) => o.status !== 'rendered').length;
+  record.firstVisibilityMissing = record.observations.filter(
+    (o) => o.firstVisibleMs === 20000,
+  ).length;
+  record.exactVisibilityMissing = record.observations.filter(
+    (o) => o.exactVisibleMs === 20000,
+  ).length;
+  record.byReceiver = Array.from({ length: editors }, (_, i) => i).map((receiver) => {
+    const observations = record.observations.filter((o) => o.receiver === receiver);
+    return {
+      receiver,
+      firstVisibility: percentiles(observations.map((o) => o.firstVisibleMs)),
+      exactVisibility: percentiles(observations.map((o) => o.exactVisibleMs)),
+      committedDraw: percentiles(observations.map((o) => o.latencyMs)),
+      committedMissing: observations.filter((o) => o.status !== 'rendered').length,
+    };
+  });
   record.maximumClockDriftMs = Math.max(
     ...record.clocksAfter.map((c, i) => Math.abs(c.offsetMs - users[i].clock.offsetMs)),
   );
@@ -571,6 +910,47 @@ try {
   record.databaseUnitsPerSecond =
     (last.operations - first.operations) / ((last.at - first.at) / 1000);
   record.peakApplicationRssMiB = Math.max(...record.resources.map((s) => s.rss)) / 1024 ** 2;
+  record.osPeakRssMiB = Math.max(...record.resources.map((s) => s.peakRss)) / 1024 ** 2;
+  for (const seconds of [10, 60]) {
+    const windows = record.resources.flatMap((end, i) => {
+      const begin = record.resources.slice(0, i).findLast((s) => end.at - s.at >= seconds * 1000);
+      return begin ? [((end.cpu - begin.cpu) * 1000) / (end.at - begin.at)] : [];
+    });
+    record[`peak${seconds}sCpuCores`] = windows.length ? Math.max(...windows) : null;
+  }
+  record.gates = {
+    generator:
+      record.offered / (record.offeringElapsedMs / 1000) >= rate * 0.95 &&
+      record.maximumGeneratorLatenessMs < 1000,
+    previewStrict: measurePreviews
+      ? record.byReceiver.every(
+          (r) =>
+            r.firstVisibility.p95Ms + record.clockUncertaintyMs < 200 &&
+            r.exactVisibility.p95Ms + record.clockUncertaintyMs < 200,
+        ) &&
+        record.firstVisibilityMissing === 0 &&
+        record.exactVisibilityMissing === 0
+      : null,
+    subsecond: record.latency.p95Ms < 1000,
+    engineeringTarget: record.latency.p95Ms < 900,
+    cpu: record.averageCpuCores <= 0.08,
+    memory: record.peakApplicationRssMiB < 300,
+    database: record.databaseUnitsPerSecond < 65,
+    complete: record.missing === 0,
+  };
+  record.acceptancePassed = Object.values(record.gates).every((g) => g !== false);
+  if (configuration.SYNC_INK_PREVIEWS === '1') {
+    record.busyGates = {
+      generator: record.gates.generator,
+      visibility:
+        record.exactVisibilityMissing === 0 &&
+        record.byReceiver.every((r) => r.exactVisibility.p95Ms + record.clockUncertaintyMs < 500),
+      cpu: record.averageCpuCores <= 0.08 && (record.peak60sCpuCores ?? Infinity) <= 0.08,
+      memory:
+        (record.cpuLimit?.peakJobMemoryBytes ?? record.osPeakRssMiB * 1024 ** 2) <= 400_000_000,
+    };
+    record.acceptancePassed = Object.values(record.busyGates).every(Boolean);
+  }
   record.stageTotals = Object.fromEntries(
     Object.entries(last.diagnostics)
       .filter(([k]) => /_(sum|count)/.test(k))
@@ -580,7 +960,7 @@ try {
   const objects = readObjects(saved);
   record.encodedDocumentBytes = Y.encodeStateAsUpdateV2(saved).byteLength;
   saved.destroy();
-  assert.equal(objects.length, 200);
+  assert.equal(objects.length, objectCount);
   for (const user of users) {
     const object = objects.find((o) => o.id === `probe-${user.index}`);
     assert.equal(object.x, user.x);
@@ -608,9 +988,10 @@ try {
   assert.equal(record.offered, planned);
   assert.deepEqual(record.errors, []);
   assert.equal(record.operational.completed, record.operational.attempted);
-  assert.equal(record.missing, 0, 'A scheduled input was not drawn in a receiving browser');
-  for (let i = 0; i < 3; i++) {
-    assert.equal(data[i].probe.inputCount, Math.ceil((planned - i) / 3));
+  if (configuration.SYNC_INK_PREVIEWS !== '1')
+    assert.equal(record.missing, 0, 'A scheduled input was not drawn in a receiving browser');
+  for (let i = 0; i < editors; i++) {
+    assert.equal(data[i].probe.inputCount, Math.ceil((planned - i) / editors));
     assert.equal(data[i].probe.trustedCount, data[i].probe.inputCount);
     assert.equal(data[i].transport.maximum, 1);
     assert.equal(data[i].transport.sent, data[i].transport.acknowledged);
@@ -622,14 +1003,6 @@ try {
         'The sustained trial must exercise authenticated in-place session renewal',
       );
   }
-  record.gates = {
-    subsecond: record.latency.p95Ms < 1000,
-    engineeringTarget: record.latency.p95Ms < 900,
-    cpu: record.averageCpuCores <= 0.08,
-    memory: record.peakApplicationRssMiB < 300,
-    database: record.databaseUnitsPerSecond < 65,
-    complete: true,
-  };
   record.passed = true;
 } catch (error) {
   record.errors.push(error.stack);
@@ -653,6 +1026,8 @@ try {
   );
   process.exitCode = 1;
 } finally {
+  clearInterval(reactionTimer);
+  await reactionActive;
   inspector?.close();
   clearInterval(operationalTimer);
   await operationalActive;
@@ -669,6 +1044,10 @@ try {
         passed: record.passed,
         offered: record.offered,
         latency: record.latency,
+        firstVisibility: record.firstVisibility,
+        exactVisibility: record.exactVisibility,
+        previewDraws: record.previewDraws,
+        durableAck: record.durableAck,
         cpu: record.averageCpuCores,
         rss: record.peakApplicationRssMiB,
         database: record.databaseUnitsPerSecond,

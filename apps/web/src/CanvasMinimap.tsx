@@ -1,44 +1,42 @@
 import { useMemo, useRef } from 'react';
-import { boardBounds, type Bounds, type CanvasObject } from '@syncteam/shared';
+import { boardBounds, type CanvasObject } from '@syncteam/shared';
+import { exportSvg, SVG_PADDING } from './svg';
+import { measureLabel } from './text-layout';
 import { selectionBounds } from './canvas-selection';
 import type { Point, View } from './canvas-viewport';
 
 export function CanvasMinimap({
   objects,
-  bounds,
+  images,
   view,
   size,
   recenter,
 }: {
   objects: CanvasObject[];
-  bounds: ReadonlyMap<string, Bounds>;
+  images: ReadonlyMap<string, HTMLImageElement>;
   view: View;
   size: { w: number; h: number };
   recenter: (point: Point) => void;
 }) {
   const dragMatrix = useRef<DOMMatrix | null>(null);
   const contentBounds = useMemo(() => boardBounds(objects), [objects]);
-  const shapes = useMemo(
-    () =>
-      objects.map((o) => {
-        const b = bounds.get(o.id)!;
-        return (
-          <rect
-            key={o.id}
-            x={b.x}
-            y={b.y}
-            width={b.w}
-            height={b.h}
-            rx={3}
-            fill={o.fill}
-            stroke={o.stroke}
-            strokeWidth={0.7}
-            vectorEffect="non-scaling-stroke"
-          />
-        );
-      }),
-    [objects, bounds],
-  );
+  const artwork = useMemo(() => {
+    const urls = new Map<string, string>();
+    for (const [id, image] of images) {
+      let url = imageSources.get(image);
+      if (!url) {
+        const canvas = document.createElement('canvas');
+        const scale = Math.min(1, 256 / Math.max(image.naturalWidth, image.naturalHeight));
+        canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+        canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+        canvas.getContext('2d')!.drawImage(image, 0, 0, canvas.width, canvas.height);
+        url = canvas.toDataURL();
+        imageSources.set(image, url);
+      }
+      urls.set(id, url);
+    }
+    return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(exportSvg(objects, measureLabel, urls, { background: 'transparent' }))}`;
+  }, [objects, images]);
   const viewport = {
     x: -view.x / view.scale,
     y: -view.y / view.scale,
@@ -85,7 +83,14 @@ export function CanvasMinimap({
           });
         }}
       >
-        {shapes}
+        <image
+          aria-label="Minimap artwork"
+          href={artwork}
+          x={contentBounds.x - SVG_PADDING}
+          y={contentBounds.y - SVG_PADDING}
+          width={contentBounds.w + SVG_PADDING * 2}
+          height={contentBounds.h + SVG_PADDING * 2}
+        />
         <rect
           className="minimap-viewport"
           x={viewport.x}
@@ -101,3 +106,4 @@ export function CanvasMinimap({
     </div>
   );
 }
+const imageSources = new WeakMap<HTMLImageElement, string>();

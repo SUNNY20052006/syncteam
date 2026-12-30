@@ -264,7 +264,7 @@ try {
         ? page.getByLabel('Custom fill color').fill('#8844bb')
         : i === 1
           ? page.getByLabel('Stroke color', { exact: true }).fill('#ee6600')
-          : page.getByLabel('Thickness').selectOption('6'),
+          : page.getByLabel('Thickness', { exact: true }).fill('6'),
     );
     const doc = await equalBoards(9);
     shared = doc.find((o) => o.id === shared.id);

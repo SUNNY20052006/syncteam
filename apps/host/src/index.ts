@@ -6,6 +6,7 @@ import { database, logger } from '@syncteam/server';
 import { createApp } from '../../api/src/app.js';
 import { canvasAssets } from '../../api/src/canvas-assets.js';
 import { createSyncServer } from '../../sync/src/server.js';
+import type { CommittedObjectLookup } from '../../api/src/playful.js';
 
 async function start() {
   const webRoot = resolve(
@@ -14,11 +15,17 @@ async function start() {
   await access(resolve(webRoot, 'index.html'));
   const { client, db } = await database();
   await canvasAssets(undefined, db).check();
-  const app = createApp(db, { webRoot, publicMetrics: false });
+  let committedObject: CommittedObjectLookup = () => undefined;
+  const app = createApp(db, {
+    webRoot,
+    publicMetrics: false,
+    committedObject: (...args) => committedObject(...args),
+  });
   const service = await createSyncServer(db, {
     requestHandler: app,
     metricsToken: process.env.HOST_METRICS_TOKEN ?? randomBytes(32).toString('hex'),
   });
+  committedObject = service.committedObject;
   const port = Number(process.env.PORT ?? 4000);
   service.http.listen(port, process.env.HOST ?? '0.0.0.0', () =>
     logger.info({ port }, 'Compact API, sync and frontend listening'),

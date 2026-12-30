@@ -1,0 +1,139 @@
+{
+  "checkedAt": "2026-12-29T04:38:35.905Z",
+  "scope": "Local compiled compact HTTPS fixtures, isolated MongoDB replica sets and authenticated Chromium contexts. All project storage remains inside D:/SyncTeam.",
+  "passed": true,
+  "typecheck": "passed",
+  "lint": "passed",
+  "deploymentConfigurationTests": 13,
+  "automatedTests": {
+    "passed": 209,
+    "files": 22,
+    "coverageGates": "passed",
+    "coverage": {
+      "lines": {
+        "total": 4381,
+        "covered": 3787,
+        "skipped": 0,
+        "pct": 86.44
+      },
+      "statements": {
+        "total": 4902,
+        "covered": 4112,
+        "skipped": 0,
+        "pct": 83.88
+      },
+      "functions": {
+        "total": 813,
+        "covered": 685,
+        "skipped": 0,
+        "pct": 84.25
+      },
+      "branches": {
+        "total": 3489,
+        "covered": 2649,
+        "skipped": 0,
+        "pct": 75.92
+      },
+      "branchesTrue": {
+        "total": 0,
+        "covered": 0,
+        "skipped": 0,
+        "pct": 100
+      }
+    }
+  },
+  "productionBuilds": "passed",
+  "clientSecretScan": "passed",
+  "browserGroups": 31,
+  "browserSuites": [
+    {
+      "name": "Round results and library controls",
+      "path": "docs/screenshots/round-results/results.json",
+      "passed": true,
+      "groups": 8,
+      "checks": [
+        "Manual secret ending reveals both drawings automatically and Playing is yellow",
+        "Round history stays on the canvas, enlarges old results and returns with Back",
+        "A real shared timer opens the complete result for both users and freezes it",
+        "Doodle manual and final-turn endings open results for all three users",
+        "The pencil edits the saved sticker without inserting it, and Done returns to the drawer",
+        "Sharing opens a link panel with an independent permission button and works for a signed-in nonmember",
+        "Reactions use a small anchored popup, animate for one second, settle and attach normally",
+        "Eraser keeps the eraser toolbox icon, square canvas cursor and adjustable size"
+      ],
+      "errors": []
+    },
+    {
+      "name": "Collaboration/editor regression",
+      "path": ".cache/playful-browser/results.json",
+      "passed": true,
+      "groups": 11,
+      "checks": [
+        "Four editors draw four different brushes, with matching reloads and exports",
+        "Brush picker deep links, browser Back and local undo preserve other editors’ work",
+        "Styled strokes resize their geometry and preserve local undo",
+        "Offline brush drawing survives reload and rejoins the shared canvas",
+        "Reactions attach, group, withdraw and follow moved artwork",
+        "Sticker creation, authorized sharing, insertion, credit and library deletion",
+        "Draw Together lobby, four-player joining, authoritative pause/resume and saved rounds",
+        "Secret Reveal keeps private recovery and reveals side by side only after the timer",
+        "Pass the Doodle orders players, advances turns and pauses a disconnected active player",
+        "Games uses a three-game dashboard popover and mobile panels keep actions within the viewport",
+        "Expired secret timers remain server-authoritative without a request loop"
+      ],
+      "errors": []
+    },
+    {
+      "name": "Three-user timed game review",
+      "path": "docs/screenshots/games/results.json",
+      "passed": true,
+      "groups": 6,
+      "checks": [
+        "Games opens as a three-game sidebar popover without leaving the dashboard",
+        "Same-prompt private drawings remain hidden, Ready cannot reveal early, timer automatically publishes one shared side-by-side result",
+        "Both users draw concurrently in the centred shared area; timer completion preserves their combined garden",
+        "Three real timed turns rotate edit permission across the entire canvas, show explicit drawing/watching messages, and preserve the combined creature",
+        "Stickers and reactions sit beside history, download and Share; brush menu contains styles only",
+        "Game cards have distinct doodles; lobby Back and Start flow work; the first centre stroke works; canvas tool cursors are distinct"
+      ],
+      "errors": []
+    },
+    {
+      "name": "Editor refinement regression",
+      "path": ".cache/editor-polish-browser/results.json",
+      "passed": true,
+      "groups": 6,
+      "checks": [
+        "Square area eraser cuts only its swept region, including overlapping cuts, and syncs with local undo",
+        "Enter finalizes text and sticky notes; Shift+Enter inserts a newline",
+        "Compact sticker drawer inserts grouped copies at the current viewport center",
+        "Minimap shows real artwork, text, brush paths and eraser masks",
+        "Secret rounds support every drawing shape, text, notes, connectors, selection and region erasing while hiding drafts",
+        "Completed rounds tuck into Play, remove the boundary, restore editing and reopen with Another round highlighted"
+      ],
+      "errors": []
+    }
+  ],
+  "screenshots": [
+    "docs/screenshots/round-results/secret-manual-result.png",
+    "docs/screenshots/round-results/results-history.png",
+    "docs/screenshots/round-results/shared-timer-result.png",
+    "docs/screenshots/round-results/doodle-manual-result.png",
+    "docs/screenshots/round-results/doodle-all-turns-result.png",
+    "docs/screenshots/round-results/sticker-editor.png",
+    "docs/screenshots/round-results/sticker-share-panel.png",
+    "docs/screenshots/round-results/reaction-popup.png",
+    "docs/screenshots/round-results/eraser-cursor.png"
+  ],
+  "fixturesStopped": true,
+  "listenerCheck": {
+    "ports": [6543, 6643, 6843, 6943],
+    "remainingListeners": []
+  },
+  "limitations": [
+    "Results contain committed artwork; another device’s unsent or offline work cannot be included.",
+    "Existing saved secret reveals remain accessible; past rounds without stored artifacts cannot be reconstructed.",
+    "Historical snapshots and copied images consume storage quota.",
+    "No deployment, external email test, latency measurement or hosted-capacity certification was performed in this pass."
+  ]
+}

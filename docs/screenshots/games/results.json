@@ -1,0 +1,26 @@
+{
+  "checks": [
+    "Games opens as a three-game sidebar popover without leaving the dashboard",
+    "Same-prompt private drawings remain hidden, Ready cannot reveal early, timer automatically publishes one shared side-by-side result",
+    "Both users draw concurrently in the centred shared area; timer completion preserves their combined garden",
+    "Three real timed turns rotate edit permission across the entire canvas, show explicit drawing/watching messages, and preserve the combined creature",
+    "Stickers and reactions sit beside history, download and Share; brush menu contains styles only",
+    "Game cards have distinct doodles; lobby Back and Start flow work; the first centre stroke works; canvas tool cursors are distinct"
+  ],
+  "screenshots": [
+    "games-popover.png",
+    "game-lobby.png",
+    "game-options.png",
+    "secret-reveal-playing.png",
+    "secret-reveal-result.png",
+    "draw-together-playing.png",
+    "draw-together-result.png",
+    "pass-the-doodle-playing.png",
+    "pass-the-doodle-waiting.png",
+    "pass-the-doodle-result.png"
+  ],
+  "errors": [],
+  "scope": "Three isolated authenticated Chromium users, native pointer input and real game timers on the compiled compact HTTPS host with a local MongoDB replica set. No deployment or external email.",
+  "passed": true,
+  "finishedAt": "2026-12-29T10:58:27.627Z"
+}

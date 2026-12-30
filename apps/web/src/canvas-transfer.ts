@@ -9,6 +9,7 @@ import {
   LOCAL_ORIGIN,
   MAX_OBJECTS,
   OBJECT_KINDS,
+  brushStyleSchema,
   type CanvasObject,
 } from '@syncteam/shared';
 import { apiBlob } from './api';
@@ -61,6 +62,7 @@ const canvasBackup = z.object({
           .max(40000)
           .refine((v) => v.length % 2 === 0)
           .optional(),
+        brush: brushStyleSchema.optional(),
         fromId: id.optional(),
         toId: id.optional(),
         fromAnchor: anchor.optional(),

@@ -104,10 +104,15 @@ export function fieldConflicts(doc: Y.Doc, id: string) {
     }))
     .sort((a, b) => a.field.localeCompare(b.field));
 }
-export function validateChoices(doc: Y.Doc, maxEntries: number) {
+export function validateChoices(doc: Y.Doc, maxEntries: number, changedKeys?: ReadonlySet<string>) {
   const choices = doc.getMap(CONFLICT_FIELDS);
   if (choices.size > maxEntries) throw new Error('Board field-choice limit exceeded');
-  for (const [key, value] of choices) {
+  const entries = changedKeys
+    ? [...changedKeys].flatMap((key) =>
+        choices.has(key) ? [[key, choices.get(key)] as const] : [],
+      )
+    : choices;
+  for (const [key, value] of entries) {
     const parts = parseKey(key);
     if (!parts || !validChoice(parts[1], value)) throw new Error('Invalid field choice');
   }

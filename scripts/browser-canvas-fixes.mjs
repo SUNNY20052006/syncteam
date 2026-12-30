@@ -305,8 +305,8 @@ try {
       expect(connector).toMatchObject({ bold: true, italic: true, align: 'right', fontSize: 24 });
       await peerMatches();
       await page.getByLabel('Opacity').fill('0.45');
-      await page.locator('.properties select').nth(1).selectOption('curved');
-      await page.locator('.properties select').nth(3).selectOption('bottom');
+      await page.getByLabel('Routing', { exact: true }).selectOption('curved');
+      await page.getByLabel('To anchor', { exact: true }).selectOption('bottom');
     },
   );
   await check(

@@ -1,0 +1,66 @@
+{
+  "checks": [
+    "An invited player can join after Secret Reveal starts and both players draw simultaneously in isolated private rounds",
+    "Any joined player can choose or shuffle the shared funny prompt; all three draw together and get the timed result",
+    "Pass the Doodle gives three users three real ten-second turns each, locks waiting players and reveals all nine contributions"
+  ],
+  "errors": [],
+  "screenshots": [
+    "secret-invited-player.png",
+    "secret-two-player-comparison.png",
+    "draw-together-three-player-result.png",
+    "doodle-three-turns-lobby.png",
+    "doodle-second-cycle.png",
+    "doodle-nine-turn-result.png"
+  ],
+  "scope": "Three separate signed-in Chromium users, real game invitation links, native pointer input, a compiled HTTPS host and an isolated MongoDB replica set. No API pre-joining, shortened deadlines, deployment or external mail.",
+  "turns": [
+    {
+      "turn": 1,
+      "player": "Alex",
+      "seconds": 10
+    },
+    {
+      "turn": 2,
+      "player": "Jamie",
+      "seconds": 10
+    },
+    {
+      "turn": 3,
+      "player": "Morgan",
+      "seconds": 10
+    },
+    {
+      "turn": 4,
+      "player": "Alex",
+      "seconds": 10
+    },
+    {
+      "turn": 5,
+      "player": "Jamie",
+      "seconds": 10
+    },
+    {
+      "turn": 6,
+      "player": "Morgan",
+      "seconds": 10
+    },
+    {
+      "turn": 7,
+      "player": "Alex",
+      "seconds": 10
+    },
+    {
+      "turn": 8,
+      "player": "Jamie",
+      "seconds": 10
+    },
+    {
+      "turn": 9,
+      "player": "Morgan",
+      "seconds": 10
+    }
+  ],
+  "passed": true,
+  "finishedAt": "2026-12-29T11:03:06.822Z"
+}

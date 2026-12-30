@@ -1,0 +1,457 @@
+{
+  "checkedAt": "2026-12-29T10:18:30.616Z",
+  "localOnly": true,
+  "deployed": false,
+  "sourceChecks": {
+    "typecheck": "passed",
+    "lint": "passed",
+    "builds": "passed",
+    "clientSecretScan": "passed",
+    "deploymentTests": 13,
+    "relevantTests": 59,
+    "testFiles": 4
+  },
+  "browserGroups": 31,
+  "suites": [
+    {
+      "name": "Handoff and recovery",
+      "path": ".cache/doodle-sync/results.json",
+      "groups": 3,
+      "passed": true,
+      "checks": [
+        "Waiting players see a growing stroke before the active player lifts the brush",
+        "A brush held across the turn boundary does not disconnect anyone or stop future drawing delivery",
+        "A rejected out-of-turn write stays rejected and automatically rejoins without a page reload, preserving a local recovery"
+      ]
+    },
+    {
+      "name": "Collaboration/editor",
+      "path": ".cache/playful-browser/results.json",
+      "groups": 11,
+      "passed": true,
+      "checks": [
+        "Four editors draw four different brushes, with matching reloads and exports",
+        "Brush picker deep links, browser Back and local undo preserve other editors’ work",
+        "Styled strokes resize their geometry and preserve local undo",
+        "Offline brush drawing survives reload and rejoins the shared canvas",
+        "Reactions attach, group, withdraw and follow moved artwork",
+        "Sticker creation, authorized sharing, insertion, credit and library deletion",
+        "Draw Together lobby, four-player joining, authoritative pause/resume and saved rounds",
+        "Secret Reveal keeps private recovery and reveals side by side only after the timer",
+        "Pass the Doodle orders players, advances turns and pauses a disconnected active player",
+        "Games uses a three-game dashboard popover and mobile panels keep actions within the viewport",
+        "Expired secret timers remain server-authoritative without a request loop"
+      ]
+    },
+    {
+      "name": "Editor input and rendering",
+      "path": ".cache/editor-polish-browser/results.json",
+      "groups": 6,
+      "passed": true,
+      "checks": [
+        "Square area eraser cuts only its swept region, including overlapping cuts, and syncs with local undo",
+        "Enter finalizes text and sticky notes; Shift+Enter inserts a newline",
+        "Compact sticker drawer inserts grouped copies at the current viewport center",
+        "Minimap shows real artwork, text, brush paths and eraser masks",
+        "Secret rounds support every drawing shape, text, notes, connectors, selection and region erasing while hiding drafts",
+        "Completed rounds tuck into Play, remove the boundary, restore editing and reopen with Another round highlighted"
+      ]
+    },
+    {
+      "name": "Three-user games",
+      "path": "docs/screenshots/playable-games/results.json",
+      "groups": 3,
+      "passed": true,
+      "checks": [
+        "An invited player can join after Secret Reveal starts and both players draw simultaneously in isolated private rounds",
+        "Any joined player can choose or shuffle the shared funny prompt; all three draw together and get the timed result",
+        "Pass the Doodle gives three users three real ten-second turns each, locks waiting players and reveals all nine contributions"
+      ]
+    },
+    {
+      "name": "Results and library",
+      "path": "docs/screenshots/round-results/results.json",
+      "groups": 8,
+      "passed": true,
+      "checks": [
+        "Manual secret ending reveals both drawings automatically and Playing is yellow",
+        "Round history stays on the canvas, enlarges old results and returns with Back",
+        "A real shared timer opens the complete result for both users and freezes it",
+        "Doodle manual and final-turn endings open results for all three users",
+        "The pencil edits the saved sticker without inserting it, and Done returns to the drawer",
+        "Sharing opens a link panel with an independent permission button and works for a signed-in nonmember",
+        "Reactions use a small anchored popup, animate for one second, settle and attach normally",
+        "Eraser keeps the eraser toolbox icon, square canvas cursor and adjustable size"
+      ]
+    }
+  ],
+  "baseline": {
+    "reproduced": true,
+    "checks": ["Waiting players see a growing stroke before the active player lifts the brush"],
+    "transport": [
+      {
+        "name": "Alex",
+        "events": [
+          {
+            "type": "error",
+            "code": "GAME_AREA_LOCKED",
+            "message": "It is another player’s turn. Only the current player can edit this canvas."
+          },
+          {
+            "type": "close",
+            "code": 1011,
+            "reason": "Update rejected; local copy retained"
+          }
+        ]
+      },
+      {
+        "name": "Jamie",
+        "events": []
+      },
+      {
+        "name": "Morgan",
+        "events": []
+      }
+    ],
+    "failure": "Error: expect(locator).toContainText(expected) failed\n\nLocator: locator('.sync-status')\nExpected substring: \"All changes synced\"\nReceived string:    \"Offline, changes saved on this device · 18\"\nTimeout: 12000ms\n\nCall log:\n  - Expect \"toContainText\" locator('.sync-status') with timeout 12000ms\n  - waiting for locator('.sync-status')\n    27 × locator resolved to <div role=\"status\" class=\"sync-status status-offline\">…</div>\n       - unexpected value \"Offline, changes saved on this device · 18\"\n\n    at captureRawStack (D:\\SyncTeam\\node_modules\\playwright-core\\lib\\coreBundle.js:9282:17)\n    at callMatcherAsStep (D:\\SyncTeam\\node_modules\\playwright\\lib\\matchers\\expect.js:13316:57)\n    at Object.toContainText (D:\\SyncTeam\\node_modules\\playwright\\lib\\matchers\\expect.js:13308:23)\n    at D:\\SyncTeam\\scripts\\browser-doodle-sync.mjs:182:54\n    at async check (D:\\SyncTeam\\scripts\\browser-doodle-sync.mjs:52:3)\n    at async file:///D:/SyncTeam/scripts/browser-doodle-sync.mjs:167:3"
+  },
+  "handoff": {
+    "passed": true,
+    "checks": [
+      "Waiting players see a growing stroke before the active player lifts the brush",
+      "A brush held across the turn boundary does not disconnect anyone or stop future drawing delivery",
+      "A rejected out-of-turn write stays rejected and automatically rejoins without a page reload, preserving a local recovery"
+    ],
+    "errors": [],
+    "transport": [
+      {
+        "name": "Alex",
+        "events": [
+          {
+            "type": "error",
+            "code": "GAME_AREA_LOCKED",
+            "message": "It is another player’s turn. Only the current player can edit this canvas."
+          },
+          {
+            "type": "close",
+            "code": 1011,
+            "reason": "Update rejected; local copy retained"
+          }
+        ]
+      },
+      {
+        "name": "Jamie",
+        "events": []
+      },
+      {
+        "name": "Morgan",
+        "events": []
+      }
+    ],
+    "note": "The one intentional GAME_AREA_LOCKED/close event tests rejected-write recovery. The ordinary held-stroke handoff asserted zero transport errors or closures before fault injection."
+  },
+  "latency": {
+    "freshInk": {
+      "scope": "Local compiled compact HTTPS host, local MongoDB replica set, 200 starting objects, three authenticated Chromium users, six real ten-second turns. Fresh native ink; no deployment, Internet latency, CPU quota or performance guarantee.",
+      "checks": [],
+      "errors": [],
+      "turns": [
+        {
+          "turn": 1,
+          "player": "Alex",
+          "samples": 18
+        },
+        {
+          "turn": 2,
+          "player": "Jamie",
+          "samples": 18
+        },
+        {
+          "turn": 3,
+          "player": "Morgan",
+          "samples": 18
+        },
+        {
+          "turn": 4,
+          "player": "Alex",
+          "samples": 18
+        },
+        {
+          "turn": 5,
+          "player": "Jamie",
+          "samples": 18
+        },
+        {
+          "turn": 6,
+          "player": "Morgan",
+          "samples": 18
+        }
+      ],
+      "timeoutMs": 20000,
+      "clocksBefore": [
+        {
+          "offsetMs": -0.498046875,
+          "roundTripMs": 1.651611328125
+        },
+        {
+          "offsetMs": -0.728271484375,
+          "roundTripMs": 1.198974609375
+        },
+        {
+          "offsetMs": -0.734130859375,
+          "roundTripMs": 2.69189453125
+        }
+      ],
+      "maximumGeneratorLatenessMs": 16.514399999998204,
+      "clockUncertaintyMs": 1.345947265625,
+      "clockDriftMs": 0.112060546875,
+      "latency": {
+        "samples": 216,
+        "meanMs": 433.29490831163196,
+        "p50Ms": 421.005859375,
+        "p95Ms": 569.669921875,
+        "p99Ms": 887.9697265625,
+        "maxMs": 1154.269775390625
+      },
+      "durableAck": {
+        "samples": 108,
+        "meanMs": 429.0055338541667,
+        "p50Ms": 417,
+        "p95Ms": 565.89990234375,
+        "p99Ms": 880.39990234375,
+        "maxMs": 1146.699951171875
+      },
+      "missing": 0,
+      "missingAcks": 0,
+      "trustedInputs": [36, 36, 36],
+      "transport": [[], [], []],
+      "passed": true,
+      "finishedAt": "2026-12-29T09:56:36.115Z"
+    },
+    "defaultProfile": {
+      "passed": false,
+      "acceptancePassed": false,
+      "scope": "One local compact production HTTPS host and authenticated MongoDB 7.0.24 replica set. No public deployment, Atlas, Internet delay, physical display scanout or CPU cgroup. Host CPU/RSS include all its worker threads and exclude databases, browsers, proxy and generator.",
+      "configuration": {
+        "SYNC_PREVIEWS": "0",
+        "SYNC_PREVIEW_AUTH_CACHE": "0",
+        "SYNC_LATENCY_BATCHING": "0",
+        "SYNC_CPU_BUDGET": "0.08"
+      },
+      "durationSeconds": 60,
+      "planned": 360,
+      "offered": 360,
+      "actualRate": 6.013109088928135,
+      "maximumGeneratorLatenessMs": 55.41286666666565,
+      "visible": {
+        "samples": 720,
+        "meanMs": 347.39658610026044,
+        "p50Ms": 305.734130859375,
+        "p95Ms": 437.088623046875,
+        "p99Ms": 729.854736328125,
+        "maxMs": 20000
+      },
+      "firstVisible": {
+        "samples": 720,
+        "meanMs": 347.39658610026044,
+        "p50Ms": 305.734130859375,
+        "p95Ms": 437.088623046875,
+        "p99Ms": 729.854736328125,
+        "maxMs": 20000
+      },
+      "committed": {
+        "samples": 720,
+        "meanMs": 347.39658610026044,
+        "p50Ms": 305.734130859375,
+        "p95Ms": 437.088623046875,
+        "p99Ms": 729.854736328125,
+        "maxMs": 20000
+      },
+      "ack": null,
+      "clockUncertaintyMs": 1.7216796875,
+      "clockDriftMs": 0.652099609375,
+      "missing": 2,
+      "visibleMissing": 2,
+      "averageCpuCores": 0.23102964467317175,
+      "peakRssMiB": 164.296875,
+      "databaseUnitsPerSecond": 36.988269255361054,
+      "gates": {
+        "generator": true,
+        "previewStrict": null,
+        "subsecond": true,
+        "engineeringTarget": true,
+        "cpu": false,
+        "memory": true,
+        "database": true,
+        "complete": false
+      },
+      "errors": [
+        "AssertionError [ERR_ASSERTION]: A scheduled input was not drawn in a receiving browser\n\n2 !== 0\n\n    at file:///D:/SyncTeam/scripts/render-atlas-latency.mjs:899:10\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)"
+      ],
+      "durableReplayAndRestart": true
+    },
+    "optimizedProfile": {
+      "passed": false,
+      "acceptancePassed": false,
+      "scope": "One local compact production HTTPS host and authenticated MongoDB 7.0.24 replica set. No public deployment, Atlas, Internet delay, physical display scanout or CPU cgroup. Host CPU/RSS include all its worker threads and exclude databases, browsers, proxy and generator.",
+      "configuration": {
+        "SYNC_PREVIEWS": "1",
+        "SYNC_PREVIEW_AUTH_CACHE": "1",
+        "SYNC_LATENCY_BATCHING": "1",
+        "SYNC_CPU_BUDGET": "0.08"
+      },
+      "durationSeconds": 60,
+      "planned": 360,
+      "offered": 360,
+      "actualRate": 6.010632247453402,
+      "maximumGeneratorLatenessMs": 29.91446666666161,
+      "visible": {
+        "samples": 720,
+        "meanMs": 33.27110426161024,
+        "p50Ms": 30.76220703125,
+        "p95Ms": 50.676025390625,
+        "p99Ms": 83.8623046875,
+        "maxMs": 158.937744140625
+      },
+      "firstVisible": {
+        "samples": 720,
+        "meanMs": 33.26152174207899,
+        "p50Ms": 30.76220703125,
+        "p95Ms": 50.676025390625,
+        "p99Ms": 83.8623046875,
+        "maxMs": 158.937744140625
+      },
+      "committed": {
+        "samples": 720,
+        "meanMs": 368.3890384250217,
+        "p50Ms": 264.161376953125,
+        "p95Ms": 447.46240234375,
+        "p99Ms": 467.761474609375,
+        "maxMs": 20000
+      },
+      "ack": {
+        "samples": 360,
+        "meanMs": 250.92860243055554,
+        "p50Ms": 252,
+        "p95Ms": 435.5,
+        "p99Ms": 461.300048828125,
+        "maxMs": 650.89990234375
+      },
+      "clockUncertaintyMs": 1.7679443359375,
+      "clockDriftMs": 0.3134765625,
+      "missing": 4,
+      "visibleMissing": 0,
+      "averageCpuCores": 0.1811711823471852,
+      "peakRssMiB": 162.79296875,
+      "databaseUnitsPerSecond": 35.25607079376261,
+      "gates": {
+        "generator": true,
+        "previewStrict": true,
+        "subsecond": true,
+        "engineeringTarget": true,
+        "cpu": false,
+        "memory": true,
+        "database": true,
+        "complete": false
+      },
+      "errors": [
+        "AssertionError [ERR_ASSERTION]: A scheduled input was not drawn in a receiving browser\n\n4 !== 0\n\n    at file:///D:/SyncTeam/scripts/render-atlas-latency.mjs:899:10\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)"
+      ],
+      "durableReplayAndRestart": true
+    },
+    "setupAttempts": [
+      {
+        "label": "doodle-current-default-3",
+        "offered": 0,
+        "errors": [
+          "Error: expect(locator).toHaveAttribute(expected) failed\n\nLocator:  locator('.canvas-shell')\nExpected: \"200\"\nReceived: \"201\"\nTimeout:  5000ms\n\nCall log:\n  - Expect \"toHaveAttribute\" locator('.canvas-shell') with timeout 5000ms\n  - waiting for locator('.canvas-shell')\n    13 × locator resolved to <div role=\"main\" data-object-count=\"201\" data-participant-count=\"2\" data-camera-active=\"false\" aria-label=\"Canvas workspace\" class=\"canvas-shell cursor-pen\">…</div>\n       - unexpected value \"201\"\n\n    at captureRawStack (D:\\SyncTeam\\node_modules\\playwright-core\\lib\\coreBundle.js:9282:17)\n    at callMatcherAsStep (D:\\SyncTeam\\node_modules\\playwright\\lib\\matchers\\expect.js:13316:57)\n    at Object.toHaveAttribute (D:\\SyncTeam\\node_modules\\playwright\\lib\\matchers\\expect.js:13308:23)\n    at D:\\SyncTeam\\scripts\\render-atlas-latency.mjs:513:54"
+        ],
+        "rawPath": ".cache/render-atlas-doodle-current-default-3/results.json",
+        "note": "No latency samples were offered. The older benchmark left the pen selected during setup; final trials select the tool and verify the hit target before timing."
+      },
+      {
+        "label": "doodle-current-optimized-3",
+        "offered": 0,
+        "errors": [
+          "Error: expect(locator).toHaveAttribute(expected) failed\n\nLocator:  locator('.canvas-shell')\nExpected: \"200\"\nReceived: \"201\"\nTimeout:  5000ms\n\nCall log:\n  - Expect \"toHaveAttribute\" locator('.canvas-shell') with timeout 5000ms\n  - waiting for locator('.canvas-shell')\n    13 × locator resolved to <div role=\"main\" data-object-count=\"201\" data-participant-count=\"2\" data-camera-active=\"false\" aria-label=\"Canvas workspace\" class=\"canvas-shell cursor-pen\">…</div>\n       - unexpected value \"201\"\n\n    at captureRawStack (D:\\SyncTeam\\node_modules\\playwright-core\\lib\\coreBundle.js:9282:17)\n    at callMatcherAsStep (D:\\SyncTeam\\node_modules\\playwright\\lib\\matchers\\expect.js:13316:57)\n    at Object.toHaveAttribute (D:\\SyncTeam\\node_modules\\playwright\\lib\\matchers\\expect.js:13308:23)\n    at D:\\SyncTeam\\scripts\\render-atlas-latency.mjs:513:54"
+        ],
+        "rawPath": ".cache/render-atlas-doodle-current-optimized-3/results.json",
+        "note": "No latency samples were offered. The older benchmark left the pen selected during setup; final trials select the tool and verify the hit target before timing."
+      },
+      {
+        "label": "doodle-current-default-3-repeat",
+        "offered": 360,
+        "errors": [
+          "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n+ actual - expected\n\n+ 1512.98809523809\n- 1512.75\n       ^\n\n    at file:///D:/SyncTeam/scripts/render-atlas-latency.mjs:853:12\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)"
+        ],
+        "rawPath": ".cache/render-atlas-doodle-current-default-3-repeat/results.json",
+        "note": "Measurement calibration failed: all three browser poses converged, but the target matcher compared ideal subpixel positions with quantized native drag positions. The recorded 20-second values are mismatch penalties, not measured network delays."
+      },
+      {
+        "label": "doodle-current-optimized-3-repeat",
+        "offered": 360,
+        "errors": [
+          "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n+ actual - expected\n\n+ 1512.98809523809\n- 1512.75\n       ^\n\n    at file:///D:/SyncTeam/scripts/render-atlas-latency.mjs:853:12\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)"
+        ],
+        "rawPath": ".cache/render-atlas-doodle-current-optimized-3-repeat/results.json",
+        "note": "Measurement calibration failed: all three browser poses converged, but the target matcher compared ideal subpixel positions with quantized native drag positions. The recorded 20-second values are mismatch penalties, not measured network delays."
+      },
+      {
+        "label": "doodle-current-default-3-pixel",
+        "offered": 0,
+        "inputCalibration": [
+          {
+            "source": 0,
+            "expected": {
+              "x": 1496.75,
+              "y": 170
+            },
+            "actual": {
+              "x": 1496.3214285714284,
+              "y": 170
+            }
+          }
+        ],
+        "errors": [
+          "AssertionError [ERR_ASSERTION]: Native drag must reach the measured target before collecting a trial\n    at file:///D:/SyncTeam/scripts/render-atlas-latency.mjs:707:14\n    at runNextTicks (node:internal/process/task_queues:64:5)\n    at process.processImmediate (node:internal/timers:452:9)\n    at process.callbackTrampoline (node:internal/async_hooks:130:17)"
+        ],
+        "rawPath": ".cache/render-atlas-doodle-current-default-3-pixel/results.json",
+        "note": "The early native-target calibration rejected this attempt before accepting a trial. Final trials use 100% zoom and relative integer-pixel input."
+      },
+      {
+        "label": "doodle-current-optimized-3-pixel",
+        "offered": 0,
+        "inputCalibration": [
+          {
+            "source": 0,
+            "expected": {
+              "x": 1496.75,
+              "y": 170
+            },
+            "actual": {
+              "x": 1496.3214285714284,
+              "y": 170
+            }
+          }
+        ],
+        "errors": [
+          "AssertionError [ERR_ASSERTION]: Native drag must reach the measured target before collecting a trial\n    at file:///D:/SyncTeam/scripts/render-atlas-latency.mjs:707:14"
+        ],
+        "rawPath": ".cache/render-atlas-doodle-current-optimized-3-pixel/results.json",
+        "note": "The early native-target calibration rejected this attempt before accepting a trial. Final trials use 100% zoom and relative integer-pixel input."
+      }
+    ]
+  },
+  "fixturesStopped": true,
+  "listenerCheck": {
+    "ports": [6243, 6543, 6843, 6943, 7443, 7543, 7643],
+    "remaining": []
+  },
+  "limitations": [
+    "Local compiled HTTPS and local MongoDB only; public Render/Atlas P95 is not measured.",
+    "Short trials on one workstation without a CPU quota, network emulation or multi-room load; the regression suites ran separately.",
+    "Fresh-ink input-to-Konva-scene-draw differs from moved-object geometry previews; no physical display scanout is measured.",
+    "Unsent or rejected work is retained locally; it is not accepted after a turn cutoff. Exceptional recovery resets that editor session’s undo history.",
+    "Measured CPU/resource gates and missing observations are retained even when a latency percentile is subsecond."
+  ]
+}

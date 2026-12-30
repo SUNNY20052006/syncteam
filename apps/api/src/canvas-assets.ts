@@ -1,5 +1,5 @@
 import { createHash, randomUUID } from 'node:crypto';
-import { Binary, type Db } from 'mongodb';
+import { Binary, type Db, type ClientSession } from 'mongodb';
 import { access, mkdir, readFile, writeFile, link, unlink } from 'node:fs/promises';
 import { constants } from 'node:fs';
 import { resolve } from 'node:path';
@@ -87,7 +87,7 @@ export function canvasAssets(
         await access(directory, constants.W_OK);
       }
     },
-    async put(boardId: string, input: unknown, requestedId?: string) {
+    async put(boardId: string, input: unknown, requestedId?: string, mongoSession?: ClientSession) {
       if (
         !Buffer.isBuffer(input) ||
         input.length < 33 ||
@@ -119,7 +119,7 @@ export function canvasAssets(
       if (mongoStore) {
         const id = key(boardId, imageId),
           digest = createHash('sha256').update(input).digest('hex');
-        await transaction(db!, async (session) => {
+        const writeImage = async (session?: ClientSession) => {
           const images = db!.collection<any>('canvas_images');
           const existing = await images.findOne(
             { _id: id },
@@ -199,7 +199,9 @@ export function canvasAssets(
             },
             { session },
           );
-        });
+        };
+        if (mongoSession) await writeImage(mongoSession);
+        else await transaction(db!, writeImage);
       } else if (s3) {
         try {
           await s3.send(

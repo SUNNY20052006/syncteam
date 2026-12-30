@@ -25,6 +25,11 @@ test('Render URL supplies the same-origin website without distributed infrastruc
   assert.deepEqual(result.errors, []);
   assert.equal(result.origin, 'https://syncteam-demo.onrender.com');
 });
+test('Render Free rejects a development CPU budget and invalid resource limits', () => {
+  for (const budget of ['0.25', 'NaN', '0', '-1'])
+    assert.ok(checkRenderEnvironment({ ...valid(), SYNC_CPU_BUDGET: budget }).errors.length);
+  assert.deepEqual(checkRenderEnvironment({ ...valid(), SYNC_CPU_BUDGET: '0.08' }).errors, []);
+});
 test('a configured custom HTTPS origin takes precedence over the default Render URL', () => {
   assert.equal(
     checkRenderEnvironment({ ...valid(), WEB_ORIGIN: 'https://canvas.example.org' }).origin,

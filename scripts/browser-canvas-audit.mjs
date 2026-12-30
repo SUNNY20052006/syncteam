@@ -142,7 +142,7 @@ try {
     await expect.poll(() => pixels(rect, '#f5a1d0')).toBeGreaterThan(15000);
     await color('#12abef');
     await page.getByLabel('Stroke color', { exact: true }).fill('#ef1234');
-    await page.getByLabel('Thickness').selectOption('6');
+    await page.getByLabel('Thickness', { exact: true }).fill('6');
     expect((await objects())[0]).toMatchObject({
       fill: '#12abef',
       stroke: '#ef1234',
@@ -294,12 +294,14 @@ try {
         expect((await objects())[0].stroke).toBe('#33aa77');
       }
     });
-  await check('Object eraser removes a shape', async () => {
+  await check('Eraser masks the chosen region without deleting the whole shape', async () => {
     await clear();
     const o = await draw('Rectangle');
-    await button('Object eraser').click();
+    await button('Eraser').click();
     await click(o);
-    expect(await objects()).toHaveLength(0);
+    const erased = await objects();
+    expect(erased).toHaveLength(1);
+    expect(Object.keys(erased[0].erasures ?? {}).length).toBeGreaterThan(0);
   });
   await check('Move, resize, and rotate a shape', async () => {
     await clear();
@@ -363,7 +365,7 @@ try {
     expect((await objects()).map((object) => object.id)).toEqual([first.id, middle.id, top.id]);
   });
   await check('Thickness and opacity', async () => {
-    await page.getByLabel('Thickness').selectOption('8');
+    await page.getByLabel('Thickness', { exact: true }).fill('8');
     await page.getByLabel('Opacity').fill('0.5');
     expect((await objects())[0]).toMatchObject({ strokeWidth: 8, opacity: 0.5 });
   });

@@ -1,0 +1,2301 @@
+{
+  "generatedAt": "2026-12-23T03:41:22.296Z",
+  "deploymentChanged": false,
+  "scope": "Local workstation, compiled compact HTTPS host, certificate-pinned proxy, authenticated MongoDB replica set, three Chromium contexts and 200 objects. No public network, Atlas, Render cgroup or physical display scanout. Host resource figures exclude database/browser/proxy/generator processes.",
+  "timeoutPolicy": "20-second penalty for every unobserved scheduled receiving draw; all sources and both receivers included. Intermediate committed draws can be superseded even when preview exact targets were observed; they remain failed committed observations.",
+  "freeCpuGate": 0.08,
+  "developmentCpuBudget": 0.25,
+  "runs": [
+    {
+      "label": "preview-before",
+      "checkpoint": "earlier investigation",
+      "profilingDiagnostic": false,
+      "evidence": ".cache/render-atlas-preview-before/results.json",
+      "startedAt": "2026-12-22T04:16:53.262Z",
+      "finishedAt": "2026-12-22T04:20:06.133Z",
+      "durationSeconds": 120,
+      "rate": 6,
+      "editors": 3,
+      "objects": 200,
+      "sourceGestures": 720,
+      "receivingObservations": 1440,
+      "configuration": {
+        "DB_COMMAND_METRICS": "1"
+      },
+      "previewDraws": 0,
+      "first": {
+        "samples": 1440,
+        "meanMs": 243.40895860460068,
+        "p50Ms": 243.2890625,
+        "p95Ms": 344.193115234375,
+        "p99Ms": 354.782470703125,
+        "maxMs": 401.793212890625
+      },
+      "exact": {
+        "samples": 1440,
+        "meanMs": 243.40895860460068,
+        "p50Ms": 243.2890625,
+        "p95Ms": 344.193115234375,
+        "p99Ms": 354.782470703125,
+        "maxMs": 401.793212890625
+      },
+      "committed": {
+        "samples": 1440,
+        "meanMs": 243.40895860460068,
+        "p50Ms": 243.2890625,
+        "p95Ms": 344.193115234375,
+        "p99Ms": 354.782470703125,
+        "maxMs": 401.793212890625
+      },
+      "durableAck": null,
+      "firstMissing": 0,
+      "exactMissing": 0,
+      "committedMissing": 0,
+      "perReceiver": [
+        {
+          "receiver": 0,
+          "first": {
+            "samples": 480,
+            "meanMs": 243.5412129720052,
+            "p50Ms": 243.10693359375,
+            "p95Ms": 344.31787109375,
+            "p99Ms": 360.2177734375,
+            "maxMs": 380.017822265625
+          },
+          "exact": {
+            "samples": 480,
+            "meanMs": 243.5412129720052,
+            "p50Ms": 243.10693359375,
+            "p95Ms": 344.31787109375,
+            "p99Ms": 360.2177734375,
+            "maxMs": 380.017822265625
+          },
+          "committed": {
+            "samples": 480,
+            "meanMs": 243.5412129720052,
+            "p50Ms": 243.10693359375,
+            "p95Ms": 344.31787109375,
+            "p99Ms": 360.2177734375,
+            "maxMs": 380.017822265625
+          },
+          "committedMissing": 0
+        },
+        {
+          "receiver": 1,
+          "first": {
+            "samples": 480,
+            "meanMs": 243.2058303833008,
+            "p50Ms": 210.81103515625,
+            "p95Ms": 344.193359375,
+            "p99Ms": 360.89306640625,
+            "maxMs": 401.793212890625
+          },
+          "exact": {
+            "samples": 480,
+            "meanMs": 243.2058303833008,
+            "p50Ms": 210.81103515625,
+            "p95Ms": 344.193359375,
+            "p99Ms": 360.89306640625,
+            "maxMs": 401.793212890625
+          },
+          "committed": {
+            "samples": 480,
+            "meanMs": 243.2058303833008,
+            "p50Ms": 210.81103515625,
+            "p95Ms": 344.193359375,
+            "p99Ms": 360.89306640625,
+            "maxMs": 401.793212890625
+          },
+          "committedMissing": 0
+        },
+        {
+          "receiver": 2,
+          "first": {
+            "samples": 480,
+            "meanMs": 243.4798324584961,
+            "p50Ms": 243.2890625,
+            "p95Ms": 342.88232421875,
+            "p99Ms": 354.782470703125,
+            "maxMs": 399.882080078125
+          },
+          "exact": {
+            "samples": 480,
+            "meanMs": 243.4798324584961,
+            "p50Ms": 243.2890625,
+            "p95Ms": 342.88232421875,
+            "p99Ms": 354.782470703125,
+            "maxMs": 399.882080078125
+          },
+          "committed": {
+            "samples": 480,
+            "meanMs": 243.4798324584961,
+            "p50Ms": 243.2890625,
+            "p95Ms": 342.88232421875,
+            "p99Ms": 354.782470703125,
+            "maxMs": 399.882080078125
+          },
+          "committedMissing": 0
+        }
+      ],
+      "clockUncertaintyMs": 1.6197509765625,
+      "maximumClockDriftMs": 0.658203125,
+      "averageCpuCores": 0.07618134615525905,
+      "peakRssMiB": 155.796875,
+      "databaseDiagnosticUnitsPerSecond": 33.61597962464409,
+      "durableReplayAndRestart": true,
+      "measuredGates": {
+        "firstAndExactUnder200ms": false,
+        "committedComplete": true,
+        "cpuAtMost008": true,
+        "rssUnder300MiB": true,
+        "databaseUnder65": true
+      },
+      "errors": []
+    },
+    {
+      "label": "preview-probe",
+      "checkpoint": "earlier investigation",
+      "profilingDiagnostic": false,
+      "evidence": ".cache/render-atlas-preview-probe/results.json",
+      "startedAt": "2026-12-22T17:09:11.205Z",
+      "finishedAt": "2026-12-22T17:11:20.638Z",
+      "durationSeconds": 60,
+      "rate": 6,
+      "editors": 3,
+      "objects": 200,
+      "sourceGestures": 360,
+      "receivingObservations": 720,
+      "configuration": {
+        "SYNC_PREVIEWS": "1",
+        "DB_COMMAND_METRICS": "1",
+        "SYNC_LATENCY_BATCHING": "0"
+      },
+      "previewDraws": 0,
+      "first": {
+        "samples": 720,
+        "meanMs": 284.5798573811849,
+        "p50Ms": 296.98046875,
+        "p95Ms": 412.119384765625,
+        "p99Ms": 456.253173828125,
+        "maxMs": 479.819580078125
+      },
+      "exact": {
+        "samples": 720,
+        "meanMs": 284.5798573811849,
+        "p50Ms": 296.98046875,
+        "p95Ms": 412.119384765625,
+        "p99Ms": 456.253173828125,
+        "maxMs": 479.819580078125
+      },
+      "committed": {
+        "samples": 720,
+        "meanMs": 284.5798573811849,
+        "p50Ms": 296.98046875,
+        "p95Ms": 412.119384765625,
+        "p99Ms": 456.253173828125,
+        "maxMs": 479.819580078125
+      },
+      "durableAck": {
+        "samples": 360,
+        "meanMs": 278.64193861219616,
+        "p50Ms": 281.300048828125,
+        "p95Ms": 394.5,
+        "p99Ms": 447.2001953125,
+        "maxMs": 486.900146484375
+      },
+      "firstMissing": 0,
+      "exactMissing": 0,
+      "committedMissing": 0,
+      "perReceiver": [
+        {
+          "receiver": 0,
+          "first": {
+            "samples": 240,
+            "meanMs": 281.10431213378905,
+            "p50Ms": 260.280517578125,
+            "p95Ms": 410.92724609375,
+            "p99Ms": 457.08056640625,
+            "maxMs": 474.42724609375
+          },
+          "exact": {
+            "samples": 240,
+            "meanMs": 281.10431213378905,
+            "p50Ms": 260.280517578125,
+            "p95Ms": 410.92724609375,
+            "p99Ms": 457.08056640625,
+            "maxMs": 474.42724609375
+          },
+          "committed": {
+            "samples": 240,
+            "meanMs": 281.10431213378905,
+            "p50Ms": 260.280517578125,
+            "p95Ms": 410.92724609375,
+            "p99Ms": 457.08056640625,
+            "maxMs": 474.42724609375
+          },
+          "committedMissing": 0
+        },
+        {
+          "receiver": 1,
+          "first": {
+            "samples": 240,
+            "meanMs": 287.2003926595052,
+            "p50Ms": 298.672607421875,
+            "p95Ms": 421.753173828125,
+            "p99Ms": 458.153076171875,
+            "maxMs": 478.07275390625
+          },
+          "exact": {
+            "samples": 240,
+            "meanMs": 287.2003926595052,
+            "p50Ms": 298.672607421875,
+            "p95Ms": 421.753173828125,
+            "p99Ms": 458.153076171875,
+            "maxMs": 478.07275390625
+          },
+          "committed": {
+            "samples": 240,
+            "meanMs": 287.2003926595052,
+            "p50Ms": 298.672607421875,
+            "p95Ms": 421.753173828125,
+            "p99Ms": 458.153076171875,
+            "maxMs": 478.07275390625
+          },
+          "committedMissing": 0
+        },
+        {
+          "receiver": 2,
+          "first": {
+            "samples": 240,
+            "meanMs": 285.4348673502604,
+            "p50Ms": 294.719482421875,
+            "p95Ms": 411.419677734375,
+            "p99Ms": 444.419677734375,
+            "maxMs": 479.819580078125
+          },
+          "exact": {
+            "samples": 240,
+            "meanMs": 285.4348673502604,
+            "p50Ms": 294.719482421875,
+            "p95Ms": 411.419677734375,
+            "p99Ms": 444.419677734375,
+            "maxMs": 479.819580078125
+          },
+          "committed": {
+            "samples": 240,
+            "meanMs": 285.4348673502604,
+            "p50Ms": 294.719482421875,
+            "p95Ms": 411.419677734375,
+            "p99Ms": 444.419677734375,
+            "maxMs": 479.819580078125
+          },
+          "committedMissing": 0
+        }
+      ],
+      "clockUncertaintyMs": 0.87939453125,
+      "maximumClockDriftMs": 0.217529296875,
+      "averageCpuCores": 0.11804443368065448,
+      "peakRssMiB": 140.1640625,
+      "databaseDiagnosticUnitsPerSecond": 35.41006650359694,
+      "durableReplayAndRestart": true,
+      "measuredGates": {
+        "firstAndExactUnder200ms": false,
+        "committedComplete": true,
+        "cpuAtMost008": false,
+        "rssUnder300MiB": true,
+        "databaseUnder65": true
+      },
+      "errors": []
+    },
+    {
+      "label": "preview-profile",
+      "checkpoint": "earlier investigation",
+      "profilingDiagnostic": true,
+      "evidence": ".cache/render-atlas-preview-profile/results.json",
+      "startedAt": "2026-12-22T17:15:12.445Z",
+      "finishedAt": "2026-12-22T17:16:26.992Z",
+      "durationSeconds": 12,
+      "rate": 6,
+      "editors": 3,
+      "objects": 200,
+      "sourceGestures": 72,
+      "receivingObservations": 144,
+      "configuration": {
+        "SYNC_PREVIEWS": "1",
+        "DB_COMMAND_METRICS": "1",
+        "SYNC_LATENCY_BATCHING": "0"
+      },
+      "previewDraws": 0,
+      "first": {
+        "samples": 144,
+        "meanMs": 272.8916541205512,
+        "p50Ms": 281.29052734375,
+        "p95Ms": 400.70947265625,
+        "p99Ms": 420.954833984375,
+        "maxMs": 436.0546875
+      },
+      "exact": {
+        "samples": 144,
+        "meanMs": 272.8916541205512,
+        "p50Ms": 281.29052734375,
+        "p95Ms": 400.70947265625,
+        "p99Ms": 420.954833984375,
+        "maxMs": 436.0546875
+      },
+      "committed": {
+        "samples": 144,
+        "meanMs": 272.8916541205512,
+        "p50Ms": 281.29052734375,
+        "p95Ms": 400.70947265625,
+        "p99Ms": 420.954833984375,
+        "maxMs": 436.0546875
+      },
+      "durableAck": {
+        "samples": 72,
+        "meanMs": 268.94998847113715,
+        "p50Ms": 254.400146484375,
+        "p95Ms": 380.300048828125,
+        "p99Ms": 411.199951171875,
+        "maxMs": 411.199951171875
+      },
+      "firstMissing": 0,
+      "exactMissing": 0,
+      "committedMissing": 0,
+      "perReceiver": [
+        {
+          "receiver": 0,
+          "first": {
+            "samples": 48,
+            "meanMs": 270.86957295735675,
+            "p50Ms": 247.335693359375,
+            "p95Ms": 378.135498046875,
+            "p99Ms": 414.53564453125,
+            "maxMs": 414.53564453125
+          },
+          "exact": {
+            "samples": 48,
+            "meanMs": 270.86957295735675,
+            "p50Ms": 247.335693359375,
+            "p95Ms": 378.135498046875,
+            "p99Ms": 414.53564453125,
+            "maxMs": 414.53564453125
+          },
+          "committed": {
+            "samples": 48,
+            "meanMs": 270.86957295735675,
+            "p50Ms": 247.335693359375,
+            "p95Ms": 378.135498046875,
+            "p99Ms": 414.53564453125,
+            "maxMs": 414.53564453125
+          },
+          "committedMissing": 0
+        },
+        {
+          "receiver": 1,
+          "first": {
+            "samples": 48,
+            "meanMs": 271.1056416829427,
+            "p50Ms": 260.46435546875,
+            "p95Ms": 401.064208984375,
+            "p99Ms": 417.409423828125,
+            "maxMs": 417.409423828125
+          },
+          "exact": {
+            "samples": 48,
+            "meanMs": 271.1056416829427,
+            "p50Ms": 260.46435546875,
+            "p95Ms": 401.064208984375,
+            "p99Ms": 417.409423828125,
+            "maxMs": 417.409423828125
+          },
+          "committed": {
+            "samples": 48,
+            "meanMs": 271.1056416829427,
+            "p50Ms": 260.46435546875,
+            "p95Ms": 401.064208984375,
+            "p99Ms": 417.409423828125,
+            "maxMs": 417.409423828125
+          },
+          "committedMissing": 0
+        },
+        {
+          "receiver": 2,
+          "first": {
+            "samples": 48,
+            "meanMs": 276.6997477213542,
+            "p50Ms": 281.29052734375,
+            "p95Ms": 413.854736328125,
+            "p99Ms": 436.0546875,
+            "maxMs": 436.0546875
+          },
+          "exact": {
+            "samples": 48,
+            "meanMs": 276.6997477213542,
+            "p50Ms": 281.29052734375,
+            "p95Ms": 413.854736328125,
+            "p99Ms": 436.0546875,
+            "maxMs": 436.0546875
+          },
+          "committed": {
+            "samples": 48,
+            "meanMs": 276.6997477213542,
+            "p50Ms": 281.29052734375,
+            "p95Ms": 413.854736328125,
+            "p99Ms": 436.0546875,
+            "maxMs": 436.0546875
+          },
+          "committedMissing": 0
+        }
+      ],
+      "clockUncertaintyMs": 1.003662109375,
+      "maximumClockDriftMs": 0.207275390625,
+      "averageCpuCores": 0.19523803757606742,
+      "peakRssMiB": 134.5,
+      "databaseDiagnosticUnitsPerSecond": 33.91136874369634,
+      "durableReplayAndRestart": true,
+      "measuredGates": {
+        "firstAndExactUnder200ms": false,
+        "committedComplete": true,
+        "cpuAtMost008": false,
+        "rssUnder300MiB": true,
+        "databaseUnder65": true
+      },
+      "errors": []
+    },
+    {
+      "label": "preview-fast-smoke",
+      "checkpoint": "earlier investigation",
+      "profilingDiagnostic": false,
+      "evidence": ".cache/render-atlas-preview-fast-smoke/results.json",
+      "startedAt": "2026-12-22T17:29:40.155Z",
+      "finishedAt": "2026-12-22T17:31:28.529Z",
+      "durationSeconds": 30,
+      "warmupMs": 30000,
+      "rate": 6,
+      "editors": 3,
+      "objects": 200,
+      "sourceGestures": 180,
+      "receivingObservations": 360,
+      "configuration": {
+        "SYNC_PREVIEWS": "1",
+        "SYNC_PREVIEW_AUTH_CACHE": "1",
+        "DB_COMMAND_METRICS": "1",
+        "SYNC_LATENCY_BATCHING": "1"
+      },
+      "previewDraws": 54,
+      "first": {
+        "samples": 360,
+        "meanMs": 212.68333401150173,
+        "p50Ms": 220.0810546875,
+        "p95Ms": 434.4189453125,
+        "p99Ms": 485.100830078125,
+        "maxMs": 520.28076171875
+      },
+      "exact": {
+        "samples": 360,
+        "meanMs": 212.6861104329427,
+        "p50Ms": 220.0810546875,
+        "p95Ms": 434.4189453125,
+        "p99Ms": 485.100830078125,
+        "maxMs": 520.28076171875
+      },
+      "committed": {
+        "samples": 360,
+        "meanMs": 240.8263936360677,
+        "p50Ms": 237.180908203125,
+        "p95Ms": 434.4189453125,
+        "p99Ms": 485.100830078125,
+        "maxMs": 520.28076171875
+      },
+      "durableAck": {
+        "samples": 180,
+        "meanMs": 234.27610405815972,
+        "p50Ms": 228.800048828125,
+        "p95Ms": 425.099853515625,
+        "p99Ms": 464.699951171875,
+        "maxMs": 476.599853515625
+      },
+      "firstMissing": 0,
+      "exactMissing": 0,
+      "committedMissing": 0,
+      "perReceiver": [
+        {
+          "receiver": 0,
+          "first": {
+            "samples": 120,
+            "meanMs": 210.9471415201823,
+            "p50Ms": 219.8818359375,
+            "p95Ms": 414.581787109375,
+            "p99Ms": 511.600830078125,
+            "maxMs": 512.400634765625
+          },
+          "exact": {
+            "samples": 120,
+            "meanMs": 210.94964192708332,
+            "p50Ms": 219.8818359375,
+            "p95Ms": 414.581787109375,
+            "p99Ms": 511.600830078125,
+            "maxMs": 512.400634765625
+          },
+          "committed": {
+            "samples": 120,
+            "meanMs": 237.6463134765625,
+            "p50Ms": 237.0009765625,
+            "p95Ms": 414.581787109375,
+            "p99Ms": 511.600830078125,
+            "maxMs": 512.400634765625
+          },
+          "committedMissing": 0
+        },
+        {
+          "receiver": 1,
+          "first": {
+            "samples": 120,
+            "meanMs": 217.4400614420573,
+            "p50Ms": 220.281005859375,
+            "p95Ms": 436.29931640625,
+            "p99Ms": 474.799072265625,
+            "maxMs": 520.28076171875
+          },
+          "exact": {
+            "samples": 120,
+            "meanMs": 217.44505615234374,
+            "p50Ms": 220.281005859375,
+            "p95Ms": 436.29931640625,
+            "p99Ms": 474.799072265625,
+            "maxMs": 520.28076171875
+          },
+          "committed": {
+            "samples": 120,
+            "meanMs": 246.76755981445314,
+            "p50Ms": 238.69921875,
+            "p95Ms": 436.29931640625,
+            "p99Ms": 474.799072265625,
+            "maxMs": 520.28076171875
+          },
+          "committedMissing": 0
+        },
+        {
+          "receiver": 2,
+          "first": {
+            "samples": 120,
+            "meanMs": 209.6627990722656,
+            "p50Ms": 214.418212890625,
+            "p95Ms": 434.918212890625,
+            "p99Ms": 470.418212890625,
+            "maxMs": 475.218017578125
+          },
+          "exact": {
+            "samples": 120,
+            "meanMs": 209.66363321940105,
+            "p50Ms": 214.418212890625,
+            "p95Ms": 434.918212890625,
+            "p99Ms": 470.418212890625,
+            "maxMs": 475.218017578125
+          },
+          "committed": {
+            "samples": 120,
+            "meanMs": 238.0653076171875,
+            "p50Ms": 231.418212890625,
+            "p95Ms": 434.918212890625,
+            "p99Ms": 470.418212890625,
+            "maxMs": 475.218017578125
+          },
+          "committedMissing": 0
+        }
+      ],
+      "clockUncertaintyMs": 0.827392578125,
+      "maximumClockDriftMs": 0.321533203125,
+      "averageCpuCores": 0.14835232103563292,
+      "peakRssMiB": 139.48828125,
+      "databaseDiagnosticUnitsPerSecond": 45.030353032946515,
+      "durableReplayAndRestart": true,
+      "measuredGates": {
+        "firstAndExactUnder200ms": false,
+        "committedComplete": true,
+        "cpuAtMost008": false,
+        "rssUnder300MiB": true,
+        "databaseUnder65": true
+      },
+      "errors": []
+    },
+    {
+      "label": "preview-free-backoff",
+      "checkpoint": "earlier investigation",
+      "profilingDiagnostic": false,
+      "evidence": ".cache/render-atlas-preview-free-backoff/results.json",
+      "startedAt": "2026-12-22T17:48:57.850Z",
+      "finishedAt": "2026-12-22T17:52:18.568Z",
+      "durationSeconds": 120,
+      "warmupMs": 30000,
+      "rate": 6,
+      "editors": 3,
+      "objects": 200,
+      "sourceGestures": 720,
+      "receivingObservations": 1440,
+      "configuration": {
+        "SYNC_PREVIEWS": "1",
+        "SYNC_PREVIEW_AUTH_CACHE": "1",
+        "DB_COMMAND_METRICS": "1",
+        "SYNC_LATENCY_BATCHING": "1"
+      },
+      "previewDraws": 320,
+      "first": {
+        "samples": 1440,
+        "meanMs": 218.3320119222005,
+        "p50Ms": 202.89599609375,
+        "p95Ms": 403.2041015625,
+        "p99Ms": 443.87060546875,
+        "maxMs": 484.7333984375
+      },
+      "exact": {
+        "samples": 1440,
+        "meanMs": 218.33388637966578,
+        "p50Ms": 202.89599609375,
+        "p95Ms": 403.2041015625,
+        "p99Ms": 443.87060546875,
+        "maxMs": 484.7333984375
+      },
+      "committed": {
+        "samples": 1440,
+        "meanMs": 261.58596971299914,
+        "p50Ms": 257.39599609375,
+        "p95Ms": 403.404052734375,
+        "p99Ms": 443.87060546875,
+        "maxMs": 484.7333984375
+      },
+      "durableAck": {
+        "samples": 720,
+        "meanMs": 248.1459737141927,
+        "p50Ms": 236,
+        "p95Ms": 383,
+        "p99Ms": 405,
+        "maxMs": 460.39990234375
+      },
+      "firstMissing": 0,
+      "exactMissing": 0,
+      "committedMissing": 0,
+      "perReceiver": [
+        {
+          "receiver": 0,
+          "first": {
+            "samples": 480,
+            "meanMs": 218.38782196044923,
+            "p50Ms": 200.266845703125,
+            "p95Ms": 402.36669921875,
+            "p99Ms": 435.670654296875,
+            "maxMs": 445.470703125
+          },
+          "exact": {
+            "samples": 480,
+            "meanMs": 218.38907216389973,
+            "p50Ms": 200.266845703125,
+            "p95Ms": 402.36669921875,
+            "p99Ms": 435.670654296875,
+            "maxMs": 445.470703125
+          },
+          "committed": {
+            "samples": 480,
+            "meanMs": 261.2532384236654,
+            "p50Ms": 255.966796875,
+            "p95Ms": 402.36669921875,
+            "p99Ms": 435.670654296875,
+            "maxMs": 445.470703125
+          },
+          "committedMissing": 0
+        },
+        {
+          "receiver": 1,
+          "first": {
+            "samples": 480,
+            "meanMs": 218.62669932047527,
+            "p50Ms": 205.39599609375,
+            "p95Ms": 407.2294921875,
+            "p99Ms": 448.99609375,
+            "maxMs": 481.095947265625
+          },
+          "exact": {
+            "samples": 480,
+            "meanMs": 218.628781636556,
+            "p50Ms": 205.39599609375,
+            "p95Ms": 407.2294921875,
+            "p99Ms": 448.99609375,
+            "maxMs": 481.095947265625
+          },
+          "committed": {
+            "samples": 480,
+            "meanMs": 263.09002990722655,
+            "p50Ms": 255.82958984375,
+            "p95Ms": 407.696044921875,
+            "p99Ms": 448.99609375,
+            "maxMs": 481.095947265625
+          },
+          "committedMissing": 0
+        },
+        {
+          "receiver": 2,
+          "first": {
+            "samples": 480,
+            "meanMs": 217.98151448567708,
+            "p50Ms": 201.50390625,
+            "p95Ms": 397.63330078125,
+            "p99Ms": 457.7333984375,
+            "maxMs": 484.7333984375
+          },
+          "exact": {
+            "samples": 480,
+            "meanMs": 217.98380533854166,
+            "p50Ms": 201.50390625,
+            "p95Ms": 397.63330078125,
+            "p99Ms": 457.7333984375,
+            "maxMs": 484.7333984375
+          },
+          "committed": {
+            "samples": 480,
+            "meanMs": 260.41464080810545,
+            "p50Ms": 260.404052734375,
+            "p95Ms": 397.63330078125,
+            "p99Ms": 457.7333984375,
+            "maxMs": 484.7333984375
+          },
+          "committedMissing": 0
+        }
+      ],
+      "clockUncertaintyMs": 1.65771484375,
+      "maximumClockDriftMs": 0.372314453125,
+      "averageCpuCores": 0.12302204584028203,
+      "peakRssMiB": 156.13671875,
+      "databaseDiagnosticUnitsPerSecond": 38.65534733453286,
+      "durableReplayAndRestart": true,
+      "measuredGates": {
+        "firstAndExactUnder200ms": false,
+        "committedComplete": true,
+        "cpuAtMost008": false,
+        "rssUnder300MiB": true,
+        "databaseUnder65": true
+      },
+      "errors": []
+    },
+    {
+      "label": "preview-dev-fast",
+      "checkpoint": "earlier investigation",
+      "profilingDiagnostic": false,
+      "evidence": ".cache/render-atlas-preview-dev-fast/results.json",
+      "startedAt": "2026-12-22T17:52:33.857Z",
+      "finishedAt": "2026-12-22T17:55:54.770Z",
+      "durationSeconds": 120,
+      "warmupMs": 30000,
+      "rate": 6,
+      "editors": 3,
+      "objects": 200,
+      "sourceGestures": 720,
+      "receivingObservations": 1440,
+      "configuration": {
+        "SYNC_PREVIEWS": "1",
+        "SYNC_PREVIEW_AUTH_CACHE": "1",
+        "DB_COMMAND_METRICS": "1",
+        "SYNC_LATENCY_BATCHING": "1",
+        "SYNC_CPU_BUDGET": "0.25"
+      },
+      "previewDraws": 1439,
+      "first": {
+        "samples": 1440,
+        "meanMs": 66.51194068060981,
+        "p50Ms": 49.266845703125,
+        "p95Ms": 160.009521484375,
+        "p99Ms": 205.742919921875,
+        "maxMs": 321.3427734375
+      },
+      "exact": {
+        "samples": 1440,
+        "meanMs": 66.82548133002388,
+        "p50Ms": 49.44287109375,
+        "p95Ms": 160.109619140625,
+        "p99Ms": 206.709716796875,
+        "maxMs": 321.3427734375
+      },
+      "committed": {
+        "samples": 1440,
+        "meanMs": 468.92044135199654,
+        "p50Ms": 304.95703125,
+        "p95Ms": 561.257080078125,
+        "p99Ms": 720.13330078125,
+        "maxMs": 20000
+      },
+      "durableAck": {
+        "samples": 720,
+        "meanMs": 289.3570793999566,
+        "p50Ms": 278.39990234375,
+        "p95Ms": 495.900146484375,
+        "p99Ms": 594.39990234375,
+        "maxMs": 732.699951171875
+      },
+      "firstMissing": 0,
+      "exactMissing": 0,
+      "committedMissing": 11,
+      "perReceiver": [
+        {
+          "receiver": 0,
+          "first": {
+            "samples": 480,
+            "meanMs": 68.46935780843098,
+            "p50Ms": 49.54296875,
+            "p95Ms": 160.3427734375,
+            "p99Ms": 218.14306640625,
+            "maxMs": 321.3427734375
+          },
+          "exact": {
+            "samples": 480,
+            "meanMs": 68.79435628255209,
+            "p50Ms": 50.44287109375,
+            "p95Ms": 160.3427734375,
+            "p99Ms": 218.14306640625,
+            "maxMs": 321.3427734375
+          },
+          "committed": {
+            "samples": 480,
+            "meanMs": 477.7978266398112,
+            "p50Ms": 299.933349609375,
+            "p95Ms": 544.843017578125,
+            "p99Ms": 720.13330078125,
+            "maxMs": 20000
+          },
+          "committedMissing": 4
+        },
+        {
+          "receiver": 1,
+          "first": {
+            "samples": 480,
+            "meanMs": 66.77586161295572,
+            "p50Ms": 49.009521484375,
+            "p95Ms": 160.009521484375,
+            "p99Ms": 201.909423828125,
+            "maxMs": 243.40966796875
+          },
+          "exact": {
+            "samples": 480,
+            "meanMs": 67.11503143310547,
+            "p50Ms": 49.109619140625,
+            "p95Ms": 160.109619140625,
+            "p99Ms": 203.209716796875,
+            "maxMs": 243.40966796875
+          },
+          "committed": {
+            "samples": 480,
+            "meanMs": 406.77778981526694,
+            "p50Ms": 309.86669921875,
+            "p95Ms": 579.966796875,
+            "p99Ms": 692.166748046875,
+            "maxMs": 20000
+          },
+          "committedMissing": 2
+        },
+        {
+          "receiver": 2,
+          "first": {
+            "samples": 480,
+            "meanMs": 64.29060262044271,
+            "p50Ms": 48.6904296875,
+            "p95Ms": 158.09033203125,
+            "p99Ms": 216.1904296875,
+            "maxMs": 232.45703125
+          },
+          "exact": {
+            "samples": 480,
+            "meanMs": 64.56705627441406,
+            "p50Ms": 49.09033203125,
+            "p95Ms": 158.09033203125,
+            "p99Ms": 216.1904296875,
+            "maxMs": 232.45703125
+          },
+          "committed": {
+            "samples": 480,
+            "meanMs": 522.1857076009114,
+            "p50Ms": 304.6904296875,
+            "p95Ms": 552.490478515625,
+            "p99Ms": 20000,
+            "maxMs": 20000
+          },
+          "committedMissing": 5
+        }
+      ],
+      "clockUncertaintyMs": 1.792724609375,
+      "maximumClockDriftMs": 0.40869140625,
+      "averageCpuCores": 0.21575196653242076,
+      "peakRssMiB": 155.8515625,
+      "databaseDiagnosticUnitsPerSecond": 49.32836377454676,
+      "durableReplayAndRestart": true,
+      "measuredGates": {
+        "firstAndExactUnder200ms": true,
+        "committedComplete": false,
+        "cpuAtMost008": false,
+        "rssUnder300MiB": true,
+        "databaseUnder65": true
+      },
+      "errors": [
+        "AssertionError [ERR_ASSERTION]: A scheduled input was not drawn in a receiving browser"
+      ]
+    },
+    {
+      "label": "preview-final-baseline",
+      "checkpoint": "before final frontend reconciliation fix",
+      "profilingDiagnostic": false,
+      "evidence": ".cache/render-atlas-preview-final-baseline/results.json",
+      "startedAt": "2026-12-23T03:06:07.001Z",
+      "finishedAt": "2026-12-23T03:10:08.264Z",
+      "durationSeconds": 120,
+      "warmupMs": 30000,
+      "rate": 6,
+      "editors": 3,
+      "objects": 200,
+      "sourceGestures": 720,
+      "receivingObservations": 1440,
+      "configuration": {
+        "SYNC_ADAPTIVE_BATCHING": "0",
+        "SYNC_BATCH_DELAY_MS": "250",
+        "SYNC_LATENCY_BATCHING": "0",
+        "SYNC_CPU_BUDGET": "0.25",
+        "SYNC_PREVIEW_AUTH_CACHE": "0",
+        "DB_COMMAND_METRICS": "1",
+        "SYNC_PREVIEWS": "0"
+      },
+      "previewDraws": 0,
+      "first": {
+        "samples": 1440,
+        "meanMs": 257.510767449273,
+        "p50Ms": 270.99169921875,
+        "p95Ms": 362.701904296875,
+        "p99Ms": 386.193603515625,
+        "maxMs": 436.798095703125
+      },
+      "exact": {
+        "samples": 1440,
+        "meanMs": 257.510767449273,
+        "p50Ms": 270.99169921875,
+        "p95Ms": 362.701904296875,
+        "p99Ms": 386.193603515625,
+        "maxMs": 436.798095703125
+      },
+      "committed": {
+        "samples": 1440,
+        "meanMs": 257.510767449273,
+        "p50Ms": 270.99169921875,
+        "p95Ms": 362.701904296875,
+        "p99Ms": 386.193603515625,
+        "maxMs": 436.798095703125
+      },
+      "durableAck": null,
+      "firstMissing": 0,
+      "exactMissing": 0,
+      "committedMissing": 0,
+      "perReceiver": [
+        {
+          "receiver": 0,
+          "first": {
+            "samples": 480,
+            "meanMs": 257.5787414550781,
+            "p50Ms": 244.50634765625,
+            "p95Ms": 363.708251953125,
+            "p99Ms": 395.808349609375,
+            "maxMs": 403.6083984375
+          },
+          "exact": {
+            "samples": 480,
+            "meanMs": 257.5787414550781,
+            "p50Ms": 244.50634765625,
+            "p95Ms": 363.708251953125,
+            "p99Ms": 395.808349609375,
+            "maxMs": 403.6083984375
+          },
+          "committed": {
+            "samples": 480,
+            "meanMs": 257.5787414550781,
+            "p50Ms": 244.50634765625,
+            "p95Ms": 363.708251953125,
+            "p99Ms": 395.808349609375,
+            "maxMs": 403.6083984375
+          },
+          "committedMissing": 0
+        },
+        {
+          "receiver": 1,
+          "first": {
+            "samples": 480,
+            "meanMs": 257.38794860839846,
+            "p50Ms": 297.89794921875,
+            "p95Ms": 360.89794921875,
+            "p99Ms": 382.097900390625,
+            "maxMs": 436.798095703125
+          },
+          "exact": {
+            "samples": 480,
+            "meanMs": 257.38794860839846,
+            "p50Ms": 297.89794921875,
+            "p95Ms": 360.89794921875,
+            "p99Ms": 382.097900390625,
+            "maxMs": 436.798095703125
+          },
+          "committed": {
+            "samples": 480,
+            "meanMs": 257.38794860839846,
+            "p50Ms": 297.89794921875,
+            "p95Ms": 360.89794921875,
+            "p99Ms": 382.097900390625,
+            "maxMs": 436.798095703125
+          },
+          "committedMissing": 0
+        },
+        {
+          "receiver": 2,
+          "first": {
+            "samples": 480,
+            "meanMs": 257.5656122843424,
+            "p50Ms": 262.302001953125,
+            "p95Ms": 362.701904296875,
+            "p99Ms": 389.7021484375,
+            "maxMs": 414.09375
+          },
+          "exact": {
+            "samples": 480,
+            "meanMs": 257.5656122843424,
+            "p50Ms": 262.302001953125,
+            "p95Ms": 362.701904296875,
+            "p99Ms": 389.7021484375,
+            "maxMs": 414.09375
+          },
+          "committed": {
+            "samples": 480,
+            "meanMs": 257.5656122843424,
+            "p50Ms": 262.302001953125,
+            "p95Ms": 362.701904296875,
+            "p99Ms": 389.7021484375,
+            "maxMs": 414.09375
+          },
+          "committedMissing": 0
+        }
+      ],
+      "clockUncertaintyMs": 0.9593505859375,
+      "maximumClockDriftMs": 0.214111328125,
+      "averageCpuCores": 0.09899020773008878,
+      "peakRssMiB": 161.953125,
+      "databaseDiagnosticUnitsPerSecond": 33.56047712692735,
+      "durableReplayAndRestart": true,
+      "measuredGates": {
+        "firstAndExactUnder200ms": false,
+        "committedComplete": true,
+        "cpuAtMost008": false,
+        "rssUnder300MiB": true,
+        "databaseUnder65": true
+      },
+      "errors": []
+    },
+    {
+      "label": "preview-final-dev",
+      "checkpoint": "before final frontend reconciliation fix",
+      "profilingDiagnostic": false,
+      "evidence": ".cache/render-atlas-preview-final-dev/results.json",
+      "startedAt": "2026-12-23T03:10:25.026Z",
+      "finishedAt": "2026-12-23T03:13:42.796Z",
+      "durationSeconds": 120,
+      "warmupMs": 30000,
+      "rate": 6,
+      "editors": 3,
+      "objects": 200,
+      "sourceGestures": 720,
+      "receivingObservations": 1440,
+      "configuration": {
+        "SYNC_ADAPTIVE_BATCHING": "0",
+        "SYNC_BATCH_DELAY_MS": "250",
+        "SYNC_LATENCY_BATCHING": "1",
+        "SYNC_CPU_BUDGET": "0.25",
+        "SYNC_PREVIEW_AUTH_CACHE": "1",
+        "DB_COMMAND_METRICS": "1",
+        "SYNC_PREVIEWS": "1"
+      },
+      "previewDraws": 1440,
+      "first": {
+        "samples": 1440,
+        "meanMs": 25.74583468967014,
+        "p50Ms": 24.497314453125,
+        "p95Ms": 36.59716796875,
+        "p99Ms": 49.658935546875,
+        "maxMs": 70.697021484375
+      },
+      "exact": {
+        "samples": 1440,
+        "meanMs": 26.082223849826388,
+        "p50Ms": 24.761962890625,
+        "p95Ms": 37.438232421875,
+        "p99Ms": 51.458984375,
+        "maxMs": 70.797119140625
+      },
+      "committed": {
+        "samples": 1440,
+        "meanMs": 770.8047895643447,
+        "p50Ms": 107.06201171875,
+        "p95Ms": 510.859130859375,
+        "p99Ms": 20000,
+        "maxMs": 20000
+      },
+      "durableAck": {
+        "samples": 720,
+        "meanMs": 103.21500278049045,
+        "p50Ms": 94.5,
+        "p95Ms": 157.5,
+        "p99Ms": 197,
+        "maxMs": 225.60009765625
+      },
+      "firstMissing": 0,
+      "exactMissing": 0,
+      "committedMissing": 47,
+      "perReceiver": [
+        {
+          "receiver": 0,
+          "first": {
+            "samples": 480,
+            "meanMs": 25.82386016845703,
+            "p50Ms": 24.102783203125,
+            "p95Ms": 37.0029296875,
+            "p99Ms": 52.403076171875,
+            "maxMs": 57.90283203125
+          },
+          "exact": {
+            "samples": 480,
+            "meanMs": 26.143025716145832,
+            "p50Ms": 24.5029296875,
+            "p95Ms": 37.502685546875,
+            "p99Ms": 52.4619140625,
+            "maxMs": 59.86181640625
+          },
+          "committed": {
+            "samples": 480,
+            "meanMs": 699.6950037638346,
+            "p50Ms": 107.06201171875,
+            "p95Ms": 280.4619140625,
+            "p99Ms": 20000,
+            "maxMs": 20000
+          },
+          "committedMissing": 14
+        },
+        {
+          "receiver": 1,
+          "first": {
+            "samples": 480,
+            "meanMs": 25.982236735026042,
+            "p50Ms": 24.697021484375,
+            "p95Ms": 37.459228515625,
+            "p99Ms": 49.658935546875,
+            "maxMs": 70.697021484375
+          },
+          "exact": {
+            "samples": 480,
+            "meanMs": 26.35994669596354,
+            "p50Ms": 25.1591796875,
+            "p95Ms": 40.297119140625,
+            "p99Ms": 51.458984375,
+            "maxMs": 70.797119140625
+          },
+          "committed": {
+            "samples": 480,
+            "meanMs": 869.0198104858398,
+            "p50Ms": 109.39697265625,
+            "p95Ms": 522.197021484375,
+            "p99Ms": 20000,
+            "maxMs": 20000
+          },
+          "committedMissing": 18
+        },
+        {
+          "receiver": 2,
+          "first": {
+            "samples": 480,
+            "meanMs": 25.431407165527343,
+            "p50Ms": 24.441162109375,
+            "p95Ms": 35.64111328125,
+            "p99Ms": 51.041015625,
+            "maxMs": 64.13818359375
+          },
+          "exact": {
+            "samples": 480,
+            "meanMs": 25.74369913736979,
+            "p50Ms": 24.838134765625,
+            "p95Ms": 36.041015625,
+            "p99Ms": 51.14111328125,
+            "maxMs": 64.13818359375
+          },
+          "committed": {
+            "samples": 480,
+            "meanMs": 743.6995544433594,
+            "p50Ms": 104.3408203125,
+            "p95Ms": 512.94091796875,
+            "p99Ms": 20000,
+            "maxMs": 20000
+          },
+          "committedMissing": 15
+        }
+      ],
+      "clockUncertaintyMs": 0.60498046875,
+      "maximumClockDriftMs": 0.069580078125,
+      "averageCpuCores": 0.1455691635833612,
+      "peakRssMiB": 163.234375,
+      "databaseDiagnosticUnitsPerSecond": 63.579558016902205,
+      "durableReplayAndRestart": true,
+      "measuredGates": {
+        "firstAndExactUnder200ms": true,
+        "committedComplete": false,
+        "cpuAtMost008": false,
+        "rssUnder300MiB": true,
+        "databaseUnder65": true
+      },
+      "errors": [
+        "AssertionError [ERR_ASSERTION]: A scheduled input was not drawn in a receiving browser"
+      ]
+    },
+    {
+      "label": "preview-final-free-light",
+      "checkpoint": "before final frontend reconciliation fix",
+      "profilingDiagnostic": false,
+      "evidence": ".cache/render-atlas-preview-final-free-light/results.json",
+      "startedAt": "2026-12-23T03:13:45.262Z",
+      "finishedAt": "2026-12-23T03:17:41.087Z",
+      "durationSeconds": 120,
+      "warmupMs": 30000,
+      "rate": 1,
+      "editors": 3,
+      "objects": 200,
+      "sourceGestures": 120,
+      "receivingObservations": 240,
+      "configuration": {
+        "SYNC_ADAPTIVE_BATCHING": "0",
+        "SYNC_BATCH_DELAY_MS": "250",
+        "SYNC_LATENCY_BATCHING": "1",
+        "SYNC_CPU_BUDGET": "0.08",
+        "SYNC_PREVIEW_AUTH_CACHE": "1",
+        "DB_COMMAND_METRICS": "1",
+        "SYNC_PREVIEWS": "1"
+      },
+      "previewDraws": 240,
+      "first": {
+        "samples": 240,
+        "meanMs": 21.651249186197916,
+        "p50Ms": 21.328857421875,
+        "p95Ms": 30.316162109375,
+        "p99Ms": 33.255126953125,
+        "maxMs": 36.384033203125
+      },
+      "exact": {
+        "samples": 240,
+        "meanMs": 21.663331095377604,
+        "p50Ms": 21.328857421875,
+        "p95Ms": 30.316162109375,
+        "p99Ms": 33.255126953125,
+        "maxMs": 36.384033203125
+      },
+      "committed": {
+        "samples": 240,
+        "meanMs": 551.0662465413411,
+        "p50Ms": 179.484130859375,
+        "p95Ms": 1576.3447265625,
+        "p99Ms": 1582.02880859375,
+        "maxMs": 1586.216064453125
+      },
+      "durableAck": {
+        "samples": 120,
+        "meanMs": 123.15167236328125,
+        "p50Ms": 99.89990234375,
+        "p95Ms": 189.699951171875,
+        "p99Ms": 196.5,
+        "maxMs": 261.199951171875
+      },
+      "firstMissing": 0,
+      "exactMissing": 0,
+      "committedMissing": 0,
+      "perReceiver": [
+        {
+          "receiver": 0,
+          "first": {
+            "samples": 80,
+            "meanMs": 21.7576904296875,
+            "p50Ms": 21.62890625,
+            "p95Ms": 29.18408203125,
+            "p99Ms": 36.384033203125,
+            "maxMs": 36.384033203125
+          },
+          "exact": {
+            "samples": 80,
+            "meanMs": 21.763937377929686,
+            "p50Ms": 21.62890625,
+            "p95Ms": 29.18408203125,
+            "p99Ms": 36.384033203125,
+            "maxMs": 36.384033203125
+          },
+          "committed": {
+            "samples": 80,
+            "meanMs": 507.3014312744141,
+            "p50Ms": 167.12890625,
+            "p95Ms": 1570.68408203125,
+            "p99Ms": 1582.02880859375,
+            "maxMs": 1582.02880859375
+          },
+          "committedMissing": 0
+        },
+        {
+          "receiver": 1,
+          "first": {
+            "samples": 80,
+            "meanMs": 21.431729125976563,
+            "p50Ms": 20.916015625,
+            "p95Ms": 30.115966796875,
+            "p99Ms": 32.94482421875,
+            "maxMs": 32.94482421875
+          },
+          "exact": {
+            "samples": 80,
+            "meanMs": 21.449234008789062,
+            "p50Ms": 20.916015625,
+            "p95Ms": 30.115966796875,
+            "p99Ms": 32.94482421875,
+            "maxMs": 32.94482421875
+          },
+          "committed": {
+            "samples": 80,
+            "meanMs": 547.9854797363281,
+            "p50Ms": 181.044921875,
+            "p95Ms": 1576.3447265625,
+            "p99Ms": 1586.216064453125,
+            "maxMs": 1586.216064453125
+          },
+          "committedMissing": 0
+        },
+        {
+          "receiver": 2,
+          "first": {
+            "samples": 80,
+            "meanMs": 21.764328002929688,
+            "p50Ms": 21.171142578125,
+            "p95Ms": 30.47119140625,
+            "p99Ms": 33.35498046875,
+            "maxMs": 33.35498046875
+          },
+          "exact": {
+            "samples": 80,
+            "meanMs": 21.776821899414063,
+            "p50Ms": 21.171142578125,
+            "p95Ms": 30.571044921875,
+            "p99Ms": 33.455078125,
+            "maxMs": 33.455078125
+          },
+          "committed": {
+            "samples": 80,
+            "meanMs": 597.9118286132813,
+            "p50Ms": 179.655029296875,
+            "p95Ms": 1574.47119140625,
+            "p99Ms": 1585.470947265625,
+            "maxMs": 1585.470947265625
+          },
+          "committedMissing": 0
+        }
+      ],
+      "clockUncertaintyMs": 0.797119140625,
+      "maximumClockDriftMs": 0.1884765625,
+      "averageCpuCores": 0.05048208988704874,
+      "peakRssMiB": 155.671875,
+      "databaseDiagnosticUnitsPerSecond": 19.092104916873293,
+      "durableReplayAndRestart": true,
+      "measuredGates": {
+        "firstAndExactUnder200ms": true,
+        "committedComplete": true,
+        "cpuAtMost008": true,
+        "rssUnder300MiB": true,
+        "databaseUnder65": true
+      },
+      "errors": []
+    },
+    {
+      "label": "preview-final-free-busy",
+      "checkpoint": "before final frontend reconciliation fix",
+      "profilingDiagnostic": false,
+      "evidence": ".cache/render-atlas-preview-final-free-busy/results.json",
+      "startedAt": "2026-12-23T03:17:58.139Z",
+      "finishedAt": "2026-12-23T03:21:15.059Z",
+      "durationSeconds": 120,
+      "warmupMs": 30000,
+      "rate": 6,
+      "editors": 3,
+      "objects": 200,
+      "sourceGestures": 720,
+      "receivingObservations": 1440,
+      "configuration": {
+        "SYNC_ADAPTIVE_BATCHING": "0",
+        "SYNC_BATCH_DELAY_MS": "250",
+        "SYNC_LATENCY_BATCHING": "1",
+        "SYNC_CPU_BUDGET": "0.08",
+        "SYNC_PREVIEW_AUTH_CACHE": "1",
+        "DB_COMMAND_METRICS": "1",
+        "SYNC_PREVIEWS": "1"
+      },
+      "previewDraws": 308,
+      "first": {
+        "samples": 1440,
+        "meanMs": 208.91263851589628,
+        "p50Ms": 185.8818359375,
+        "p95Ms": 356.6181640625,
+        "p99Ms": 372.71826171875,
+        "maxMs": 410.720947265625
+      },
+      "exact": {
+        "samples": 1440,
+        "meanMs": 209.29326375325522,
+        "p50Ms": 185.8818359375,
+        "p95Ms": 356.6181640625,
+        "p99Ms": 372.71826171875,
+        "maxMs": 410.720947265625
+      },
+      "committed": {
+        "samples": 1440,
+        "meanMs": 1041.9545115152994,
+        "p50Ms": 282.21826171875,
+        "p95Ms": 513.818359375,
+        "p99Ms": 20000,
+        "maxMs": 20000
+      },
+      "durableAck": {
+        "samples": 720,
+        "meanMs": 240.83694390190973,
+        "p50Ms": 220.400146484375,
+        "p95Ms": 344.099853515625,
+        "p99Ms": 365.39990234375,
+        "maxMs": 407.900146484375
+      },
+      "firstMissing": 0,
+      "exactMissing": 0,
+      "committedMissing": 57,
+      "perReceiver": [
+        {
+          "receiver": 0,
+          "first": {
+            "samples": 480,
+            "meanMs": 209.79718017578125,
+            "p50Ms": 185.5390625,
+            "p95Ms": 358.339111328125,
+            "p99Ms": 372.71826171875,
+            "maxMs": 402.018310546875
+          },
+          "exact": {
+            "samples": 480,
+            "meanMs": 210.21718088785806,
+            "p50Ms": 185.5390625,
+            "p95Ms": 358.339111328125,
+            "p99Ms": 372.71826171875,
+            "maxMs": 402.018310546875
+          },
+          "committed": {
+            "samples": 480,
+            "meanMs": 960.0160710652669,
+            "p50Ms": 277.239013671875,
+            "p95Ms": 450.018310546875,
+            "p99Ms": 20000,
+            "maxMs": 20000
+          },
+          "committedMissing": 17
+        },
+        {
+          "receiver": 1,
+          "first": {
+            "samples": 480,
+            "meanMs": 209.476730855306,
+            "p50Ms": 188.020751953125,
+            "p95Ms": 355.620849609375,
+            "p99Ms": 375.181884765625,
+            "maxMs": 410.720947265625
+          },
+          "exact": {
+            "samples": 480,
+            "meanMs": 209.78131408691405,
+            "p50Ms": 188.020751953125,
+            "p95Ms": 355.620849609375,
+            "p99Ms": 375.181884765625,
+            "maxMs": 410.720947265625
+          },
+          "committed": {
+            "samples": 480,
+            "meanMs": 961.1895609537761,
+            "p50Ms": 280.581787109375,
+            "p95Ms": 510.681884765625,
+            "p99Ms": 20000,
+            "maxMs": 20000
+          },
+          "committedMissing": 17
+        },
+        {
+          "receiver": 2,
+          "first": {
+            "samples": 480,
+            "meanMs": 207.46400451660156,
+            "p50Ms": 183.0791015625,
+            "p95Ms": 355.861083984375,
+            "p99Ms": 373.1611328125,
+            "maxMs": 397.9609375
+          },
+          "exact": {
+            "samples": 480,
+            "meanMs": 207.88129628499348,
+            "p50Ms": 183.0791015625,
+            "p95Ms": 355.861083984375,
+            "p99Ms": 373.1611328125,
+            "maxMs": 397.9609375
+          },
+          "committed": {
+            "samples": 480,
+            "meanMs": 1204.6579025268554,
+            "p50Ms": 285.379150390625,
+            "p95Ms": 529.47900390625,
+            "p99Ms": 20000,
+            "maxMs": 20000
+          },
+          "committedMissing": 23
+        }
+      ],
+      "clockUncertaintyMs": 0.8387451171875,
+      "maximumClockDriftMs": 0.22900390625,
+      "averageCpuCores": 0.12335496099236153,
+      "peakRssMiB": 162.3671875,
+      "databaseDiagnosticUnitsPerSecond": 39.7131533616818,
+      "durableReplayAndRestart": true,
+      "measuredGates": {
+        "firstAndExactUnder200ms": false,
+        "committedComplete": false,
+        "cpuAtMost008": false,
+        "rssUnder300MiB": true,
+        "databaseUnder65": true
+      },
+      "errors": [
+        "AssertionError [ERR_ASSERTION]: A scheduled input was not drawn in a receiving browser"
+      ]
+    },
+    {
+      "label": "preview-reconciled-baseline",
+      "checkpoint": "final tested source",
+      "profilingDiagnostic": false,
+      "evidence": ".cache/render-atlas-preview-reconciled-baseline/results.json",
+      "startedAt": "2026-12-23T03:26:57.153Z",
+      "finishedAt": "2026-12-23T03:30:14.624Z",
+      "durationSeconds": 120,
+      "warmupMs": 30000,
+      "rate": 6,
+      "editors": 3,
+      "objects": 200,
+      "sourceGestures": 720,
+      "receivingObservations": 1440,
+      "configuration": {
+        "SYNC_PREVIEW_AUTH_CACHE": "0",
+        "SYNC_CPU_BUDGET": "0.25",
+        "SYNC_LATENCY_BATCHING": "0",
+        "SYNC_ADAPTIVE_BATCHING": "0",
+        "SYNC_PREVIEWS": "0",
+        "SYNC_BATCH_DELAY_MS": "250",
+        "DB_COMMAND_METRICS": "1"
+      },
+      "previewDraws": 0,
+      "first": {
+        "samples": 1440,
+        "meanMs": 251.54854007297092,
+        "p50Ms": 241.414794921875,
+        "p95Ms": 350.085205078125,
+        "p99Ms": 369.8896484375,
+        "maxMs": 389.204345703125
+      },
+      "exact": {
+        "samples": 1440,
+        "meanMs": 251.54854007297092,
+        "p50Ms": 241.414794921875,
+        "p95Ms": 350.085205078125,
+        "p99Ms": 369.8896484375,
+        "maxMs": 389.204345703125
+      },
+      "committed": {
+        "samples": 1440,
+        "meanMs": 251.54854007297092,
+        "p50Ms": 241.414794921875,
+        "p95Ms": 350.085205078125,
+        "p99Ms": 369.8896484375,
+        "maxMs": 389.204345703125
+      },
+      "durableAck": null,
+      "firstMissing": 0,
+      "exactMissing": 0,
+      "committedMissing": 0,
+      "perReceiver": [
+        {
+          "receiver": 0,
+          "first": {
+            "samples": 480,
+            "meanMs": 250.68099009195964,
+            "p50Ms": 221.095703125,
+            "p95Ms": 349.1103515625,
+            "p99Ms": 366.095703125,
+            "maxMs": 383.595703125
+          },
+          "exact": {
+            "samples": 480,
+            "meanMs": 250.68099009195964,
+            "p50Ms": 221.095703125,
+            "p95Ms": 349.1103515625,
+            "p99Ms": 366.095703125,
+            "maxMs": 383.595703125
+          },
+          "committed": {
+            "samples": 480,
+            "meanMs": 250.68099009195964,
+            "p50Ms": 221.095703125,
+            "p95Ms": 349.1103515625,
+            "p99Ms": 366.095703125,
+            "maxMs": 383.595703125
+          },
+          "committedMissing": 0
+        },
+        {
+          "receiver": 1,
+          "first": {
+            "samples": 480,
+            "meanMs": 251.72907053629558,
+            "p50Ms": 226.689697265625,
+            "p95Ms": 350.889404296875,
+            "p99Ms": 370.38525390625,
+            "maxMs": 386.78955078125
+          },
+          "exact": {
+            "samples": 480,
+            "meanMs": 251.72907053629558,
+            "p50Ms": 226.689697265625,
+            "p95Ms": 350.889404296875,
+            "p99Ms": 370.38525390625,
+            "maxMs": 386.78955078125
+          },
+          "committed": {
+            "samples": 480,
+            "meanMs": 251.72907053629558,
+            "p50Ms": 226.689697265625,
+            "p95Ms": 350.889404296875,
+            "p99Ms": 370.38525390625,
+            "maxMs": 386.78955078125
+          },
+          "committedMissing": 0
+        },
+        {
+          "receiver": 2,
+          "first": {
+            "samples": 480,
+            "meanMs": 252.23555959065754,
+            "p50Ms": 241.414794921875,
+            "p95Ms": 349.414794921875,
+            "p99Ms": 370.30419921875,
+            "maxMs": 389.204345703125
+          },
+          "exact": {
+            "samples": 480,
+            "meanMs": 252.23555959065754,
+            "p50Ms": 241.414794921875,
+            "p95Ms": 349.414794921875,
+            "p99Ms": 370.30419921875,
+            "maxMs": 389.204345703125
+          },
+          "committed": {
+            "samples": 480,
+            "meanMs": 252.23555959065754,
+            "p50Ms": 241.414794921875,
+            "p95Ms": 349.414794921875,
+            "p99Ms": 370.30419921875,
+            "maxMs": 389.204345703125
+          },
+          "committedMissing": 0
+        }
+      ],
+      "clockUncertaintyMs": 0.578857421875,
+      "maximumClockDriftMs": 0.232666015625,
+      "averageCpuCores": 0.0882593128373012,
+      "peakRssMiB": 160.39453125,
+      "databaseDiagnosticUnitsPerSecond": 33.609225603276194,
+      "durableReplayAndRestart": true,
+      "measuredGates": {
+        "firstAndExactUnder200ms": false,
+        "committedComplete": true,
+        "cpuAtMost008": false,
+        "rssUnder300MiB": true,
+        "databaseUnder65": true
+      },
+      "errors": []
+    },
+    {
+      "label": "preview-reconciled-dev",
+      "checkpoint": "final tested source",
+      "profilingDiagnostic": false,
+      "evidence": ".cache/render-atlas-preview-reconciled-dev/results.json",
+      "startedAt": "2026-12-23T03:30:16.541Z",
+      "finishedAt": "2026-12-23T03:33:31.950Z",
+      "durationSeconds": 120,
+      "warmupMs": 30000,
+      "rate": 6,
+      "editors": 3,
+      "objects": 200,
+      "sourceGestures": 720,
+      "receivingObservations": 1440,
+      "configuration": {
+        "SYNC_PREVIEW_AUTH_CACHE": "1",
+        "SYNC_CPU_BUDGET": "0.25",
+        "SYNC_LATENCY_BATCHING": "1",
+        "SYNC_ADAPTIVE_BATCHING": "0",
+        "SYNC_PREVIEWS": "1",
+        "SYNC_BATCH_DELAY_MS": "250",
+        "DB_COMMAND_METRICS": "1"
+      },
+      "previewDraws": 1440,
+      "first": {
+        "samples": 1440,
+        "meanMs": 25.39417029486762,
+        "p50Ms": 24.507568359375,
+        "p95Ms": 36.192626953125,
+        "p99Ms": 41.58544921875,
+        "maxMs": 45.992431640625
+      },
+      "exact": {
+        "samples": 1440,
+        "meanMs": 25.40680847167969,
+        "p50Ms": 24.522216796875,
+        "p95Ms": 36.192626953125,
+        "p99Ms": 41.58544921875,
+        "maxMs": 45.992431640625
+      },
+      "committed": {
+        "samples": 1440,
+        "meanMs": 106.20430314805773,
+        "p50Ms": 94.577880859375,
+        "p95Ms": 158.077880859375,
+        "p99Ms": 184.785400390625,
+        "maxMs": 251.577880859375
+      },
+      "durableAck": {
+        "samples": 720,
+        "meanMs": 98.32055528428819,
+        "p50Ms": 89.10009765625,
+        "p95Ms": 151.10009765625,
+        "p99Ms": 172.300048828125,
+        "maxMs": 198.099853515625
+      },
+      "firstMissing": 0,
+      "exactMissing": 0,
+      "committedMissing": 0,
+      "perReceiver": [
+        {
+          "receiver": 0,
+          "first": {
+            "samples": 480,
+            "meanMs": 25.613362630208332,
+            "p50Ms": 24.6220703125,
+            "p95Ms": 36.714599609375,
+            "p99Ms": 43.114501953125,
+            "maxMs": 45.41455078125
+          },
+          "exact": {
+            "samples": 480,
+            "meanMs": 25.626692708333334,
+            "p50Ms": 24.6220703125,
+            "p95Ms": 36.714599609375,
+            "p99Ms": 43.114501953125,
+            "maxMs": 45.41455078125
+          },
+          "committed": {
+            "samples": 480,
+            "meanMs": 105.00856119791666,
+            "p50Ms": 92.922119140625,
+            "p95Ms": 157.41455078125,
+            "p99Ms": 180.214599609375,
+            "maxMs": 238.922119140625
+          },
+          "committedMissing": 0
+        },
+        {
+          "receiver": 1,
+          "first": {
+            "samples": 480,
+            "meanMs": 24.95146738688151,
+            "p50Ms": 24.08544921875,
+            "p95Ms": 35.3076171875,
+            "p99Ms": 40.70751953125,
+            "maxMs": 44.90771484375
+          },
+          "exact": {
+            "samples": 480,
+            "meanMs": 24.963756306966147,
+            "p50Ms": 24.08544921875,
+            "p95Ms": 35.3076171875,
+            "p99Ms": 40.70751953125,
+            "maxMs": 44.90771484375
+          },
+          "committed": {
+            "samples": 480,
+            "meanMs": 106.805837504069,
+            "p50Ms": 96.50732421875,
+            "p95Ms": 155.685302734375,
+            "p99Ms": 184.785400390625,
+            "maxMs": 245.485595703125
+          },
+          "committedMissing": 0
+        },
+        {
+          "receiver": 2,
+          "first": {
+            "samples": 480,
+            "meanMs": 25.61768086751302,
+            "p50Ms": 24.977783203125,
+            "p95Ms": 36.1923828125,
+            "p99Ms": 41.992431640625,
+            "maxMs": 45.992431640625
+          },
+          "exact": {
+            "samples": 480,
+            "meanMs": 25.629976399739583,
+            "p50Ms": 24.977783203125,
+            "p95Ms": 36.1923828125,
+            "p99Ms": 41.992431640625,
+            "maxMs": 45.992431640625
+          },
+          "committed": {
+            "samples": 480,
+            "meanMs": 106.7985107421875,
+            "p50Ms": 94.992431640625,
+            "p95Ms": 158.77783203125,
+            "p99Ms": 188.077880859375,
+            "maxMs": 251.577880859375
+          },
+          "committedMissing": 0
+        }
+      ],
+      "clockUncertaintyMs": 0.5198974609375,
+      "maximumClockDriftMs": 0.135498046875,
+      "averageCpuCores": 0.14733571115280703,
+      "peakRssMiB": 162.92578125,
+      "databaseDiagnosticUnitsPerSecond": 63.655110074545334,
+      "durableReplayAndRestart": true,
+      "measuredGates": {
+        "firstAndExactUnder200ms": true,
+        "committedComplete": true,
+        "cpuAtMost008": false,
+        "rssUnder300MiB": true,
+        "databaseUnder65": true
+      },
+      "errors": []
+    },
+    {
+      "label": "preview-reconciled-free-light",
+      "checkpoint": "final tested source",
+      "profilingDiagnostic": false,
+      "evidence": ".cache/render-atlas-preview-reconciled-free-light/results.json",
+      "startedAt": "2026-12-23T03:33:34.113Z",
+      "finishedAt": "2026-12-23T03:36:49.291Z",
+      "durationSeconds": 120,
+      "warmupMs": 30000,
+      "rate": 1,
+      "editors": 3,
+      "objects": 200,
+      "sourceGestures": 120,
+      "receivingObservations": 240,
+      "configuration": {
+        "SYNC_PREVIEW_AUTH_CACHE": "1",
+        "SYNC_CPU_BUDGET": "0.08",
+        "SYNC_LATENCY_BATCHING": "1",
+        "SYNC_ADAPTIVE_BATCHING": "0",
+        "SYNC_PREVIEWS": "1",
+        "SYNC_BATCH_DELAY_MS": "250",
+        "DB_COMMAND_METRICS": "1"
+      },
+      "previewDraws": 240,
+      "first": {
+        "samples": 240,
+        "meanMs": 18.060012817382812,
+        "p50Ms": 17.111328125,
+        "p95Ms": 26.119384765625,
+        "p99Ms": 29.811279296875,
+        "maxMs": 30.99169921875
+      },
+      "exact": {
+        "samples": 240,
+        "meanMs": 18.07251485188802,
+        "p50Ms": 17.111328125,
+        "p95Ms": 26.119384765625,
+        "p99Ms": 29.811279296875,
+        "maxMs": 30.99169921875
+      },
+      "committed": {
+        "samples": 240,
+        "meanMs": 99.64417826334635,
+        "p50Ms": 89.108154296875,
+        "p95Ms": 155.00830078125,
+        "p99Ms": 183.708251953125,
+        "maxMs": 186.611328125
+      },
+      "durableAck": {
+        "samples": 120,
+        "meanMs": 92.98752237955729,
+        "p50Ms": 83,
+        "p95Ms": 146.5,
+        "p99Ms": 178.199951171875,
+        "maxMs": 179.300048828125
+      },
+      "firstMissing": 0,
+      "exactMissing": 0,
+      "committedMissing": 0,
+      "perReceiver": [
+        {
+          "receiver": 0,
+          "first": {
+            "samples": 80,
+            "meanMs": 17.583447265625,
+            "p50Ms": 16.688720703125,
+            "p95Ms": 24.508056640625,
+            "p99Ms": 25.908203125,
+            "maxMs": 25.908203125
+          },
+          "exact": {
+            "samples": 80,
+            "meanMs": 17.602200317382813,
+            "p50Ms": 16.708251953125,
+            "p95Ms": 24.508056640625,
+            "p99Ms": 26.008056640625,
+            "maxMs": 26.008056640625
+          },
+          "committed": {
+            "samples": 80,
+            "meanMs": 97.08468322753906,
+            "p50Ms": 87.80810546875,
+            "p95Ms": 154.608154296875,
+            "p99Ms": 183.708251953125,
+            "maxMs": 183.708251953125
+          },
+          "committedMissing": 0
+        },
+        {
+          "receiver": 1,
+          "first": {
+            "samples": 80,
+            "meanMs": 17.866217041015624,
+            "p50Ms": 16.58056640625,
+            "p95Ms": 26.592041015625,
+            "p99Ms": 30.99169921875,
+            "maxMs": 30.99169921875
+          },
+          "exact": {
+            "samples": 80,
+            "meanMs": 17.873721313476562,
+            "p50Ms": 16.591796875,
+            "p95Ms": 26.592041015625,
+            "p99Ms": 30.99169921875,
+            "maxMs": 30.99169921875
+          },
+          "committed": {
+            "samples": 80,
+            "meanMs": 99.58247375488281,
+            "p50Ms": 88.58056640625,
+            "p95Ms": 150.891845703125,
+            "p99Ms": 186.591796875,
+            "maxMs": 186.591796875
+          },
+          "committedMissing": 0
+        },
+        {
+          "receiver": 2,
+          "first": {
+            "samples": 80,
+            "meanMs": 18.730374145507813,
+            "p50Ms": 17.51953125,
+            "p95Ms": 27.611328125,
+            "p99Ms": 29.811279296875,
+            "maxMs": 29.811279296875
+          },
+          "exact": {
+            "samples": 80,
+            "meanMs": 18.741622924804688,
+            "p50Ms": 17.51953125,
+            "p95Ms": 27.611328125,
+            "p99Ms": 29.811279296875,
+            "maxMs": 29.811279296875
+          },
+          "committed": {
+            "samples": 80,
+            "meanMs": 102.26537780761718,
+            "p50Ms": 90.611328125,
+            "p95Ms": 165.619384765625,
+            "p99Ms": 186.611328125,
+            "maxMs": 186.611328125
+          },
+          "committedMissing": 0
+        }
+      ],
+      "clockUncertaintyMs": 0.63134765625,
+      "maximumClockDriftMs": 0.090087890625,
+      "averageCpuCores": 0.0446186836970366,
+      "peakRssMiB": 148.28515625,
+      "databaseDiagnosticUnitsPerSecond": 19.087806290541977,
+      "durableReplayAndRestart": true,
+      "measuredGates": {
+        "firstAndExactUnder200ms": true,
+        "committedComplete": true,
+        "cpuAtMost008": true,
+        "rssUnder300MiB": true,
+        "databaseUnder65": true
+      },
+      "errors": []
+    },
+    {
+      "label": "preview-reconciled-free-busy",
+      "checkpoint": "final tested source",
+      "profilingDiagnostic": false,
+      "evidence": ".cache/render-atlas-preview-reconciled-free-busy/results.json",
+      "startedAt": "2026-12-23T03:36:51.224Z",
+      "finishedAt": "2026-12-23T03:40:07.608Z",
+      "durationSeconds": 120,
+      "warmupMs": 30000,
+      "rate": 6,
+      "editors": 3,
+      "objects": 200,
+      "sourceGestures": 720,
+      "receivingObservations": 1440,
+      "configuration": {
+        "SYNC_PREVIEW_AUTH_CACHE": "1",
+        "SYNC_CPU_BUDGET": "0.08",
+        "SYNC_LATENCY_BATCHING": "1",
+        "SYNC_ADAPTIVE_BATCHING": "0",
+        "SYNC_PREVIEWS": "1",
+        "SYNC_BATCH_DELAY_MS": "250",
+        "DB_COMMAND_METRICS": "1"
+      },
+      "previewDraws": 394,
+      "first": {
+        "samples": 1440,
+        "meanMs": 184.19611477322047,
+        "p50Ms": 165.5732421875,
+        "p95Ms": 340.62158203125,
+        "p99Ms": 351.12158203125,
+        "maxMs": 364.626953125
+      },
+      "exact": {
+        "samples": 1440,
+        "meanMs": 184.19924079047308,
+        "p50Ms": 165.5732421875,
+        "p95Ms": 340.62158203125,
+        "p99Ms": 351.12158203125,
+        "maxMs": 364.626953125
+      },
+      "committed": {
+        "samples": 1440,
+        "meanMs": 234.01736450195312,
+        "p50Ms": 199.47314453125,
+        "p95Ms": 344.826904296875,
+        "p99Ms": 353.221435546875,
+        "maxMs": 443.448486328125
+      },
+      "durableAck": {
+        "samples": 720,
+        "meanMs": 225.5330607096354,
+        "p50Ms": 183.89990234375,
+        "p95Ms": 331.599853515625,
+        "p99Ms": 343.5,
+        "maxMs": 397.199951171875
+      },
+      "firstMissing": 0,
+      "exactMissing": 0,
+      "committedMissing": 0,
+      "perReceiver": [
+        {
+          "receiver": 0,
+          "first": {
+            "samples": 480,
+            "meanMs": 184.64818776448567,
+            "p50Ms": 166.151611328125,
+            "p95Ms": 334.97314453125,
+            "p99Ms": 351.051513671875,
+            "maxMs": 356.47314453125
+          },
+          "exact": {
+            "samples": 480,
+            "meanMs": 184.65131530761718,
+            "p50Ms": 166.151611328125,
+            "p95Ms": 334.97314453125,
+            "p99Ms": 351.051513671875,
+            "maxMs": 356.47314453125
+          },
+          "committed": {
+            "samples": 480,
+            "meanMs": 234.63631286621094,
+            "p50Ms": 200.47314453125,
+            "p95Ms": 336.651611328125,
+            "p99Ms": 352.373046875,
+            "maxMs": 426.273193359375
+          },
+          "committedMissing": 0
+        },
+        {
+          "receiver": 1,
+          "first": {
+            "samples": 480,
+            "meanMs": 183.09930928548178,
+            "p50Ms": 165.078369140625,
+            "p95Ms": 337.9267578125,
+            "p99Ms": 351.02685546875,
+            "maxMs": 364.626953125
+          },
+          "exact": {
+            "samples": 480,
+            "meanMs": 183.10243479410806,
+            "p50Ms": 165.078369140625,
+            "p95Ms": 337.9267578125,
+            "p99Ms": 351.02685546875,
+            "maxMs": 364.626953125
+          },
+          "committed": {
+            "samples": 480,
+            "meanMs": 232.1670145670573,
+            "p50Ms": 188.178466796875,
+            "p95Ms": 342.52685546875,
+            "p99Ms": 355.52685546875,
+            "maxMs": 384.478515625
+          },
+          "committedMissing": 0
+        },
+        {
+          "receiver": 2,
+          "first": {
+            "samples": 480,
+            "meanMs": 184.84084726969402,
+            "p50Ms": 165.24853515625,
+            "p95Ms": 346.421630859375,
+            "p99Ms": 353.021484375,
+            "maxMs": 357.348388671875
+          },
+          "exact": {
+            "samples": 480,
+            "meanMs": 184.843972269694,
+            "p50Ms": 165.24853515625,
+            "p95Ms": 346.421630859375,
+            "p99Ms": 353.021484375,
+            "maxMs": 357.348388671875
+          },
+          "committed": {
+            "samples": 480,
+            "meanMs": 235.24876607259114,
+            "p50Ms": 199.6484375,
+            "p95Ms": 347.821533203125,
+            "p99Ms": 353.921630859375,
+            "maxMs": 443.448486328125
+          },
+          "committedMissing": 0
+        }
+      ],
+      "clockUncertaintyMs": 0.5819091796875,
+      "maximumClockDriftMs": 0.32666015625,
+      "averageCpuCores": 0.09971883483093538,
+      "peakRssMiB": 161.01171875,
+      "databaseDiagnosticUnitsPerSecond": 39.74056073870101,
+      "durableReplayAndRestart": true,
+      "measuredGates": {
+        "firstAndExactUnder200ms": false,
+        "committedComplete": true,
+        "cpuAtMost008": false,
+        "rssUnder300MiB": true,
+        "databaseUnder65": true
+      },
+      "errors": []
+    }
+  ],
+  "verification": {
+    "fidelity": {
+      "checks": [
+        "Remote move paints real pixels before settlement, hides only the base, and moves its attached arrow",
+        "Resize and rotation paint matching geometry and then retire into committed objects",
+        "Pen resize scales the actual stroke in previews and in the durable drawing",
+        "Exports contain only the 300 durable objects and support viewport PNG",
+        "Remote edits stay out of local undo",
+        "Offline IndexedDB edits replay after reload; previews are never recovered",
+        "Hard host restart clears temporary streams and reconnects to the same durable scene"
+      ],
+      "errors": [],
+      "passed": true,
+      "scope": "Local isolated production HTTPS fixture; untimed browser fidelity test; development CPU budget 0.25"
+    },
+    "suites": [
+      {
+        "name": "three-users",
+        "exitCode": 0,
+        "durationMs": 23021.584400000003
+      },
+      {
+        "name": "canvas-tools",
+        "exitCode": 0,
+        "durationMs": 31153.0585
+      },
+      {
+        "name": "canvas-layers",
+        "exitCode": 0,
+        "durationMs": 16880.2532
+      },
+      {
+        "name": "canvas-fixes",
+        "exitCode": 0,
+        "durationMs": 35671.7712
+      },
+      {
+        "name": "canvas-assets",
+        "exitCode": 0,
+        "durationMs": 32103.802599999995
+      },
+      {
+        "name": "canvas-edge-audit",
+        "exitCode": 0,
+        "durationMs": 22880.946200000006
+      },
+      {
+        "name": "p2",
+        "exitCode": 0,
+        "durationMs": 51700.6421
+      },
+      {
+        "name": "live-comments",
+        "exitCode": 0,
+        "durationMs": 32067.027100000003
+      }
+    ],
+    "initialToolsSuite": "Failed because it assumed the controls were always layer 1; changed to locate the Transformer layer and reran without weakening anchor assertions.",
+    "coverage": {
+      "lines": {
+        "total": 3496,
+        "covered": 2972,
+        "skipped": 0,
+        "pct": 85.01
+      },
+      "statements": {
+        "total": 3919,
+        "covered": 3228,
+        "skipped": 0,
+        "pct": 82.36
+      },
+      "functions": {
+        "total": 664,
+        "covered": 548,
+        "skipped": 0,
+        "pct": 82.53
+      },
+      "branches": {
+        "total": 2707,
+        "covered": 2026,
+        "skipped": 0,
+        "pct": 74.84
+      },
+      "branchesTrue": {
+        "total": 0,
+        "covered": 0,
+        "skipped": 0,
+        "pct": 100
+      }
+    }
+  }
+}

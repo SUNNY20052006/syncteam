@@ -22,6 +22,7 @@ parentPort!.on(
         response.reply = cache.prepare(message.key, message.updates, message.incremental);
       else if (message.operation === 'commit')
         response.reply = cache.commit(message.key, message.sequence);
+      else if (message.operation === 'touch') response.reply = cache.touch(message.key);
       else response.reply = cache.discard(message.key);
       response.stats = cache.stats;
       const update = response.result?.update ?? response.reply?.result?.update;

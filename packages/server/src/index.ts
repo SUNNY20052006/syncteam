@@ -11,6 +11,8 @@ export { PRESENCE_LEASE_MS, presenceCollection, presenceTotals } from './presenc
 export { loadBoardDocument } from './board-documents';
 export { loadBoardRevision, readBoardUpdates } from './board-documents';
 export { transaction, supportsTransactions } from './transactions';
+export { previewAuthority } from './preview-authority';
+export { pauseDoodle } from './game-sessions';
 export {
   reserveEditor,
   renewEditor,
@@ -89,7 +91,9 @@ export async function database() {
         }
       : {}),
     monitorCommands:
-      process.env.DB_COMMAND_METRICS === '1' || process.env.SYNC_ADAPTIVE_BATCHING === '1',
+      process.env.DB_COMMAND_METRICS === '1' ||
+      process.env.SYNC_ADAPTIVE_BATCHING === '1' ||
+      process.env.SYNC_LATENCY_BATCHING === '1',
   });
   await client.connect();
   const db = client.db();
@@ -124,6 +128,23 @@ export async function ensureIndexes(db: Db) {
     db.collection('workspaces').createIndex({ ownerId: 1 }),
     db.collection('board_comments').createIndex({ boardId: 1, createdAt: 1 }),
     db.collection('board_comments').createIndex({ boardId: 1, id: 1 }, { unique: true }),
+    db
+      .collection('board_reactions')
+      .createIndex({ boardId: 1, objectId: 1, emoji: 1, userId: 1 }, { unique: true }),
+    db.collection('stickers').createIndex({ creatorId: 1, createdAt: -1 }),
+    db.collection('stickers').createIndex({ ownerId: 1, createdAt: -1 }),
+    db.collection('stickers').createIndex(
+      { ownerId: 1, sourceStickerId: 1 },
+      {
+        unique: true,
+        partialFilterExpression: { sourceStickerId: { $type: 'string' }, libraryActive: true },
+      },
+    ),
+    db.collection('game_sessions').createIndex({ boardId: 1, phase: 1, activeUserId: 1 }),
+    db.collection('game_round_results').createIndex({ boardId: 1, completedAt: -1, id: -1 }),
+    db.collection('game_round_results').createIndex({ resultBoardId: 1, imageIds: 1 }),
+    db.collection('game_drafts').createIndex({ sessionId: 1, userId: 1 }),
+    db.collection('creation_transfers').createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 }),
     db.collection('guest_invites').createIndex({ tokenHash: 1 }, { unique: true }),
     db.collection('guest_sessions').createIndex({ tokenHash: 1 }, { unique: true }),
     db.collection('guest_sessions').createIndex({ boardId: 1, userId: 1 }),

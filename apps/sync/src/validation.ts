@@ -6,6 +6,8 @@ import {
   REMOTE_ORIGIN,
   imageIdSchema,
   MAX_BOARD_IMAGE_IDENTITIES,
+  MAX_OBJECTS,
+  CONFLICT_FIELDS,
 } from '@syncteam/shared';
 export type ValidationInput = {
   state: Uint8Array;
@@ -20,18 +22,29 @@ export type ValidationResult = {
   cpuMs: number;
   wallMs?: number;
   imageIds?: string[];
+  deletedIds?: string[];
 };
 export function applyValidatedChanges(
   doc: Y.Doc,
   updates: ValidationInput['updates'],
   incremental: boolean,
   imageIds = new Set<string>(),
+  deletedIds = new Set<string>(),
 ) {
   const objects = objectsMap(doc),
     changed = new Set<string>(),
     offline = new Set<string>();
   let currentOffline = false;
   const referenced = new Set<string>();
+  const choices = doc.getMap(CONFLICT_FIELDS),
+    changedChoices = new Set<string>();
+  const collectChoices = (events: Y.YEvent<any>[]) => {
+    for (const event of events) {
+      if (event.target === choices)
+        for (const key of event.changes.keys.keys()) changedChoices.add(key);
+      else if (typeof event.path[0] === 'string') changedChoices.add(event.path[0]);
+    }
+  };
   const collect = (events: Y.YEvent<any>[]) => {
     for (const event of events) {
       const keys =
@@ -54,6 +67,7 @@ export function applyValidatedChanges(
     }
   };
   objects.observeDeep(collect);
+  choices.observeDeep(collectChoices);
   try {
     for (const update of updates) {
       currentOffline = update.offline;
@@ -61,13 +75,19 @@ export function applyValidatedChanges(
     }
   } finally {
     objects.unobserveDeep(collect);
+    choices.unobserveDeep(collectChoices);
   }
-  validateDocument(doc, incremental ? changed : undefined);
+  validateDocument(
+    doc,
+    incremental ? changed : undefined,
+    incremental ? changedChoices : undefined,
+  );
   let fresh = 0;
   for (const id of referenced) if (!imageIds.has(id)) fresh++;
   if (imageIds.size + fresh > MAX_BOARD_IMAGE_IDENTITIES)
     throw new Error('Image recovery reference limit exceeded');
   for (const id of referenced) imageIds.add(id);
+  for (const id of changed) if (id.length <= 64 && !objects.has(id)) deletedIds.add(id);
   return [...offline].filter((id) => objects.has(id));
 }
 export function prepareRetained(
@@ -77,8 +97,9 @@ export function prepareRetained(
 ): ValidationResult {
   const started = performance.now(),
     cpu = process.threadCpuUsage();
-  const imageIds = new Set<string>();
-  const arrivals = applyValidatedChanges(doc, updates, incremental, imageIds);
+  const imageIds = new Set<string>(),
+    deletedIds = new Set<string>();
+  const arrivals = applyValidatedChanges(doc, updates, incremental, imageIds, deletedIds);
   const stale = deletedEdgeReferences(doc);
   let repair: Uint8Array | undefined;
   const capture = (update: Uint8Array) => {
@@ -104,6 +125,13 @@ export function prepareRetained(
     cpuMs: (usage.user + usage.system) / 1000,
     wallMs: performance.now() - started,
     ...(imageIds.size ? { imageIds: [...imageIds].sort() } : {}),
+    ...(deletedIds.size
+      ? {
+          deletedIds: [...deletedIds]
+            .filter((id) => !objectsMap(doc).has(id))
+            .slice(0, MAX_OBJECTS),
+        }
+      : {}),
   };
 }
 export function prepareBatch(input: ValidationInput): ValidationResult {
@@ -113,9 +141,10 @@ export function prepareBatch(input: ValidationInput): ValidationResult {
   const accepted: number[] = [],
     rejected: number[] = [],
     arrivals = new Set<string>();
-  const imageIds = new Set<string>();
+  const imageIds = new Set<string>(),
+    deletedIds = new Set<string>();
   function apply(doc: Y.Doc, updates: ValidationInput['updates']) {
-    return applyValidatedChanges(doc, updates, input.incremental, imageIds);
+    return applyValidatedChanges(doc, updates, input.incremental, imageIds, deletedIds);
   }
   try {
     Y.applyUpdateV2(candidate, input.state);
@@ -186,6 +215,13 @@ export function prepareBatch(input: ValidationInput): ValidationResult {
       cpuMs: (usage.user + usage.system) / 1000,
       wallMs: performance.now() - started,
       ...(imageIds.size ? { imageIds: [...imageIds].sort() } : {}),
+      ...(deletedIds.size
+        ? {
+            deletedIds: [...deletedIds]
+              .filter((id) => !objectsMap(candidate).has(id))
+              .slice(0, MAX_OBJECTS),
+          }
+        : {}),
     };
   } finally {
     candidate.destroy();

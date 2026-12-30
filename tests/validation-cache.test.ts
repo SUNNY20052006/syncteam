@@ -1,6 +1,13 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import * as Y from 'yjs';
-import { addObject, objectsMap, patchObject, readObjects } from '@syncteam/shared';
+import {
+  addObject,
+  objectsMap,
+  patchObject,
+  readObjects,
+  CONFLICT_FIELDS,
+  validateDocument,
+} from '@syncteam/shared';
 import { ValidationCache, type ValidationKey } from '../apps/sync/src/validation-cache';
 import { ValidationPool } from '../apps/sync/src/validation-pool';
 import { prepareBatch } from '../apps/sync/src/validation';
@@ -34,6 +41,53 @@ function change(doc: Y.Doc, x: number) {
   return { payload: update, offline: false };
 }
 describe('versioned validation cache', () => {
+  it('keeps an active revision warm without promoting it, while stale touches and idle rooms still expire', () => {
+    const cache = new ValidationCache('generation-1', limits),
+      doc = board();
+    try {
+      cache.load(key(), Y.encodeStateAsUpdateV2(doc));
+      const now = performance.now();
+      expect(cache.touch({ ...key(), ownerEpoch: 8 }, now + 20000).status).toBe('miss');
+      cache.sweep(now + 31000, false);
+      expect(cache.stats.entries).toBe(0);
+      cache.load(key(), Y.encodeStateAsUpdateV2(doc));
+      cache.touch(key(), now + 20000);
+      cache.sweep(now + 40000, false);
+      expect(cache.stats.entries).toBe(1);
+      expect(cache.stats.prepared).toBe(0);
+      cache.sweep(now + 50001, false);
+      expect(cache.stats.entries).toBe(0);
+    } finally {
+      cache.close();
+      doc.destroy();
+    }
+  });
+  it('checks changed conflict choices even when no canvas object changes', () => {
+    const source = board();
+    const state = Y.encodeStateAsUpdateV2(source);
+    let payload!: Uint8Array;
+    source.on('updateV2', (value) => {
+      payload = value;
+    });
+    source
+      .getMap(CONFLICT_FIELDS)
+      .set(JSON.stringify(['shape', 'fill', source.clientID]), '<invalid>');
+    const result = prepareBatch({
+      state,
+      updates: [{ payload, offline: false }],
+      incremental: true,
+    });
+    expect(result.rejected).toEqual([0]);
+    source.destroy();
+  });
+  it('retains whole-document limits and checks every changed object in incremental mode', () => {
+    const doc = board();
+    objectsMap(doc).get('shape')!.set('opacity', 2);
+    expect(() => validateDocument(doc, new Set(['shape']))).toThrow('Invalid drawing style');
+    doc.getMap('unsupported').set('x', 1);
+    expect(() => validateDocument(doc, new Set())).toThrow('Invalid document field');
+    doc.destroy();
+  });
   it('requires the exact durable commit before advancing and preserves the committed coordinator document', () => {
     const cache = new ValidationCache('generation-1', limits),
       committed = board(),
@@ -175,6 +229,28 @@ describe('versioned validation cache', () => {
   });
 });
 describe('versioned worker lifecycle', () => {
+  it('preloads a committed board before its first edit and releases that cache on room cleanup', async () => {
+    process.env.SYNC_VALIDATION_CACHE = '1';
+    process.env.SYNC_RSS_SOFT_MB = '2048';
+    const pool = new ValidationPool(1),
+      doc = board();
+    const revision = { boardId: 'preloaded', ownerEpoch: 4, committedSequence: 1 };
+    try {
+      await pool.prime(revision, () => Y.encodeStateAsUpdateV2(doc));
+      expect(pool.stats.entries).toBe(1);
+      expect(pool.stats.prepared).toBe(0);
+      const pending = await pool.prepare(revision, [change(doc, 55)], true, () => {
+        throw Error('First edit must use the preloaded revision');
+      });
+      expect(pool.stats.misses).toBe(0);
+      await pool.commit(pending.key, 2);
+      await pool.forget(revision.boardId);
+      expect(pool.stats.entries).toBe(0);
+    } finally {
+      await pool.close();
+      doc.destroy();
+    }
+  });
   it('ignores responses from an older worker generation or a different request', async () => {
     process.env.SYNC_VALIDATION_CACHE = '1';
     process.env.SYNC_RSS_SOFT_MB = '2048';

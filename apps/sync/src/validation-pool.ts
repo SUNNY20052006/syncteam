@@ -1,5 +1,6 @@
 import { Worker } from 'node:worker_threads';
 import { randomUUID } from 'node:crypto';
+import * as Y from 'yjs';
 import { HttpError } from '@syncteam/server';
 import { prepareBatch, type ValidationInput, type ValidationResult } from './validation';
 import type { ValidationKey, CacheReply, CacheStats } from './validation-cache';
@@ -13,7 +14,8 @@ export type ValidationCommand =
       incremental: boolean;
     }
   | { operation: 'commit'; key: ValidationKey; sequence: number }
-  | { operation: 'discard'; key: ValidationKey };
+  | { operation: 'discard'; key: ValidationKey }
+  | { operation: 'touch'; key: ValidationKey };
 export type WorkerResponse = {
   requestId: number;
   generation: string;
@@ -194,6 +196,39 @@ export class ValidationPool {
       )
     ).result!;
   }
+  async warm() {
+    if (!this.count) return;
+    const doc = new Y.Doc();
+    try {
+      await this.run({ state: Y.encodeStateAsUpdateV2(doc), updates: [], incremental: false });
+    } finally {
+      doc.destroy();
+    }
+  }
+  async prime(
+    revision: Pick<ValidationKey, 'boardId' | 'ownerEpoch' | 'committedSequence'>,
+    state: () => Uint8Array,
+  ) {
+    if (!this.cached) return;
+    const slot = this.slots[0] ?? this.spawn();
+    const key: ValidationKey = {
+      ...revision,
+      workerGeneration: slot.generation,
+      batchId: randomUUID(),
+    };
+    const encoded = state();
+    try {
+      const loaded = await this.request(
+        { operation: 'load', key, state: encoded },
+        encoded.byteLength,
+        slot.generation,
+      );
+      if (loaded.reply?.status === 'loaded') this.keys.set(key.boardId, key);
+    } catch (error) {
+      await this.discard(key);
+      throw error;
+    }
+  }
   async prepare(
     revision: Pick<ValidationKey, 'boardId' | 'ownerEpoch' | 'committedSequence'>,
     updates: ValidationInput['updates'],
@@ -261,6 +296,10 @@ export class ValidationPool {
   }
   async forget(boardId: string) {
     await this.discard(this.keys.get(boardId));
+  }
+  async keepActive(boardId: string) {
+    const key = this.keys.get(boardId);
+    if (key) await this.request({ operation: 'touch', key }, 0, key.workerGeneration);
   }
   async restart() {
     await Promise.all(this.slots.map((slot) => slot.worker.terminate()));

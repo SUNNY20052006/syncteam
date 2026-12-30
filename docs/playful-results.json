@@ -1,0 +1,577 @@
+{
+  "date": "2026-12-28T10:00:09.177Z",
+  "architectureSource": "docs/implementation.md",
+  "featureSource": "docs/SyncTeam-Playful-Canvas-Feature-Brief.docx",
+  "scope": "Local development validation using the compiled compact production HTTPS host, isolated authenticated MongoDB 7.0.24 replica set, native Chromium input and one workstation on AC power. No deployment, Atlas move, real Internet delay or enforced CPU cgroup.",
+  "configuration": {
+    "SYNC_PREVIEWS": "1",
+    "SYNC_PREVIEW_AUTH_CACHE": "1",
+    "SYNC_LATENCY_BATCHING": "1",
+    "SYNC_CPU_BUDGET": "0.08"
+  },
+  "verification": {
+    "fullTestsBeforeMetadataOptimization": 194,
+    "focusedSyncTests": 69,
+    "followupTests": 20,
+    "browserChecks": [
+      "Four editors draw four different brushes, with matching reloads and exports",
+      "Brush picker deep links, browser Back and local undo preserve other editors’ work",
+      "Styled strokes resize their geometry and preserve local undo",
+      "Offline brush drawing survives reload and rejoins the shared canvas",
+      "Reactions attach, group, withdraw and follow moved artwork",
+      "Sticker creation, authorized sharing, insertion, credit and library deletion",
+      "Authorized remix opens an independent canvas with creator credit",
+      "Draw Together lobby, four-player joining, authoritative pause/resume and saved rounds",
+      "Secret Reveal uses private local recovery, Ready and a saved shared reveal",
+      "Pass the Doodle orders players, advances turns and pauses a disconnected active player",
+      "Games page exposes six features and mobile panels keep actions within the viewport",
+      "Expired secret timers remain server-authoritative without a request loop"
+    ],
+    "browserPassed": true,
+    "privatePointStreaming": true,
+    "expiredTimerReads": 8,
+    "finalTests": 194,
+    "finalCoveragePercent": {
+      "lines": 85.7,
+      "statements": 83.2,
+      "functions": 83.13,
+      "branches": 75.54
+    },
+    "finalCoveragePassed": true
+  },
+  "cases": [
+    {
+      "id": "plain-3",
+      "title": "Three editors, ordinary canvas",
+      "before": {
+        "label": "playful-before-plain-3",
+        "startedAt": "2026-12-28T09:30:25.306Z",
+        "buildFingerprint": "cfd9ab2f2f9f1153843140580f2d9c25a1c464ee99263ee3d095bea4cfe5ac25",
+        "editors": 3,
+        "objects": 200,
+        "durationSeconds": 60,
+        "planned": 360,
+        "offered": 360,
+        "observations": 720,
+        "actualRate": 6.005927099306128,
+        "maximumGeneratorLatenessMs": 16.17949999999837,
+        "exact": {
+          "samples": 720,
+          "meanMs": 62.024719916449655,
+          "p50Ms": 60.997314453125,
+          "p95Ms": 94.48828125,
+          "p99Ms": 111.20263671875,
+          "maxMs": 121.4091796875
+        },
+        "first": {
+          "samples": 720,
+          "meanMs": 62.009580824110245,
+          "p50Ms": 60.997314453125,
+          "p95Ms": 94.48828125,
+          "p99Ms": 111.20263671875,
+          "maxMs": 121.4091796875
+        },
+        "committed": {
+          "samples": 720,
+          "meanMs": 274.84432135687933,
+          "p50Ms": 266.51171875,
+          "p95Ms": 450.98828125,
+          "p99Ms": 523.702392578125,
+          "maxMs": 20000
+        },
+        "ack": {
+          "samples": 360,
+          "meanMs": 223.21083102756077,
+          "p50Ms": 245.199951171875,
+          "p95Ms": 374.10009765625,
+          "p99Ms": 461.39990234375,
+          "maxMs": 525.699951171875
+        },
+        "exactMissing": 0,
+        "firstMissing": 0,
+        "committedMissing": 1,
+        "averageCpuCores": 0.1686004051823408,
+        "peakRssMiB": 133.41015625,
+        "databaseUnitsPerSecond": 19.977903488972014,
+        "clockUncertaintyMs": 1.4677734375,
+        "maximumClockDriftMs": 0.499267578125,
+        "reactionWrites": 0,
+        "gameParticipants": 0,
+        "gates": {
+          "generator": true,
+          "previewStrict": true,
+          "subsecond": true,
+          "engineeringTarget": true,
+          "cpu": false,
+          "memory": true,
+          "database": true,
+          "complete": false
+        },
+        "functionalRunPassed": false,
+        "acceptancePassed": false,
+        "durableReplayAndRestart": true,
+        "socketReconnects": 0,
+        "failure": [
+          "AssertionError [ERR_ASSERTION]: A scheduled input was not drawn in a receiving browser"
+        ]
+      },
+      "after": {
+        "label": "playful-after-plain-3",
+        "startedAt": "2026-12-28T09:49:19.947Z",
+        "buildFingerprint": "0a477ab2588f4154ca81f14b8e877b74607fe6ebd61066ce51d3b52133202c0a",
+        "editors": 3,
+        "objects": 200,
+        "durationSeconds": 60,
+        "planned": 360,
+        "offered": 360,
+        "observations": 720,
+        "actualRate": 6.010082674964392,
+        "maximumGeneratorLatenessMs": 52.511266666668234,
+        "exact": {
+          "samples": 720,
+          "meanMs": 58.54582790798611,
+          "p50Ms": 57.266845703125,
+          "p95Ms": 94.001953125,
+          "p99Ms": 105.434814453125,
+          "maxMs": 144.135009765625
+        },
+        "first": {
+          "samples": 720,
+          "meanMs": 58.53263414171007,
+          "p50Ms": 57.266845703125,
+          "p95Ms": 94.001953125,
+          "p99Ms": 105.434814453125,
+          "maxMs": 144.135009765625
+        },
+        "committed": {
+          "samples": 720,
+          "meanMs": 276.33711988661025,
+          "p50Ms": 264.634765625,
+          "p95Ms": 432.565185546875,
+          "p99Ms": 529.697998046875,
+          "maxMs": 20000
+        },
+        "ack": {
+          "samples": 360,
+          "meanMs": 226.3913838704427,
+          "p50Ms": 245.599853515625,
+          "p95Ms": 404.099853515625,
+          "p99Ms": 484.199951171875,
+          "maxMs": 499.7001953125
+        },
+        "exactMissing": 0,
+        "firstMissing": 0,
+        "committedMissing": 1,
+        "averageCpuCores": 0.1694171210806891,
+        "peakRssMiB": 127.32421875,
+        "databaseUnitsPerSecond": 19.805606001433667,
+        "clockUncertaintyMs": 1.7047119140625,
+        "maximumClockDriftMs": 0.482666015625,
+        "reactionWrites": 0,
+        "gameParticipants": 0,
+        "gates": {
+          "generator": true,
+          "previewStrict": true,
+          "subsecond": true,
+          "engineeringTarget": true,
+          "cpu": false,
+          "memory": true,
+          "database": true,
+          "complete": false
+        },
+        "functionalRunPassed": false,
+        "acceptancePassed": false,
+        "durableReplayAndRestart": true,
+        "socketReconnects": 0,
+        "failure": [
+          "AssertionError [ERR_ASSERTION]: A scheduled input was not drawn in a receiving browser"
+        ]
+      },
+      "comparable": true,
+      "exactP95ReductionPercent": 0.5146967629914401,
+      "cpuReductionPercent": -0.4844092144766998
+    },
+    {
+      "id": "active-3",
+      "title": "Three editors, brushes + game + reactions",
+      "before": {
+        "label": "playful-before-active-3",
+        "startedAt": "2026-12-28T09:32:52.429Z",
+        "buildFingerprint": "cfd9ab2f2f9f1153843140580f2d9c25a1c464ee99263ee3d095bea4cfe5ac25",
+        "editors": 3,
+        "objects": 200,
+        "durationSeconds": 60,
+        "planned": 360,
+        "offered": 360,
+        "observations": 720,
+        "actualRate": 6.007906705619931,
+        "maximumGeneratorLatenessMs": 583.902299999987,
+        "exact": {
+          "samples": 720,
+          "meanMs": 151.8761983235677,
+          "p50Ms": 80.166748046875,
+          "p95Ms": 210.697021484375,
+          "p99Ms": 461.0361328125,
+          "maxMs": 20000
+        },
+        "first": {
+          "samples": 720,
+          "meanMs": 151.86425272623697,
+          "p50Ms": 80.166748046875,
+          "p95Ms": 210.59716796875,
+          "p99Ms": 461.0361328125,
+          "maxMs": 20000
+        },
+        "committed": {
+          "samples": 720,
+          "meanMs": 381.16031629774307,
+          "p50Ms": 308.966796875,
+          "p95Ms": 519.736328125,
+          "p99Ms": 638.802978515625,
+          "maxMs": 20000
+        },
+        "ack": {
+          "samples": 360,
+          "meanMs": 265.4183342827691,
+          "p50Ms": 271.199951171875,
+          "p95Ms": 445.300048828125,
+          "p99Ms": 584.39990234375,
+          "maxMs": 703.300048828125
+        },
+        "exactMissing": 2,
+        "firstMissing": 2,
+        "committedMissing": 3,
+        "averageCpuCores": 0.33246195395143313,
+        "peakRssMiB": 167.15625,
+        "databaseUnitsPerSecond": 58.13800941982606,
+        "clockUncertaintyMs": 2.6162109375,
+        "maximumClockDriftMs": 1.102783203125,
+        "reactionWrites": 29,
+        "gameParticipants": 3,
+        "gates": {
+          "generator": true,
+          "previewStrict": false,
+          "subsecond": true,
+          "engineeringTarget": true,
+          "cpu": false,
+          "memory": true,
+          "database": true,
+          "complete": false
+        },
+        "functionalRunPassed": false,
+        "acceptancePassed": false,
+        "durableReplayAndRestart": true,
+        "socketReconnects": 0,
+        "failure": [
+          "AssertionError [ERR_ASSERTION]: A scheduled input was not drawn in a receiving browser"
+        ]
+      },
+      "after": {
+        "label": "playful-after-active-3",
+        "startedAt": "2026-12-28T09:51:49.233Z",
+        "buildFingerprint": "0a477ab2588f4154ca81f14b8e877b74607fe6ebd61066ce51d3b52133202c0a",
+        "editors": 3,
+        "objects": 200,
+        "durationSeconds": 60,
+        "planned": 360,
+        "offered": 360,
+        "observations": 720,
+        "actualRate": 6.006747138791119,
+        "maximumGeneratorLatenessMs": 137.31096666666417,
+        "exact": {
+          "samples": 720,
+          "meanMs": 69.37319539388021,
+          "p50Ms": 66.935302734375,
+          "p95Ms": 109.736572265625,
+          "p99Ms": 132.935302734375,
+          "maxMs": 231.671875
+        },
+        "first": {
+          "samples": 720,
+          "meanMs": 69.29527791341145,
+          "p50Ms": 66.76318359375,
+          "p95Ms": 109.736572265625,
+          "p99Ms": 132.935302734375,
+          "maxMs": 231.671875
+        },
+        "committed": {
+          "samples": 720,
+          "meanMs": 294.44537726508247,
+          "p50Ms": 279.46484375,
+          "p95Ms": 484.927978515625,
+          "p99Ms": 527.2353515625,
+          "maxMs": 20000
+        },
+        "ack": {
+          "samples": 360,
+          "meanMs": 238.73111572265626,
+          "p50Ms": 255.800048828125,
+          "p95Ms": 424.199951171875,
+          "p99Ms": 493.199951171875,
+          "maxMs": 515
+        },
+        "exactMissing": 0,
+        "firstMissing": 0,
+        "committedMissing": 1,
+        "averageCpuCores": 0.23438237916081217,
+        "peakRssMiB": 157.70703125,
+        "databaseUnitsPerSecond": 39.73302067679461,
+        "clockUncertaintyMs": 1.688232421875,
+        "maximumClockDriftMs": 0.25439453125,
+        "reactionWrites": 29,
+        "gameParticipants": 3,
+        "gates": {
+          "generator": true,
+          "previewStrict": true,
+          "subsecond": true,
+          "engineeringTarget": true,
+          "cpu": false,
+          "memory": true,
+          "database": true,
+          "complete": false
+        },
+        "functionalRunPassed": false,
+        "acceptancePassed": false,
+        "durableReplayAndRestart": true,
+        "socketReconnects": 0,
+        "failure": [
+          "AssertionError [ERR_ASSERTION]: A scheduled input was not drawn in a receiving browser"
+        ]
+      },
+      "comparable": true,
+      "exactP95ReductionPercent": 47.91735948969601,
+      "cpuReductionPercent": 29.500992105986555
+    },
+    {
+      "id": "active-4",
+      "title": "Four editors, brushes + game + reactions",
+      "before": {
+        "label": "playful-active-4",
+        "startedAt": "2026-12-28T09:25:09.069Z",
+        "buildFingerprint": "cfd9ab2f2f9f1153843140580f2d9c25a1c464ee99263ee3d095bea4cfe5ac25",
+        "editors": 4,
+        "objects": 200,
+        "durationSeconds": 60,
+        "planned": 360,
+        "offered": 360,
+        "observations": 1080,
+        "actualRate": 6.012252379143878,
+        "maximumGeneratorLatenessMs": 286.2030999999988,
+        "exact": {
+          "samples": 1080,
+          "meanMs": 249.57481395580152,
+          "p50Ms": 221.219482421875,
+          "p95Ms": 425.65234375,
+          "p99Ms": 526.38037109375,
+          "maxMs": 684.737548828125
+        },
+        "first": {
+          "samples": 1080,
+          "meanMs": 249.57148030598958,
+          "p50Ms": 221.219482421875,
+          "p95Ms": 425.65234375,
+          "p99Ms": 526.38037109375,
+          "maxMs": 684.737548828125
+        },
+        "committed": {
+          "samples": 1080,
+          "meanMs": 290.37185149016204,
+          "p50Ms": 311.0478515625,
+          "p95Ms": 465.152099609375,
+          "p99Ms": 616.33740234375,
+          "maxMs": 814.16259765625
+        },
+        "ack": {
+          "samples": 360,
+          "meanMs": 273.5761054144965,
+          "p50Ms": 280.400146484375,
+          "p95Ms": 432.7998046875,
+          "p99Ms": 536.5,
+          "maxMs": 757.10009765625
+        },
+        "exactMissing": 0,
+        "firstMissing": 0,
+        "committedMissing": 0,
+        "averageCpuCores": 0.3123584993626972,
+        "peakRssMiB": 176.80859375,
+        "databaseUnitsPerSecond": 66.59743641487066,
+        "clockUncertaintyMs": 1.480712890625,
+        "maximumClockDriftMs": 0.241943359375,
+        "reactionWrites": 29,
+        "gameParticipants": 4,
+        "gates": {
+          "generator": true,
+          "previewStrict": false,
+          "subsecond": true,
+          "engineeringTarget": true,
+          "cpu": false,
+          "memory": true,
+          "database": false,
+          "complete": true
+        },
+        "functionalRunPassed": true,
+        "acceptancePassed": false,
+        "durableReplayAndRestart": true,
+        "socketReconnects": 0,
+        "failure": []
+      },
+      "after": {
+        "label": "playful-after-active-4-repeat",
+        "startedAt": "2026-12-28T09:57:21.140Z",
+        "buildFingerprint": "0a477ab2588f4154ca81f14b8e877b74607fe6ebd61066ce51d3b52133202c0a",
+        "editors": 4,
+        "objects": 200,
+        "durationSeconds": 60,
+        "planned": 360,
+        "offered": 360,
+        "observations": 1080,
+        "actualRate": 4.803049058795374,
+        "maximumGeneratorLatenessMs": 14973.14976666667,
+        "exact": {
+          "samples": 1080,
+          "meanMs": 164.79046563042536,
+          "p50Ms": 146.900146484375,
+          "p95Ms": 302.947509765625,
+          "p99Ms": 391.28564453125,
+          "maxMs": 507.06201171875
+        },
+        "first": {
+          "samples": 1080,
+          "meanMs": 164.42426328305845,
+          "p50Ms": 146.552490234375,
+          "p95Ms": 302.5146484375,
+          "p99Ms": 389.8525390625,
+          "maxMs": 507.06201171875
+        },
+        "committed": {
+          "samples": 1080,
+          "meanMs": 519.4694326895254,
+          "p50Ms": 412.661865234375,
+          "p95Ms": 750.899658203125,
+          "p99Ms": 1040.552734375,
+          "maxMs": 20000
+        },
+        "ack": {
+          "samples": 360,
+          "meanMs": 362.34139472113714,
+          "p50Ms": 345,
+          "p95Ms": 627.39990234375,
+          "p99Ms": 796.900146484375,
+          "maxMs": 820.800048828125
+        },
+        "exactMissing": 0,
+        "firstMissing": 0,
+        "committedMissing": 5,
+        "averageCpuCores": 0.2607043668548568,
+        "peakRssMiB": 159.34765625,
+        "databaseUnitsPerSecond": 43.413532463316955,
+        "clockUncertaintyMs": 1.5228271484375,
+        "maximumClockDriftMs": 0.66357421875,
+        "reactionWrites": 37,
+        "gameParticipants": 4,
+        "gates": {
+          "generator": false,
+          "previewStrict": false,
+          "subsecond": true,
+          "engineeringTarget": true,
+          "cpu": false,
+          "memory": true,
+          "database": true,
+          "complete": false
+        },
+        "functionalRunPassed": false,
+        "acceptancePassed": false,
+        "durableReplayAndRestart": true,
+        "socketReconnects": 0,
+        "failure": [
+          "AssertionError [ERR_ASSERTION]: A scheduled input was not drawn in a receiving browser"
+        ]
+      },
+      "comparable": false,
+      "exactP95ReductionPercent": null,
+      "cpuReductionPercent": null
+    }
+  ],
+  "limitations": [
+    "One short run per cohort and build, not an endurance or cloud capacity certificate.",
+    "Geometry measurements concern moving existing objects, including styled pen strokes. New ink and Y.Text edits use durable Yjs rather than a dedicated disposable preview.",
+    "Missing required receiving positions retain a 20-second penalty. Visible and committed misses are reported separately.",
+    "A controller budget is not a CPU allocation. CPU gates use unrounded values.",
+    "The two early harness attempts with a counter typo were discarded, not counted as application results.",
+    "Both revised four-editor attempts failed the input-rate gate. Their lower offered rate prevents a matched six-gesture speedup claim."
+  ],
+  "additionalDiagnosticRuns": [
+    {
+      "label": "playful-after-active-4",
+      "buildFingerprint": "0a477ab2588f4154ca81f14b8e877b74607fe6ebd61066ce51d3b52133202c0a",
+      "actualGesturesPerSecond": 5.029450112783744,
+      "maximumGeneratorLatenessMs": 11534.866766666644,
+      "observations": 1080,
+      "exact": {
+        "samples": 1080,
+        "meanMs": 153.9970425075955,
+        "p50Ms": 138.186279296875,
+        "p95Ms": 290.96923828125,
+        "p99Ms": 387.613525390625,
+        "maxMs": 529.58642578125
+      },
+      "committed": {
+        "samples": 1080,
+        "meanMs": 537.391904703776,
+        "p50Ms": 374.090087890625,
+        "p95Ms": 733.859375,
+        "p99Ms": 934.2099609375,
+        "maxMs": 20000
+      },
+      "durableAck": {
+        "samples": 360,
+        "meanMs": 331.5383449978299,
+        "p50Ms": 307.39990234375,
+        "p95Ms": 607.699951171875,
+        "p99Ms": 797.199951171875,
+        "maxMs": 871.800048828125
+      },
+      "exactMissing": 0,
+      "committedMissing": 8,
+      "averageCpuCores": 0.2442518914406548,
+      "peakRssMiB": 159.25,
+      "databaseUnitsPerSecond": 44.074396161352176,
+      "gates": {
+        "generator": false,
+        "previewStrict": false,
+        "subsecond": true,
+        "engineeringTarget": true,
+        "cpu": false,
+        "memory": true,
+        "database": true,
+        "complete": false
+      },
+      "durableReplayAndRestart": true,
+      "interpretation": "Input-limited four-editor attempt, retained separately. Not a matched six-gesture-per-second speedup."
+    }
+  ],
+  "productionEstimate": {
+    "measured": false,
+    "assumptions": [
+      "Warm service",
+      "Previews enabled",
+      "Nearby clients",
+      "CPU headroom",
+      "Existing cross-region database travel"
+    ],
+    "visibleP95Seconds": [
+      0.2,
+      0.6
+    ],
+    "committedDrawP95Seconds": [
+      0.6,
+      1.5
+    ],
+    "busyFreeTierBoundEstablished": false,
+    "reason": "The local host exceeded the nominal 0.1-core allocation. No CPU-capped or hosted run was performed. Preview-disabled clients follow durable delivery.",
+    "sources": [
+      "https://render.com/docs/compute-plans",
+      "https://render.com/docs/free"
+    ]
+  }
+}

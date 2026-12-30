@@ -27,6 +27,7 @@ import { persistUpdate, compactBoard } from '../apps/sync/src/persistence';
 import { createSyncServer } from '../apps/sync/src/server';
 import { createApp } from '../apps/api/src/app';
 import * as ownership from '../apps/sync/src/ownership';
+import { ValidationPool } from '../apps/sync/src/validation-pool';
 
 let mongo: MongoMemoryReplSet, client: MongoClient, app: ReturnType<typeof createApp>;
 const services: Awaited<ReturnType<typeof createSyncServer>>[] = [],
@@ -169,6 +170,63 @@ async function connect(token: string, id: string, index: number, expiresInSecond
   return { ws, doc, ack, errors, controls, ready, send };
 }
 describe('board coordinators', () => {
+  it('ACKs a durable journal while validator promotion waits, but fences the next prepare behind promotion', async () => {
+    const id = await board(),
+      user = await account();
+    await client
+      .db()
+      .collection('memberships')
+      .insertOne({ boardId: id, userId: user.id, role: 'owner' });
+    const peer = await connect(user.token, id, 0);
+    const commit = ValidationPool.prototype.commit,
+      prepare = ValidationPool.prototype.prepare;
+    let release!: () => void,
+      held = false,
+      prepares = 0;
+    const gate = new Promise<void>((done) => {
+      release = done;
+    });
+    const promotion = vi
+      .spyOn(ValidationPool.prototype, 'commit')
+      .mockImplementation(async function (this: ValidationPool, key, sequence) {
+        if (key?.boardId === id && !held) {
+          held = true;
+          await gate;
+        }
+        return commit.call(this, key, sequence);
+      });
+    const preparing = vi.spyOn(ValidationPool.prototype, 'prepare').mockImplementation(function (
+      this: ValidationPool,
+      ...args
+    ) {
+      if (args[0].boardId === id) prepares++;
+      return prepare.apply(this, args);
+    });
+    try {
+      const first = peer.send(update('first-durable'));
+      await wait(() => peer.ack.has(first));
+      expect(held).toBe(true);
+      const saved = await loadBoardDocument(client.db(), id);
+      try {
+        expect(readObjects(saved).map((o) => o.id)).toContain('first-durable');
+      } finally {
+        saved.destroy();
+      }
+      const second = peer.send(update('second-durable'));
+      await new Promise((done) => setTimeout(done, 100));
+      expect(prepares).toBe(1);
+      expect(peer.ack.has(second)).toBe(false);
+      release();
+      await wait(() => peer.ack.has(second));
+      expect(peer.errors).toEqual([]);
+      expect(prepares).toBe(2);
+    } finally {
+      release();
+      promotion.mockRestore();
+      preparing.mockRestore();
+      peer.doc.destroy();
+    }
+  });
   it('admits simultaneous first joins while a successful owner claim response is delayed', async () => {
     const id = await board(),
       user = await account();
@@ -439,6 +497,9 @@ describe('board coordinators', () => {
       owner = await resolveOwner(client.db(), id, 'a', 'http://127.0.0.1:1');
     await reserveEditor(client.db(), id, 'u1', 'c1');
     await reserveEditor(client.db(), id, 'u2', 'c2');
+    const boards = client.db().collection('boards');
+    await boards.updateOne({ id }, [{ $set: { ownerLeaseUntil: { $add: ['$$NOW', 2000] } } }]);
+    const before = await boards.findOne({ id });
     const seq = await persistUpdate(
       client.db(),
       id,
@@ -454,6 +515,20 @@ describe('board coordinators', () => {
       },
     );
     expect(seq).toBe(1);
+    const renewed = await boards.findOne({ id });
+    expect(renewed!.ownerLeaseUntil.getTime()).toBeGreaterThan(before!.ownerLeaseUntil.getTime());
+    expect(renewed!.ownerEpoch).toBe(before!.ownerEpoch);
+    await expect(
+      persistUpdate(client.db(), id, update('stale'), 'batch', {
+        owner: { ...owner, epoch: owner.epoch + 1 },
+        expectedSeq: 1,
+        sources: [{ userId: 'u1', clientId: 'c1', messageId: 3 }],
+      }),
+    ).rejects.toMatchObject({ code: 'OWNER_FENCED' });
+    expect(await boards.findOne({ id })).toMatchObject({
+      seq: 1,
+      ownerLeaseUntil: renewed!.ownerLeaseUntil,
+    });
     expect(
       (await client.db().collection('board_updates').findOne({ boardId: id }))?.sources,
     ).toHaveLength(2);

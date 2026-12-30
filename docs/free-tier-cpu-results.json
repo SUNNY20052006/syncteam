@@ -1,0 +1,502 @@
+{
+  "completedAt": "2026-12-30T03:28:58.457Z",
+  "scope": "Local compiled HTTPS compact host; Windows Job CPU cap; local MongoDB. No push, deployment, public Render/Atlas or live provider testing.",
+  "requestedCores": 0.1,
+  "limiterCalibration": {
+    "pid": 23280,
+    "ratePerTenThousand": 75,
+    "logicalProcessors": 12,
+    "mechanism": "Windows Job Object ENABLE | HARD_CAP; all process threads",
+    "requestedCores": 0.1,
+    "effectiveCores": 0.09,
+    "type": "cpu-limit",
+    "calibrationHeadroom": 0.1,
+    "elapsedMs": 20306.5469,
+    "cpuMs": 1781,
+    "observedCores": 0.0877057044100393
+  },
+  "nativeProfiles": [
+    {
+      "name": "ordinary",
+      "source": ".cache/free-tier-current/ordinary/results.json",
+      "buildFingerprint": "5b7e244f9a4d0456e99cf45084977909ea033447c41e914e97981b4ac27e4fa6",
+      "functionalPassed": true,
+      "measurementQualified": true,
+      "requestedPointIntervalMs": 250,
+      "pointsPerStroke": 18,
+      "receivingObservations": 1296,
+      "sourceInputs": 648,
+      "visible": {
+        "samples": 1296,
+        "meanMs": 469.77978138864773,
+        "p50Ms": 435.01123046875,
+        "p95Ms": 802.888916015625,
+        "p99Ms": 1488.807861328125,
+        "maxMs": 1740.008056640625
+      },
+      "durableAck": {
+        "samples": 648,
+        "meanMs": 459.11558438524787,
+        "p50Ms": 422.60009765625,
+        "p95Ms": 793.300048828125,
+        "p99Ms": 1472.39990234375,
+        "maxMs": 1723.699951171875
+      },
+      "meanCpuCores": 0.06773343498523532,
+      "peakRssMiB": 173.3515625,
+      "missing": 0,
+      "missingAcks": 0,
+      "persistedStrokes": 36,
+      "generatorValid": true,
+      "maximumGeneratorLatenessMs": 17.043299999990268,
+      "setupElapsedMs": 55445.85739999999,
+      "cpuLimit": {
+        "pid": 28832,
+        "ratePerTenThousand": 75,
+        "logicalProcessors": 12,
+        "mechanism": "Windows Job Object ENABLE | HARD_CAP; all process threads",
+        "requestedCores": 0.1,
+        "effectiveCores": 0.09,
+        "type": "cpu-limit",
+        "calibrationHeadroom": 0.1
+      }
+    },
+    {
+      "name": "draw-together",
+      "source": ".cache/free-tier-current/draw-together/results.json",
+      "buildFingerprint": "5b7e244f9a4d0456e99cf45084977909ea033447c41e914e97981b4ac27e4fa6",
+      "functionalPassed": true,
+      "measurementQualified": true,
+      "requestedPointIntervalMs": 250,
+      "pointsPerStroke": 18,
+      "receivingObservations": 1296,
+      "sourceInputs": 648,
+      "visible": {
+        "samples": 1296,
+        "meanMs": 475.5926700168186,
+        "p50Ms": 434.388916015625,
+        "p95Ms": 877.38037109375,
+        "p99Ms": 1217.880126953125,
+        "maxMs": 1468.7802734375
+      },
+      "durableAck": {
+        "samples": 648,
+        "meanMs": 465.99737548828125,
+        "p50Ms": 423.7998046875,
+        "p95Ms": 870.60009765625,
+        "p99Ms": 1211.39990234375,
+        "maxMs": 1462.300048828125
+      },
+      "meanCpuCores": 0.07410788476119184,
+      "peakRssMiB": 177.0078125,
+      "missing": 0,
+      "missingAcks": 0,
+      "persistedStrokes": 36,
+      "generatorValid": true,
+      "maximumGeneratorLatenessMs": 15.889600000009523,
+      "setupElapsedMs": 66563.2348,
+      "cpuLimit": {
+        "pid": 29724,
+        "ratePerTenThousand": 75,
+        "logicalProcessors": 12,
+        "mechanism": "Windows Job Object ENABLE | HARD_CAP; all process threads",
+        "requestedCores": 0.1,
+        "effectiveCores": 0.09,
+        "type": "cpu-limit",
+        "calibrationHeadroom": 0.1
+      }
+    },
+    {
+      "name": "pass-the-doodle",
+      "source": ".cache/free-tier-current/pass-the-doodle/results.json",
+      "buildFingerprint": "5b7e244f9a4d0456e99cf45084977909ea033447c41e914e97981b4ac27e4fa6",
+      "functionalPassed": true,
+      "measurementQualified": true,
+      "requestedPointIntervalMs": 250,
+      "pointsPerStroke": 18,
+      "receivingObservations": 216,
+      "sourceInputs": 108,
+      "visible": {
+        "samples": 216,
+        "meanMs": 548.3111097547743,
+        "p50Ms": 449.675537109375,
+        "p95Ms": 1184.510986328125,
+        "p99Ms": 2183.010986328125,
+        "maxMs": 2434.410888671875
+      },
+      "durableAck": {
+        "samples": 108,
+        "meanMs": 543.6777705439815,
+        "p50Ms": 446.199951171875,
+        "p95Ms": 1167.199951171875,
+        "p99Ms": 2165.699951171875,
+        "maxMs": 2417.099853515625
+      },
+      "meanCpuCores": 0.05473384571808282,
+      "peakRssMiB": 175.86328125,
+      "missing": 0,
+      "missingAcks": 0,
+      "persistedStrokes": 6,
+      "generatorValid": true,
+      "maximumGeneratorLatenessMs": 14.95810000000347,
+      "setupElapsedMs": 64587.7223,
+      "cpuLimit": {
+        "pid": 17912,
+        "ratePerTenThousand": 75,
+        "logicalProcessors": 12,
+        "mechanism": "Windows Job Object ENABLE | HARD_CAP; all process threads",
+        "requestedCores": 0.1,
+        "effectiveCores": 0.09,
+        "type": "cpu-limit",
+        "calibrationHeadroom": 0.1
+      }
+    },
+    {
+      "name": "dense-drawing",
+      "source": ".cache/free-tier-current/dense-drawing/results.json",
+      "buildFingerprint": "5b7e244f9a4d0456e99cf45084977909ea033447c41e914e97981b4ac27e4fa6",
+      "functionalPassed": true,
+      "measurementQualified": false,
+      "requestedPointIntervalMs": 50,
+      "pointsPerStroke": 120,
+      "receivingObservations": 8640,
+      "sourceInputs": 4320,
+      "visible": {
+        "samples": 8640,
+        "meanMs": 740.0974486456977,
+        "p50Ms": 531.487060546875,
+        "p95Ms": 1988.63134765625,
+        "p99Ms": 2759.512939453125,
+        "maxMs": 4077.331298828125
+      },
+      "durableAck": {
+        "samples": 4320,
+        "meanMs": 732.4548327975803,
+        "p50Ms": 523.5,
+        "p95Ms": 1978,
+        "p99Ms": 2743.89990234375,
+        "maxMs": 4064
+      },
+      "meanCpuCores": 0.08722505111582,
+      "peakRssMiB": 184.625,
+      "missing": 0,
+      "missingAcks": 0,
+      "persistedStrokes": 36,
+      "generatorValid": false,
+      "maximumGeneratorLatenessMs": 5344.012400000007,
+      "setupElapsedMs": 61727.7994,
+      "cpuLimit": {
+        "pid": 10056,
+        "ratePerTenThousand": 75,
+        "logicalProcessors": 12,
+        "mechanism": "Windows Job Object ENABLE | HARD_CAP; all process threads",
+        "requestedCores": 0.1,
+        "effectiveCores": 0.09,
+        "type": "cpu-limit",
+        "calibrationHeadroom": 0.1
+      }
+    }
+  ],
+  "ordinaryUncapped": {
+    "source": ".cache/free-tier-demand/ordinary-uncapped/results.json",
+    "meanCpuCores": 0.07898340708713569,
+    "visible": {
+      "samples": 1296,
+      "meanMs": 417.1232985508295,
+      "p50Ms": 404.12060546875,
+      "p95Ms": 552.228759765625,
+      "p99Ms": 584.220458984375,
+      "maxMs": 595.679443359375
+    },
+    "durableAck": {
+      "samples": 648,
+      "meanMs": 405.9749981915509,
+      "p50Ms": 397.10009765625,
+      "p95Ms": 543.699951171875,
+      "p99Ms": 568.89990234375,
+      "maxMs": 598.400146484375
+    },
+    "missing": 0,
+    "maximumGeneratorLatenessMs": 19.051100000000588
+  },
+  "games": {
+    "source": ".cache/free-tier-current/games/results.json",
+    "passed": true,
+    "checks": [
+      "An invited player can join after Secret Reveal starts and both players draw simultaneously in isolated private rounds",
+      "Any joined player can choose or shuffle the shared funny prompt; all three draw together and get the timed result",
+      "Pass the Doodle gives three users three real ten-second turns each, locks waiting players and reveals all nine contributions"
+    ],
+    "privateSaveMaximum": {
+      "Jamie": 1,
+      "Alex": 1
+    },
+    "httpPercentiles": {
+      "draft-save": {
+        "samples": 5,
+        "p50Ms": 715.354,
+        "p95Ms": 1218.509,
+        "maxMs": 1218.509
+      },
+      "game-read": {
+        "samples": 144,
+        "p50Ms": 564.735,
+        "p95Ms": 1205.831,
+        "maxMs": 1780.741
+      },
+      "game-action": {
+        "samples": 11,
+        "p50Ms": 577.273,
+        "p95Ms": 2314.611,
+        "maxMs": 2314.611
+      }
+    },
+    "resources": [
+      {
+        "name": "An invited player can join after Secret Reveal starts and both players draw simultaneously in isolated private rounds",
+        "samples": 9,
+        "averageCpuCores": 0.09140687133425182,
+        "peakRssMiB": 139.23828125
+      },
+      {
+        "name": "Any joined player can choose or shuffle the shared funny prompt; all three draw together and get the timed result",
+        "samples": 16,
+        "averageCpuCores": 0.06141744446529172,
+        "peakRssMiB": 156.171875
+      },
+      {
+        "name": "Pass the Doodle gives three users three real ten-second turns each, locks waiting players and reveals all nine contributions",
+        "samples": 52,
+        "averageCpuCores": 0.04697310436766735,
+        "peakRssMiB": 160.43359375
+      }
+    ]
+  },
+  "handoff": {
+    "source": ".cache/free-tier-current/doodle-handoff-capped/results.json",
+    "passed": true,
+    "checks": [
+      "Waiting players see a growing stroke before the active player lifts the brush",
+      "A brush held across the turn boundary does not disconnect anyone or stop future drawing delivery",
+      "A rejected out-of-turn write stays rejected and automatically rejoins without a page reload, preserving a local recovery"
+    ],
+    "cpuLimit": {
+      "pid": 25020,
+      "ratePerTenThousand": 75,
+      "logicalProcessors": 12,
+      "mechanism": "Windows Job Object ENABLE | HARD_CAP; all process threads",
+      "requestedCores": 0.1,
+      "effectiveCores": 0.09,
+      "type": "cpu-limit",
+      "calibrationHeadroom": 0.1
+    }
+  },
+  "stress": {
+    "capped": {
+      "source": ".cache/render-atlas-free-demand-capped/results.json",
+      "buildFingerprint": "5b7e244f9a4d0456e99cf45084977909ea033447c41e914e97981b4ac27e4fa6",
+      "meanCpuCores": 0.08611210068169467,
+      "peakRssMiB": 163.4453125,
+      "offered": 360,
+      "receivingObservations": 720,
+      "generatorPassed": true,
+      "exactVisibility": {
+        "samples": 720,
+        "meanMs": 3793.3025665283203,
+        "p50Ms": 573.8837890625,
+        "p95Ms": 20000,
+        "p99Ms": 20000,
+        "maxMs": 20000
+      },
+      "committedVisibility": {
+        "samples": 720,
+        "meanMs": 5139.206793551974,
+        "p50Ms": 778.583984375,
+        "p95Ms": 20000,
+        "p99Ms": 20000,
+        "maxMs": 20000
+      },
+      "durableAck": {
+        "samples": 360,
+        "meanMs": 4553.370566813151,
+        "p50Ms": 745.5,
+        "p95Ms": 20000,
+        "p99Ms": 20000,
+        "maxMs": 20000
+      },
+      "missingCommitted": 165,
+      "missingExactVisible": 121,
+      "gates": {
+        "generator": true,
+        "previewStrict": false,
+        "subsecond": false,
+        "engineeringTarget": false,
+        "cpu": false,
+        "memory": true,
+        "database": true,
+        "complete": false
+      },
+      "errors": [
+        "AssertionError [ERR_ASSERTION]: A scheduled input was not drawn in a receiving browser\n\n165 !== 0\n\n    at file:///D:/SyncTeam/scripts/render-atlas-latency.mjs:958:10\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)"
+      ],
+      "durableReplayAndRestart": true,
+      "transports": [
+        {
+          "sent": 94,
+          "acknowledged": 94,
+          "errors": [],
+          "closes": []
+        },
+        {
+          "sent": 98,
+          "acknowledged": 98,
+          "errors": [],
+          "closes": []
+        },
+        {
+          "sent": 96,
+          "acknowledged": 96,
+          "errors": [],
+          "closes": []
+        }
+      ],
+      "reactionWrites": 28
+    },
+    "uncapped": {
+      "source": ".cache/render-atlas-free-demand-uncapped/results.json",
+      "buildFingerprint": "5b7e244f9a4d0456e99cf45084977909ea033447c41e914e97981b4ac27e4fa6",
+      "meanCpuCores": 0.11112977258759622,
+      "peakRssMiB": 163.12109375,
+      "offered": 360,
+      "receivingObservations": 720,
+      "generatorPassed": true,
+      "exactVisibility": {
+        "samples": 720,
+        "meanMs": 30.20847405327691,
+        "p50Ms": 29.4443359375,
+        "p95Ms": 44.555908203125,
+        "p99Ms": 51.54541015625,
+        "maxMs": 65.755615234375
+      },
+      "committedVisibility": {
+        "samples": 720,
+        "meanMs": 258.7315355088976,
+        "p50Ms": 260.701171875,
+        "p95Ms": 447.5556640625,
+        "p99Ms": 455.84521484375,
+        "maxMs": 474.955810546875
+      },
+      "durableAck": {
+        "samples": 360,
+        "meanMs": 247.80111829969618,
+        "p50Ms": 247.5,
+        "p95Ms": 434.699951171875,
+        "p99Ms": 442.800048828125,
+        "maxMs": 450.60009765625
+      },
+      "missingCommitted": 0,
+      "missingExactVisible": 0,
+      "gates": {
+        "generator": true,
+        "previewStrict": true,
+        "subsecond": true,
+        "engineeringTarget": true,
+        "cpu": false,
+        "memory": true,
+        "database": true,
+        "complete": true
+      },
+      "errors": [],
+      "durableReplayAndRestart": true,
+      "transports": [
+        {
+          "sent": 120,
+          "acknowledged": 120,
+          "errors": [],
+          "closes": []
+        },
+        {
+          "sent": 120,
+          "acknowledged": 120,
+          "errors": [],
+          "closes": []
+        },
+        {
+          "sent": 120,
+          "acknowledged": 120,
+          "errors": [],
+          "closes": []
+        }
+      ],
+      "reactionWrites": 29
+    }
+  },
+  "quality": {
+    "testFiles": 22,
+    "tests": 218,
+    "coverage": {
+      "statements": 83.86,
+      "branches": 76.25,
+      "functions": 83.89,
+      "lines": 86.47
+    },
+    "typecheck": "passed",
+    "lint": "passed",
+    "deploymentChecks": 13,
+    "builds": "passed",
+    "clientSecretScan": true,
+    "regression": {
+      "startedAt": "2026-12-30T03:21:52.343Z",
+      "deployment": "compact",
+      "suites": [
+        {
+          "name": "three-users",
+          "exitCode": 0,
+          "durationMs": 34294.15180000001
+        },
+        {
+          "name": "canvas-fixes",
+          "exitCode": 0,
+          "durationMs": 37149.41019999999
+        },
+        {
+          "name": "canvas-audit",
+          "exitCode": 0,
+          "durationMs": 45275.14349999999
+        }
+      ],
+      "passed": true,
+      "finishedAt": "2026-12-30T03:23:51.550Z"
+    },
+    "compatibilityEngines": [
+      {
+        "engine": "chromium",
+        "passed": true,
+        "checks": 8
+      },
+      {
+        "engine": "firefox",
+        "passed": true,
+        "checks": 8
+      },
+      {
+        "engine": "webkit",
+        "passed": true,
+        "checks": 8
+      }
+    ],
+    "audit": "# npm audit report\r\n\r\nminimatch  11.0.0 - 11.0.24\r\nSeverity: moderate\r\nminimatch: Superlinear Compile-Time CPU DoS in mergeRows via Repeated #mergeKeys Recomputation - https://github.com/advisories/GHSA-p9q2-3w37-w9wr\r\nfix available via `npm audit fix`\r\nnode_modules/@typescript-eslint/typescript-estree/node_modules/minimatch\r\n\r\n1 moderate severity vulnerability\r\n\r\nTo address all issues, run:\r\n  npm audit fix",
+    "productionAudit": "found 0 vulnerabilities",
+    "compatibilitySource": ".cache/free-cpu-compatibility-final/results.json",
+    "compatibilityTestCorrection": "Firefox correctly undid typed text separately from text-object creation after the capture timeout. The test now verifies a separate drawing gesture, undo, redo and undo before reload, independent of browser typing speed."
+  },
+  "limitations": [
+    "Sustained drag/reaction workload exceeds 0.1-core uncapped demand and fails intermediate-position completeness under the cap.",
+    "The dense input generator missed its requested 20-Hz schedule; its observed timings do not certify that cadence.",
+    "Pass the Doodle and private-save P95 are above one second.",
+    "Private-save timing has a small sample count and is not peer-visible drawing latency.",
+    "Windows cycle caps are not identical to Linux cgroups; Internet/Atlas latency and host cold start remain unmeasured.",
+    "No simultaneous authentication burst, long-duration crowd, large-canvas frame-rate or live-provider certification."
+  ],
+  "unconditionalProductionApproval": false
+}

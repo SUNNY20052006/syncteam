@@ -1,0 +1,370 @@
+{
+  "completedAt": "2026-12-29T15:01:59.051Z",
+  "baseline": "0791fa42ef56689aea6e0cf02a0f561d37e50fdd",
+  "scope": "Local compiled HTTPS fixtures only; no push, deployment or external email.",
+  "functionalPassed": true,
+  "unconditionalProductionApproval": false,
+  "quality": {
+    "typecheck": "passed",
+    "lint": "passed",
+    "deploymentChecks": 13,
+    "tests": 212,
+    "testFiles": 22,
+    "builds": "passed",
+    "frontendRebuiltAfterRepair": true,
+    "clientSecretScan": "passed",
+    "productionAuditVulnerabilities": 0,
+    "fullAuditVulnerabilities": 0,
+    "coverage": {
+      "statements": 84.59,
+      "branches": 76.67,
+      "functions": 85.03,
+      "lines": 87.1
+    }
+  },
+  "legacySuites": [
+    {
+      "name": "followup",
+      "exitCode": 0,
+      "durationMs": 52229.993500000004,
+      "source": ".cache/release-review/legacy/results.json"
+    },
+    {
+      "name": "p2",
+      "exitCode": 0,
+      "durationMs": 80556.0446,
+      "source": ".cache/release-review/legacy/results.json"
+    },
+    {
+      "name": "smoke",
+      "exitCode": 0,
+      "durationMs": 33630.35250000001,
+      "source": ".cache/release-review/legacy/results.json"
+    },
+    {
+      "name": "home-invites",
+      "exitCode": 0,
+      "durationMs": 56674.2377,
+      "source": ".cache/release-review/legacy/results.json"
+    },
+    {
+      "name": "home-preview",
+      "exitCode": 0,
+      "durationMs": 27393.974599999987,
+      "source": ".cache/release-review/legacy/results.json"
+    },
+    {
+      "name": "admin",
+      "exitCode": 0,
+      "durationMs": 54918.97730000003,
+      "source": ".cache/release-review/legacy/results.json"
+    },
+    {
+      "name": "three-users",
+      "exitCode": 0,
+      "durationMs": 27941.297000000002,
+      "source": ".cache/release-review/repairs/results.json"
+    },
+    {
+      "name": "p0",
+      "exitCode": 0,
+      "durationMs": 42448.568699999996,
+      "source": ".cache/release-review/p0-final/results.json"
+    },
+    {
+      "name": "p1-canvas",
+      "exitCode": 0,
+      "durationMs": 73448.05300000001,
+      "source": ".cache/release-review/legacy/results.json"
+    },
+    {
+      "name": "canvas-tools",
+      "exitCode": 0,
+      "durationMs": 35592.993700000006,
+      "source": ".cache/release-review/repairs/results.json"
+    },
+    {
+      "name": "canvas-layers",
+      "exitCode": 0,
+      "durationMs": 24981.201700000092,
+      "source": ".cache/release-review/legacy/results.json"
+    },
+    {
+      "name": "dashboard",
+      "exitCode": 0,
+      "durationMs": 50605.5052,
+      "source": ".cache/release-review/repairs/results.json"
+    },
+    {
+      "name": "dashboard-templates",
+      "exitCode": 0,
+      "durationMs": 28872.810799999977,
+      "source": ".cache/release-review/legacy/results.json"
+    },
+    {
+      "name": "canvas-fixes",
+      "exitCode": 0,
+      "durationMs": 36016.96340000001,
+      "source": ".cache/release-review/repairs/results.json"
+    },
+    {
+      "name": "canvas-assets",
+      "exitCode": 0,
+      "durationMs": 39098.73060000001,
+      "source": ".cache/release-review/legacy/results.json"
+    },
+    {
+      "name": "canvas-audit",
+      "exitCode": 0,
+      "durationMs": 53350.27559999999,
+      "source": ".cache/release-review/repairs/results.json"
+    },
+    {
+      "name": "canvas-edge-audit",
+      "exitCode": 0,
+      "durationMs": 39539.08400000003,
+      "source": ".cache/release-review/legacy/results.json"
+    }
+  ],
+  "additionalSuites": [
+    {
+      "name": "protocol",
+      "exitCode": 0,
+      "durationMs": 74179
+    },
+    {
+      "name": "preview-fidelity",
+      "exitCode": 0,
+      "durationMs": 80541
+    },
+    {
+      "name": "playful",
+      "exitCode": 0,
+      "durationMs": 108073
+    },
+    {
+      "name": "game-review",
+      "exitCode": 0,
+      "durationMs": 149958
+    },
+    {
+      "name": "editor-polish",
+      "exitCode": 0,
+      "durationMs": 43443
+    },
+    {
+      "name": "round-results",
+      "exitCode": 0,
+      "durationMs": 86471
+    },
+    {
+      "name": "playable-games",
+      "exitCode": 0,
+      "durationMs": 150413
+    },
+    {
+      "name": "doodle-sync",
+      "exitCode": 0,
+      "durationMs": 62581
+    },
+    {
+      "name": "live-comments",
+      "exitCode": 0,
+      "durationMs": 32770
+    },
+    {
+      "name": "compatibility",
+      "exitCode": 0,
+      "durationMs": 79388
+    },
+    {
+      "name": "account",
+      "exitCode": 0,
+      "durationMs": 98885
+    },
+    {
+      "name": "brevo",
+      "exitCode": 0,
+      "durationMs": 102457
+    },
+    {
+      "name": "image-cleanup",
+      "exitCode": 0,
+      "durationMs": 72843
+    },
+    {
+      "name": "local-startup",
+      "exitCode": 0,
+      "durationMs": 8071
+    }
+  ],
+  "crossBrowserFinal": {
+    "source": ".cache/browser-compatibility/results.json",
+    "engines": [
+      {
+        "engine": "chromium",
+        "passed": true,
+        "checks": 8
+      },
+      {
+        "engine": "firefox",
+        "passed": true,
+        "checks": 8
+      },
+      {
+        "engine": "webkit",
+        "passed": true,
+        "checks": 8
+      }
+    ]
+  },
+  "repairs": [
+    "Short dashboard sidebar navigation can scroll so account control stays reachable at 320x568.",
+    "Five legacy browser drivers updated for current controls and region-erasing behavior; assertions preserved."
+  ],
+  "protocol": {
+    "source": ".cache/release-review/protocol/results.json",
+    "passed": true,
+    "checks": [
+      "HTTPS public-hostname routing, secure cookies, origin enforcement, and private configuration",
+      "Images larger than 1 MB upload through Nginx and remain private across API replicas",
+      "Two ingress nodes route one canvas to a single coordinator, including Redis interruption",
+      "A killed sync server recovers acknowledged board content from MongoDB",
+      "Cold sync-node startup and durable editing work while Redis is unavailable",
+      "Malformed documents stay out of the journal and incomplete catch-up streams have a node-wide memory limit",
+      "Logout revokes access tokens and refresh cookies across both API replicas",
+      "Encrypted backups restore objects and image bytes while excluding reusable sessions",
+      "Authentication throttling is shared across replicas and ignores forged forwarding headers",
+      "100 boards and 400 sockets converge under an overlapping edit workload",
+      "A chunked 2000-object board loads and subsequent edits converge across nodes"
+    ],
+    "benchmark": {
+      "boards": 100,
+      "sockets": 400,
+      "initialObjectsPerBoard": 0,
+      "editorsPerBoard": 4,
+      "cpuProfilingEnabled": false,
+      "overlappingEdits": 400,
+      "seconds": 1.9095785999999935,
+      "applicationProcesses": {
+        "before": [
+          {
+            "service": "api-0",
+            "cpuSeconds": 5.671,
+            "residentBytes": 126787584,
+            "heapUsedBytes": 47077912
+          },
+          {
+            "service": "api-1",
+            "cpuSeconds": 5.39,
+            "residentBytes": 111603712,
+            "heapUsedBytes": 40011984
+          },
+          {
+            "service": "sync-0",
+            "cpuSeconds": 11.812,
+            "residentBytes": 174751744,
+            "heapUsedBytes": 40831568
+          },
+          {
+            "service": "sync-1",
+            "cpuSeconds": 12.438,
+            "residentBytes": 180527104,
+            "heapUsedBytes": 44934984
+          }
+        ],
+        "after": [
+          {
+            "service": "api-0",
+            "cpuSeconds": 5.687,
+            "residentBytes": 127193088,
+            "heapUsedBytes": 47591632
+          },
+          {
+            "service": "api-1",
+            "cpuSeconds": 5.404999999999999,
+            "residentBytes": 111984640,
+            "heapUsedBytes": 40523864
+          },
+          {
+            "service": "sync-0",
+            "cpuSeconds": 13.421,
+            "residentBytes": 184545280,
+            "heapUsedBytes": 41829440
+          },
+          {
+            "service": "sync-1",
+            "cpuSeconds": 15.016,
+            "residentBytes": 175849472,
+            "heapUsedBytes": 47696912
+          }
+        ],
+        "averageCpuCores": 2.208864301265218
+      },
+      "machine": {
+        "platform": "win32",
+        "node": "v22.23.4",
+        "cpu": "12th Gen Intel(R) Core(TM) i5-1235U",
+        "logicalCpus": 12,
+        "memoryBytes": 16850198528
+      },
+      "durableAckMs": {
+        "p50": 632.7811999999976,
+        "p95": 1441.5034000000014,
+        "p99": 1460.4210999999996
+      },
+      "errors": [],
+      "network": "TLS through Caddy and Nginx, two API and two sync processes, local replica set and loopback network"
+    },
+    "largeBoard": {
+      "objects": 2000,
+      "encodedBytes": 2517559,
+      "observedEditMs": [
+        249.47400000000198, 218.65209999999206, 189.37159999999858, 156.74680000000808,
+        139.55740000000515, 186.56830000001355, 158.36849999999686, 170.86599999999453,
+        209.9377999999997, 226.37149999999383
+      ],
+      "maximumObservedEditMs": 249.47400000000198,
+      "scope": "Two protocol clients through the HTTPS gateway, with 1024 text characters per object. Browser frame rate was not measured."
+    },
+    "failover": {
+      "killRequestToRecoveredContentMs": 5943.561600000001
+    },
+    "coldRedis": {
+      "bothNodesReadyMs": 1922.1797000000006,
+      "retries": 8,
+      "startupToDurableRemoteEditMs": 5784.780899999998
+    }
+  },
+  "previousNativeBrowserMeasurements": {
+    "source": "docs/doodle-handoff-results.json",
+    "rerunInThisReview": false,
+    "freshInkP95Ms": 569.6699,
+    "defaultCommittedP95Ms": 437.0886,
+    "optimizedPreviewP95Ms": 50.676,
+    "optimizedCommittedP95Ms": 447.4624,
+    "defaultCpuCores": 0.23103,
+    "optimizedCpuCores": 0.18117,
+    "cpuBudgetCores": 0.08,
+    "defaultCommittedMisses": 2,
+    "optimizedCommittedMisses": 4,
+    "receiverObservationsPerSimultaneousTrial": 720
+  },
+  "openLimits": [
+    "Configured CPU budget exceeded.",
+    "Intermediate committed-render completeness failed in previous native trials.",
+    "400-socket burst durable ACK P95 exceeds one second.",
+    "Current working tree not validated on public Render/Atlas or CPU-capped host.",
+    "Provider fixture success does not verify live delivery or OAuth settings.",
+    "Linux containers not executed.",
+    "Game history collections have no automatic retention expiry."
+  ],
+  "fixtureCleanup": "No review HTTPS listeners remained on checked fixture ports after completion; user development services were not stopped.",
+  "historicalRuns": [
+    ".cache/release-review/results.json",
+    ".cache/release-review/legacy/results.json",
+    ".cache/release-review/repairs/results.json",
+    ".cache/release-p0-final.log"
+  ],
+  "orchestrationNote": "One P0 rerun attempt collided with the active test listener on port 5443. A subsequent sequential rerun passed."
+}

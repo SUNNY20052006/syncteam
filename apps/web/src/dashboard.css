@@ -255,6 +255,10 @@
   width: 212px;
   padding: 30px 16px 0;
 }
+.dashboard .sidebar nav {
+  min-height: 0;
+  overflow-y: auto;
+}
 .dashboard .sidebar .logo {
   padding-left: 6px;
   font-size: 25px;

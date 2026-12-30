@@ -74,16 +74,19 @@ try {
       const stage = window.Konva.stages.find((s) => s.container()?.isConnected);
       let previous = new Set();
       window.commentDraws = [];
-      stage.getLayers()[1].on('draw.commentTest', () => {
-        const ids = new Set(
-          stage.find('.canvas-comment-pin').map((n) => n.id().replace(/^comment-/, '')),
-        );
-        for (const id of ids)
-          if (!previous.has(id)) window.commentDraws.push({ id, kind: 'add', at: Date.now() });
-        for (const id of previous)
-          if (!ids.has(id)) window.commentDraws.push({ id, kind: 'delete', at: Date.now() });
-        previous = ids;
-      });
+      stage
+        .findOne('Transformer')
+        .getLayer()
+        .on('draw.commentTest', () => {
+          const ids = new Set(
+            stage.find('.canvas-comment-pin').map((n) => n.id().replace(/^comment-/, '')),
+          );
+          for (const id of ids)
+            if (!previous.has(id)) window.commentDraws.push({ id, kind: 'add', at: Date.now() });
+          for (const id of previous)
+            if (!ids.has(id)) window.commentDraws.push({ id, kind: 'delete', at: Date.now() });
+          previous = ids;
+        });
     });
   }
   await delay(1500);

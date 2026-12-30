@@ -85,6 +85,17 @@ export async function collectUnusedImages(
   const protection = new Map<string, { seq: number; ids: Set<string> }>();
   for (const image of unique.values()) {
     result.scanned++;
+    if (
+      await db
+        .collection('game_round_results')
+        .findOne(
+          { resultBoardId: image.boardId, imageIds: image.imageId },
+          { projection: { _id: 1 } },
+        )
+    ) {
+      result.retained++;
+      continue;
+    }
     const board = await boards.findOne({ id: image.boardId });
     const permanentlyDeleted =
       board?.deleted && board.deletedAt instanceof Date && board.deletedAt < cutoff;

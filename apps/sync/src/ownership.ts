@@ -6,6 +6,7 @@ import { HttpError } from '@syncteam/server';
 export type OwnerFence = { nodeId: string; epoch: number };
 export type ServingOwner = OwnerFence & { deadline: number; endpoint: string };
 export const OWNER_LEASE_MS = Number(process.env.SYNC_OWNER_LEASE_MS ?? 5000);
+export const ownerDeadline = (started: number) => started + OWNER_LEASE_MS - 500;
 if (!Number.isInteger(OWNER_LEASE_MS) || OWNER_LEASE_MS < 3000 || OWNER_LEASE_MS > 30000)
   throw new Error('SYNC_OWNER_LEASE_MS must be between 3000 and 30000');
 export async function registerWorker(db: Db, nodeId: string, endpoint: string) {
@@ -90,7 +91,7 @@ export async function resolveOwner(db: Db, boardId: string, nodeId: string, endp
     epoch: board.ownerEpoch as number,
     endpoint: board.ownerEndpoint as string,
     // Only a successful claim/renewal establishes local serving authority.
-    deadline: current ? started + OWNER_LEASE_MS - 500 : 0,
+    deadline: current ? ownerDeadline(started) : 0,
   };
 }
 export async function renewOwner(db: Db, boardId: string, owner: ServingOwner) {
@@ -102,7 +103,7 @@ export async function renewOwner(db: Db, boardId: string, owner: ServingOwner) {
       { $set: { ownerLeaseUntil: { $add: ['$$NOW', OWNER_LEASE_MS] } } },
     ]);
   if (!updated.matchedCount) throw new HttpError(409, 'OWNER_FENCED', 'Canvas ownership changed.');
-  owner.deadline = started + OWNER_LEASE_MS - 500;
+  owner.deadline = ownerDeadline(started);
 }
 export async function releaseOwner(db: Db, boardId: string, owner: OwnerFence) {
   await db
@@ -142,6 +143,6 @@ export async function renewOwners(db: Db, targets: { id: string; owner: ServingO
     );
   }
   for (const target of active)
-    if (valid.has(target.id)) target.owner.deadline = started + OWNER_LEASE_MS - 500;
+    if (valid.has(target.id)) target.owner.deadline = ownerDeadline(started);
   return valid;
 }

@@ -10,6 +10,7 @@ import { MongoMemoryReplSet } from 'mongodb-memory-server';
 import { MongoClient } from 'mongodb';
 import { generate } from 'selfsigned';
 import { pathToFileURL } from 'node:url';
+import { limitCpu } from './cpu-limit.mjs';
 
 export async function productionFixture({
   port = 5443,
@@ -36,7 +37,11 @@ export async function productionFixture({
       cwd: resolve('.'),
       env,
       windowsHide: true,
-      stdio: ['ignore', 'pipe', 'pipe'],
+      stdio: [
+        process.env.TEST_HOST_CPU_CORES && name.startsWith('host-') ? 'pipe' : 'ignore',
+        'pipe',
+        'pipe',
+      ],
     });
     child.stdout.pipe(log, { end: false });
     child.stderr.pipe(log, { end: false });
@@ -269,12 +274,23 @@ export async function productionFixture({
     if (deployment !== 'compact') await startRedis();
     const apiPorts = [port + 10, port + 11],
       syncPorts = [port + 20, port + 21];
+    let hostLimits;
     async function startService(kind, index) {
       const servicePort = (kind === 'sync' ? syncPorts : apiPorts)[index];
       const child = await launch(
         process.execPath,
         [
-          ...(kind === 'host' ? ['--max-old-space-size=192'] : []),
+          ...(kind === 'host'
+            ? [
+                '--max-old-space-size=192',
+                '--max-semi-space-size=8',
+                '--v8-pool-size=1',
+                '--single-threaded-gc',
+              ]
+            : []),
+          ...(kind === 'host' && process.env.TEST_HOST_CPU_CORES
+            ? ['--import', pathToFileURL(resolve('scripts/cpu-gate.mjs')).href]
+            : []),
           ...(oauthMocks && ['api', 'host'].includes(kind)
             ? ['--import', pathToFileURL(resolve('scripts/oauth-provider-fixture.mjs')).href]
             : []),
@@ -295,6 +311,21 @@ export async function productionFixture({
         `${kind}-${index}`,
       );
       services.push({ kind, index, ...child });
+      if (kind === 'host' && process.env.TEST_HOST_CPU_CORES) {
+        const limited = await limitCpu(child.child, Number(process.env.TEST_HOST_CPU_CORES));
+        hostLimits = limited.applied;
+        limited.helper.once('exit', () => {
+          if (child.child.exitCode === null && !child.child.killed) child.child.kill();
+        });
+        await writeFile(filePath('cpu-limit.json'), JSON.stringify(limited.applied, null, 2));
+        child.child.stdin.end('limited\n');
+        // Closing the target releases the helper; do not release the cap early.
+        children.push({
+          child: limited.helper,
+          exit: new Promise((done) => limited.helper.once('exit', done)),
+          name: 'cpu-limit',
+        });
+      }
       await waitFor(
         async () => (await fetch(`http://127.0.0.1:${servicePort}/readyz`)).ok,
         `${kind}-${index}`,
@@ -358,7 +389,11 @@ export async function productionFixture({
       )
       .replace(
         'reverse_proxy web:8080',
-        `reverse_proxy 127.0.0.1:${deployment === 'compact' ? apiPorts[0] : port + 1}`,
+        `reverse_proxy 127.0.0.1:${deployment === 'compact' ? apiPorts[0] : port + 1} {
+    transport http {
+      keepalive 2s
+    }
+  }`,
       );
     await writeFile(filePath('Caddyfile'), caddyConfig);
     for (const folder of ['caddy-data', 'caddy-config', 'caddy-appdata', 'caddy-localappdata'])
@@ -421,7 +456,13 @@ export async function productionFixture({
           },
         );
         req.on('error', reject);
-        req.setTimeout(15000, () => req.destroy(new Error('HTTPS request timed out')));
+        // Password hashing/startup at a fractional CPU quota is setup work,
+        // not an edit-latency observation. Keep drawing observation deadlines
+        // unchanged; report setup failures with their route instead of losing
+        // the entire drawing trial to the fixture's short control timeout.
+        req.setTimeout(process.env.TEST_HOST_CPU_CORES ? 45000 : 15000, () =>
+          req.destroy(new Error(`HTTPS request timed out: ${method} ${path.split('?')[0]}`)),
+        );
         req.end(data);
       });
     }
@@ -440,6 +481,9 @@ export async function productionFixture({
       close,
       startRedis,
       restartHost: () => restartService('host', 0),
+      get hostLimits() {
+        return hostLimits;
+      },
       adminUri,
       stopRedis: async () => {
         redis.child.kill();

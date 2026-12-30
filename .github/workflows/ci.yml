@@ -52,6 +52,15 @@ jobs:
       - run: node --import tsx scripts/production-verification.mjs
         env: { TEST_PRODUCTION_LOAD: '1' }
       - run: node scripts/production-regression.mjs
+      - run: node --import tsx scripts/browser-preview-fidelity.mjs
+      - run: node --import tsx scripts/browser-playful.mjs
+      - run: node --import tsx scripts/browser-game-review.mjs
+      - run: node --import tsx scripts/browser-editor-polish.mjs
+      - run: node --import tsx scripts/browser-round-results.mjs
+      - run: node --import tsx scripts/browser-playable-games.mjs
+      - run: node --import tsx scripts/browser-doodle-sync.mjs
+      - run: node scripts/browser-live-comments.mjs
+        env: { BROWSER_ARTIFACTS: '.cache/preview-comments-regression' }
       - run: node --import tsx scripts/browser-compatibility.mjs
       - run: node --import tsx scripts/browser-account.mjs
       - run: npm run test:brevo-browser
@@ -64,6 +73,21 @@ jobs:
             .cache/*verification/**/*.json
             .cache/https-regression/**/*.json
             .cache/https-regression/**/*.png
+            .cache/preview-fidelity/*.json
+            .cache/preview-fidelity/*.png
+            .cache/editor-polish-browser/*.json
+            .cache/editor-polish-browser/*.png
+            docs/screenshots/round-results/*.json
+            docs/screenshots/round-results/*.png
+            docs/screenshots/playable-games/*.json
+            docs/screenshots/playable-games/*.png
+            .cache/doodle-sync/*.json
+            .cache/doodle-sync/*.png
+            .cache/playful-browser/*.json
+            .cache/playful-browser/*.png
+            docs/screenshots/games/*.json
+            docs/screenshots/games/*.png
+            .cache/preview-comments-regression/*.json
             .cache/browser-compatibility/*.json
             .cache/browser-compatibility/**/*.png
             .cache/account-browser/*.json

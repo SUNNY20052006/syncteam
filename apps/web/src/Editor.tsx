@@ -1,6 +1,27 @@
+import { PrivateDrawing, type PrivateDrawingHandle } from './PrivateDrawing';
+import { CanvasNodeView } from './CanvasObjectView';
+import { eraseSweep } from '@syncteam/shared';
+import { toolCursor } from './tool-cursors';
 import { ErrorNotice } from './form-controls';
 import { useDialogs } from './Dialogs';
 import { useModal } from './use-modal';
+import { creditedArtwork, relevantCredits } from './creation-credits';
+import {
+  usePlayful,
+  PlayPanel,
+  StickerPanel,
+  ReactionPicker,
+  ReactionBadges,
+  RoundBar,
+  PlayfulCredits,
+} from './Playful';
+import {
+  gameAreaWritable,
+  gameCanvasLocked,
+  overlapsGame,
+  type ReactionKind,
+} from '@syncteam/shared';
+import { Gamepad2, Smile, Sticker } from 'lucide-react';
 import { Logo } from './Logo';
 import { CanvasToolkit, CanvasToolMenu } from './CanvasChrome';
 import { useCamera } from './canvas-camera';
@@ -16,20 +37,7 @@ import {
 } from 'react';
 import { createPortal, flushSync } from 'react-dom';
 import * as Y from 'yjs';
-import {
-  Stage,
-  Layer,
-  Group,
-  Rect,
-  Ellipse,
-  Circle,
-  Line,
-  Arrow,
-  Text,
-  Transformer,
-  Path,
-  Image as CanvasImage,
-} from 'react-konva';
+import { Stage, Layer, Group, Rect, Circle, Line, Arrow, Text, Transformer } from 'react-konva';
 import type Konva from 'konva';
 import {
   ArrowLeft,
@@ -77,6 +85,7 @@ import {
 } from 'lucide-react';
 import {
   addObject,
+  readObjects,
   patchObject,
   materializeObject,
   objectsMap,
@@ -103,8 +112,12 @@ import {
   type Anchor,
   type EdgeEndpoint,
   type Presence,
+  BRUSH_KINDS,
+  type BrushKind,
 } from '@syncteam/shared';
 import { Collaboration } from './collaboration';
+import { RemotePreviewLayer } from './RemotePreviewLayer';
+import { BrushPicker } from './BrushPicker';
 import { api, isUnavailable, readCache, type Board, type User } from './api';
 import {
   anchoredZoom,
@@ -118,7 +131,7 @@ import {
 } from './canvas-viewport';
 import { InvitationsButton } from './Invitations';
 import { colorChannel, primaryColorFor, textColorFor } from './colors';
-import { labelConfig, shapePath, shapeDetailPath } from './canvas-presentation';
+import { labelConfig } from './canvas-presentation';
 import { exportSvg } from './svg';
 import { measureLabel } from './text-layout';
 import { ShapeIcon, type ShapeIconKind } from './ShapeIcon';
@@ -146,7 +159,6 @@ import {
   parseClipboardObjects,
 } from './canvas-transfer';
 import { CanvasMinimap } from './CanvasMinimap';
-import { RichLabel } from './RichLabel';
 import { useOfflineActions } from './offline-actions';
 import { CanvasCommentPanel, useCanvasComments } from './CanvasComments';
 type Tool =
@@ -218,7 +230,7 @@ const tools: ToolbarTool[] = [
   { id: 'image', icon: ImagePlus, label: 'Image', key: 'I' },
   { id: 'arrow', shape: 'arrow', label: 'Arrow', key: 'A' },
   { id: 'line', shape: 'line', label: 'Line', key: 'L' },
-  { id: 'eraser', icon: Eraser, label: 'Object eraser', key: 'E' },
+  { id: 'eraser', icon: Eraser, label: 'Eraser', key: 'E' },
 ];
 const extraTools: ToolbarTool[] = [
   { id: 'highlighter', icon: Highlighter, label: 'Highlighter', key: 'M' },
@@ -237,16 +249,28 @@ const shapeTools: { id: ShapeIconKind; label: string }[] = [
   { id: 'line', label: 'Line' },
   { id: 'arrow', label: 'Arrow' },
 ];
-export function Editor({
-  boardId,
-  user,
-  onBack,
-}: {
+type EditorProps = {
   boardId: string;
   user: User;
   onBack: () => void;
-}) {
-  const [collab] = useState(() => new Collaboration(boardId, user.id));
+  query?: string;
+  onNavigate?: (url: string, replace?: boolean) => void;
+};
+export function Editor(props: EditorProps) {
+  const [generation, setGeneration] = useState(0);
+  return (
+    <EditorSession key={generation} {...props} onRoundReset={() => setGeneration((n) => n + 1)} />
+  );
+}
+function EditorSession({
+  boardId,
+  user,
+  onBack,
+  query = '',
+  onNavigate,
+  onRoundReset,
+}: EditorProps & { onRoundReset: () => void }) {
+  const [collab] = useState(() => new Collaboration(boardId, user.id, onRoundReset));
   const dialogs = useDialogs();
   const [, refresh] = useState(0);
   const [board, setBoard] = useState<Board | null>(null),
@@ -260,6 +284,86 @@ export function Editor({
     [historyOpen, setHistoryOpen] = useState(false),
     [exportOpen, setExportOpen] = useState(false);
   const [propertiesOpen, setPropertiesOpen] = useState(false);
+  const queryParams = new URLSearchParams(query),
+    panel = queryParams.get('panel') ?? '';
+  const stickerEditing = queryParams.has('editSticker'),
+    stickerReturn = queryParams.get('returnBoard');
+  const reactionControl = useRef<HTMLButtonElement>(null);
+  const playful = usePlayful(boardId, collab, !!board);
+  const [reaction, setReaction] = useState<ReactionKind>();
+  const privateGame =
+    playful.game?.mode === 'secret-reveal' &&
+    playful.game.phase === 'running' &&
+    playful.game.participants.includes(user.id) &&
+    board?.role !== 'viewer'
+      ? playful.game
+      : undefined;
+  const privateRound = !!privateGame;
+  const privateDrawing = useRef<PrivateDrawingHandle>(null);
+  const [privateHistory, setPrivateHistory] = useState({ undo: false, redo: false });
+  const privateTools: string[] = [...tools, ...extraTools, ...shapeTools]
+    .map((t) => t.id)
+    .filter((id) => id !== 'image');
+  const [privateSelection, setPrivateSelection] = useState<CanvasObject>();
+  const [privateObjects, setPrivateObjects] = useState<CanvasObject[]>([]);
+  const erasing = useRef<Point>();
+  const playControl = useRef<HTMLButtonElement>(null);
+  const [eraserPosition, setEraserPosition] = useState<Point>();
+  const navigate = (url: string, replace = false) => {
+    if (onNavigate) onNavigate(url, replace);
+    else if (replace) location.replace(url);
+    else location.assign(url);
+  };
+  function openPanel(name: string) {
+    navigate(
+      `/board/${boardId}?panel=${name}${name === 'play' && playful.game ? `&session=${playful.game.id}` : ''}`,
+    );
+  }
+  function closePanel() {
+    if (history.state?.canvasPanel) history.back();
+    else navigate(`/board/${boardId}`, true);
+  }
+  function back() {
+    if (stickerEditing && stickerReturn) {
+      if (collab.pending || collab.status !== 'synced') {
+        setError('Wait for the sticker to finish saving before returning to the drawer.');
+        return;
+      }
+      navigate('/board/' + stickerReturn + '?panel=stickers', true);
+      return;
+    }
+    if (panel) closePanel();
+    else onBack();
+  }
+  function locateRound() {
+    const area = playful.game?.area;
+    if (area) {
+      const scale = Math.max(
+        0.1,
+        Math.min(1, (size.w - (size.w > 900 ? 600 : 120)) / area.w, (size.h - 240) / area.h),
+      );
+      setView({
+        scale,
+        x: size.w / 2 - (area.x + area.w / 2) * scale,
+        y: size.h / 2 - (area.y + area.h / 2) * scale,
+      });
+    }
+  }
+  useEffect(() => {
+    if (panel === 'brushes') {
+      setBrushPickerOpen(true);
+      setTool('pen');
+    }
+    if (panel === 'share') setShare(true);
+  }, [panel]);
+  const [brushPickerOpen, setBrushPickerOpen] = useState(false);
+  const [brush, setBrush] = useState<BrushKind>(() => {
+    const saved = readCache<BrushKind>(`syncteam-brush:${user.id}`);
+    return saved && BRUSH_KINDS.includes(saved) ? saved : 'normal';
+  });
+  useEffect(() => {
+    localStorage.setItem(`syncteam-brush:${user.id}`, JSON.stringify(brush));
+  }, [brush, user.id]);
   const [extraOpen, setExtraOpen] = useState(false);
   const [minimap, setMinimap] = useState(false);
   const [following, setFollowing] = useState('');
@@ -308,6 +412,75 @@ export function Editor({
     preview: previewView,
     finish: finishCamera,
   } = useCamera(stage, container);
+  useEffect(() => {
+    locateRound();
+  }, [
+    playful.game?.id,
+    playful.game?.round,
+    playful.game?.phase,
+    playful.game?.activeUserId,
+    size.w,
+    size.h,
+  ]);
+  const activePhase = useRef({ key: '', playing: false, joined: false });
+  useEffect(() => {
+    const g = playful.game,
+      key = g
+        ? g.id +
+          ':' +
+          g.round +
+          ':' +
+          g.phase +
+          ':' +
+          g.participants.includes(user.id) +
+          ':' +
+          (g.activeUserId ?? '')
+        : '';
+    if (g?.phase === 'running' && activePhase.current.key !== key) {
+      setSelected([]);
+      setEditing(null);
+      setTool(
+        g.participants.includes(user.id) &&
+          (g.mode !== 'pass-the-doodle' || g.activeUserId === user.id)
+          ? 'pen'
+          : 'select',
+      );
+      setBrushPickerOpen(false);
+      locateRound();
+      if (
+        panel === 'play' &&
+        g.participants.includes(user.id) &&
+        (!activePhase.current.playing || !activePhase.current.joined || g.activeUserId === user.id)
+      )
+        closePanel();
+    }
+    activePhase.current = {
+      key,
+      playing: g?.phase === 'running',
+      joined: !!g?.participants.includes(user.id),
+    };
+  }, [
+    playful.game?.id,
+    playful.game?.round,
+    playful.game?.phase,
+    playful.game?.participants,
+    playful.game?.activeUserId,
+  ]);
+  const resultTransition = useRef<{ key: string; phase: string }>();
+  useEffect(() => {
+    const g = playful.game;
+    if (!g) return;
+    const key = g.id + ':' + g.round,
+      previous = resultTransition.current;
+    if (
+      previous?.key === key &&
+      ['running', 'paused'].includes(previous.phase) &&
+      ['ended', 'revealed'].includes(g.phase) &&
+      (g.mode !== 'secret-reveal' || g.participants.includes(user.id))
+    )
+      navigate('/board/' + boardId + '?panel=play&session=' + g.id + '&resultRound=' + g.round);
+    resultTransition.current = { key, phase: g.phase };
+  }, [playful.game?.id, playful.game?.round, playful.game?.phase]);
   const textRange = useRef<{ id: string; start: number; end: number }>();
   const relativeRange = useRef<{
     id: string;
@@ -319,6 +492,29 @@ export function Editor({
   const drawing = useRef<{ id: string; start: Point; type: Tool } | null>(null),
     objectsRef = useRef<CanvasObject[]>([]),
     dragStarts = useRef<CanvasObject[]>([]);
+  const finishGesture = useRef(() => {});
+  const [sealedTurn, setSealedTurn] = useState('');
+  const game = playful.game;
+  const activeDoodle =
+    game?.mode === 'pass-the-doodle' && game.phase === 'running' && game.activeUserId === user.id;
+  const turnKey = activeDoodle ? `${game.id}:${game.round}:${game.turn}:${game.endAt}` : '';
+  const turnSealed = !!turnKey && sealedTurn === turnKey;
+  const sealed = useRef(false);
+  sealed.current = turnSealed;
+  useEffect(() => {
+    if (!activeDoodle || !game) return;
+    // Reserve measured durable-save time using an absolute local deadline.
+    // The server cutoff is unchanged; late writes receive no extra authority.
+    const timer = setTimeout(
+      () => {
+        finishGesture.current();
+        sealed.current = true;
+        setSealedTurn(turnKey);
+      },
+      Math.max(0, (playful.deadlineAt ?? Date.now()) - Date.now() - collab.turnDrainMs),
+    );
+    return () => clearTimeout(timer);
+  }, [turnKey, playful.deadlineAt, collab.turnDrainMs]);
   const edgeDraft = useRef<EdgeDraft | null>(null);
   const [edgePreview, setEdgePreview] = useState<EdgePreview | null>(null);
   const touchPoints = useRef(new Map<number, Point>());
@@ -327,6 +523,31 @@ export function Editor({
   const pendingTouch = useRef<{ point: Point; shift: boolean; action?: () => void } | null>(null);
   const all = useMemo(() => collab.readPresentation(), [collab, collab.documentVersion]);
   const images = useCanvasImages(boardId, user.id, all);
+  const minimapObjects = useMemo(
+    () =>
+      !minimap || !privateGame
+        ? all
+        : [
+            ...all,
+            ...privateObjects.map((o) => ({
+              ...o,
+              x: privateGame.area.x + (o.x * privateGame.area.w) / 600,
+              y: privateGame.area.y + (o.y * privateGame.area.h) / 440,
+              w: (o.w * privateGame.area.w) / 600,
+              h: (o.h * privateGame.area.h) / 440,
+              strokeWidth: (o.strokeWidth * privateGame.area.w) / 600,
+              fontSize: (o.fontSize * privateGame.area.w) / 600,
+              points: o.points.map(
+                (v, i) => v * (i % 2 ? privateGame.area.h / 440 : privateGame.area.w / 600),
+              ),
+              textRuns: o.textRuns?.map((r) => ({
+                ...r,
+                ...(r.fontSize ? { fontSize: (r.fontSize * privateGame.area.w) / 600 } : {}),
+              })),
+            })),
+          ],
+    [all, privateObjects, minimap, privateGame?.area],
+  );
   const selected = useMemo(() => groupSelection(all, selection), [all, selection]);
   const selectedIds = useMemo(() => new Set(selected), [selected]);
   const lookup = useMemo(() => new Map(all.map((o) => [o.id, o])), [all]);
@@ -337,7 +558,7 @@ export function Editor({
   const dragBounds = useRef<ReturnType<typeof selectionBounds>>();
   const activeObjectDrag = useRef<string>();
   objectsRef.current = all;
-  const current = lookup.get(editing ?? selected[0]);
+  const current = privateRound ? privateSelection : lookup.get(editing ?? selected[0]);
   let inlineStyle: Partial<import('@syncteam/shared').TextStyle> = {};
   if (
     current &&
@@ -374,6 +595,15 @@ export function Editor({
     () => (selectedIds.size ? all.filter((o) => selectedIds.has(o.id)) : []),
     [all, selectedIds],
   );
+  function objectWritable(o: CanvasObject) {
+    const game = playful.game;
+    return (
+      !game ||
+      (!gameCanvasLocked(game, user.id, game.serverNow) &&
+        (gameAreaWritable(game, user.id, game.serverNow) ||
+          !overlapsGame(objectBounds(o, all), game.area)))
+    );
+  }
   const channel = colorChannel(current?.type ?? tool);
   const primaryColor = current
     ? ((current.type === 'text' ? inlineStyle.color : undefined) ?? primaryColorFor(current))
@@ -396,11 +626,24 @@ export function Editor({
     !!board &&
     (collab.access?.writable ?? (board.role !== 'viewer' && !board.archived)) &&
     !collab.accessChanging &&
-    collab.status !== 'denied';
+    !collab.roundBlocked &&
+    !turnSealed &&
+    collab.status !== 'denied' &&
+    !(playful.game && gameCanvasLocked(playful.game, user.id, playful.game.serverNow));
   useEffect(() => {
     if (editable) return;
     setEditing(null);
   }, [editable]);
+  useLayoutEffect(() => {
+    if (editable) return;
+    if (drawing.current?.type === 'pen') collab.cancelInk();
+    drawing.current = null;
+    edgeDraft.current = null;
+    pendingTouch.current = null;
+    erasing.current = undefined;
+    setEdgePreview(null);
+    setMarquee(null);
+  }, [editable, collab]);
   useEffect(() => {
     if (!board || !collab.access) return;
     const role = collab.access.role;
@@ -617,13 +860,22 @@ export function Editor({
     });
   }, [collab, awarenessSelection, editing]);
   function changeGroup(ungroup: boolean) {
-    if (!editable || (!ungroup && selectedObjects.length < 2)) return;
+    if (
+      !editable ||
+      selectedObjects.some((o) => !objectWritable(o)) ||
+      (!ungroup && selectedObjects.length < 2)
+    )
+      return;
     collab.undo.stopCapturing();
     setObjectGroup(collab.doc, selected, ungroup ? undefined : crypto.randomUUID());
     collab.undo.stopCapturing();
   }
   function remove() {
-    if (!editable) return;
+    if (privateRound) {
+      privateDrawing.current?.remove();
+      return;
+    }
+    if (!editable || selectedObjects.some((o) => !objectWritable(o))) return;
     collab.undo.stopCapturing();
     deleteObjects(collab.doc, selected);
     setSelected([]);
@@ -765,13 +1017,13 @@ export function Editor({
       target instanceof HTMLElement &&
       (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName));
     const copying = (event: ClipboardEvent) => {
-      if (inField(event.target) || !selected.length || historyOpen) return;
+      if (privateRound || inField(event.target) || !selected.length || historyOpen) return;
       const encoded = copy();
       event.clipboardData?.setData('text/plain', encoded);
       event.preventDefault();
     };
     const pasting = (event: ClipboardEvent) => {
-      if (inField(event.target) || !editable || historyOpen) return;
+      if (privateRound || inField(event.target) || !editable || historyOpen) return;
       const file = [...(event.clipboardData?.files ?? [])].find((f) =>
         ['image/png', 'image/jpeg', 'image/webp'].includes(f.type),
       );
@@ -785,7 +1037,7 @@ export function Editor({
       window.removeEventListener('copy', copying);
       window.removeEventListener('paste', pasting);
     };
-  }, [all, selected, editable, historyOpen, view, size]);
+  }, [all, selected, editable, historyOpen, view, size, privateRound]);
   useEffect(() => {
     function down(e: KeyboardEvent) {
       if (historyOpen) {
@@ -793,9 +1045,31 @@ export function Editor({
         return;
       }
       const target = e.target as HTMLElement;
+      if (
+        target.closest('[role="dialog"]') ||
+        (!privateRound && target.closest('.private-drawing'))
+      )
+        return;
       if (['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName) || target.isContentEditable)
         return;
       const mod = e.ctrlKey || e.metaKey;
+      if (privateRound) {
+        if (mod && ['z', 'y'].includes(e.key.toLowerCase())) {
+          e.preventDefault();
+          if (e.shiftKey || e.key.toLowerCase() === 'y') privateDrawing.current?.redo();
+          else privateDrawing.current?.undo();
+        } else if (['Delete', 'Backspace'].includes(e.key)) {
+          e.preventDefault();
+          privateDrawing.current?.remove();
+        } else if (!mod) {
+          const found = [...tools, ...extraTools].find(
+            (t) => t.key.toLowerCase() === e.key.toLowerCase() && privateTools.includes(t.id),
+          );
+          if (found) activateTool(found.id);
+          if (e.key === 'Escape') setBrushPickerOpen(false);
+        }
+        return;
+      }
       if (e.code === 'Space') {
         e.preventDefault();
         setSpace(true);
@@ -812,6 +1086,8 @@ export function Editor({
         setHelp(false);
         setLibrary(false);
         setExtraOpen(false);
+        setBrushPickerOpen(false);
+        setReaction(undefined);
         setCommentPin(undefined);
         setFollowing('');
         clearMark();
@@ -884,7 +1160,7 @@ export function Editor({
       window.removeEventListener('keyup', up);
       window.removeEventListener('blur', blur);
     };
-  }, [selected, all, editable, historyOpen]);
+  }, [selected, all, editable, historyOpen, privateRound]);
   const world = (): Point => {
     const p = stage.current?.getPointerPosition() ?? { x: 0, y: 0 };
     const current = liveView.current;
@@ -892,6 +1168,14 @@ export function Editor({
   };
   const snap = (value: number) => (snapToGrid ? snapCoordinate(value) : value);
   function activateTool(next: Tool) {
+    if (
+      next === 'image' &&
+      playful.game &&
+      ['lobby', 'running', 'paused'].includes(playful.game.phase)
+    )
+      return;
+    if (privateRound && !privateTools.includes(next)) return;
+    if (next === 'eraser' && width < 1) setWidth(1);
     setExtraOpen(false);
     clearMark();
     if (next === 'image') {
@@ -1037,6 +1321,7 @@ export function Editor({
     };
   }
   function pointerDown(e: Konva.KonvaEventObject<PointerEvent>) {
+    if (privateRound) return;
     if (e.evt.button > 0 || tool === 'hand' || space || !editable || suppressTouch.current) return;
     if (tool === 'select' && e.target !== e.target.getStage()) return;
     const p = world();
@@ -1047,14 +1332,40 @@ export function Editor({
     if (tool === 'text' || tool === 'sticky') e.evt.preventDefault();
     beginDrawing(p, e.evt.shiftKey);
   }
+  function eraseAt(a: Point, b: Point) {
+    try {
+      eraseSweep(collab.doc, readObjects(collab.doc), a, b, width, objectWritable);
+    } catch (e) {
+      erasing.current = undefined;
+      setError((e as Error).message);
+    }
+  }
   function beginDrawing(p: Point, shift: boolean) {
+    if (!editable || sealed.current) return;
+    if (reaction) return;
+    const game = playful.game;
+    if (
+      game &&
+      !gameAreaWritable(game, user.id) &&
+      overlapsGame({ x: p.x, y: p.y, w: 0, h: 0 }, game.area)
+    ) {
+      setError('This round area is reserved for its current player. You can draw elsewhere.');
+      return;
+    }
+    setBrushPickerOpen(false);
+    if (panel === 'brushes') closePanel();
     setEditing(null);
     if (tool === 'select') {
       setSelected(shift ? selected : []);
       setMarquee({ start: p, end: p });
       return;
     }
-    if (tool === 'eraser') return;
+    if (tool === 'eraser') {
+      collab.undo.stopCapturing();
+      erasing.current = p;
+      eraseAt(p, p);
+      return;
+    }
     if (tool === 'comment') {
       setCommentPin(p);
       setTool('select');
@@ -1097,6 +1408,7 @@ export function Editor({
     collab.undo.stopCapturing();
     const id = crypto.randomUUID();
     const textTarget = tool === 'text' ? nodeAt(p) : undefined;
+    setBrushPickerOpen(false);
     const origin = textTarget
       ? { x: textTarget.x + textTarget.w / 2, y: textTarget.y + textTarget.h / 2 }
       : tool === 'pen'
@@ -1104,6 +1416,13 @@ export function Editor({
         : { x: snap(p.x), y: snap(p.y) };
     const w = ['text', 'sticky'].includes(tool) ? 220 : tool === 'pen' ? 1 : 0;
     const h = tool === 'sticky' ? 200 : tool === 'text' ? 50 : tool === 'pen' ? 1 : 0;
+    if (tool === 'pen')
+      collab.beginInk(
+        { id, stroke, strokeWidth: width, opacity, brush },
+        origin.x,
+        origin.y,
+        activeDoodle,
+      );
     addObject(collab.doc, {
       id,
       type: tool as ObjectKind,
@@ -1119,6 +1438,7 @@ export function Editor({
       align: tool === 'sticky' ? 'left' : 'center',
       text: tool === 'sticky' ? 'Your next great idea…' : tool === 'text' ? 'Write something…' : '',
       points: tool === 'pen' ? [0, 0] : [],
+      ...(tool === 'pen' && brush !== 'normal' ? { brush: { v: 1 as const, kind: brush } } : {}),
     });
     if (tool === 'text' || tool === 'sticky') {
       flushSync(() => {
@@ -1133,10 +1453,17 @@ export function Editor({
       drawing.current = { id, start: p, type: tool };
     }
   }
-  function pointerMove() {
+  function pointerMove(event: Konva.KonvaEventObject<PointerEvent>) {
     if (suppressTouch.current) return;
     const p = world();
     collab.awareness({ cursor: p });
+    if (erasing.current && editable) {
+      if (distance(erasing.current, p) >= Math.max(0.5, width / 8)) {
+        eraseAt(erasing.current, p);
+        if (erasing.current) erasing.current = p;
+      }
+      return;
+    }
     if (pendingTouch.current && !pendingTouch.current.action) {
       const pending = pendingTouch.current;
       if (
@@ -1164,16 +1491,45 @@ export function Editor({
       return;
     }
     const draw = drawing.current;
+    if (!editable || sealed.current) {
+      drawing.current = null;
+      return;
+    }
     if (!draw) return;
     if (draw.type === 'pen') {
       const o = objectsMap(collab.doc).get(draw.id);
       const points = (o?.get('points') ?? []) as number[] | Y.Array<number>;
-      const x = p.x - draw.start.x,
-        y = p.y - draw.start.y;
-      const lastX = points instanceof Y.Array ? points.get(points.length - 2) : points.at(-2);
-      const lastY = points instanceof Y.Array ? points.get(points.length - 1) : points.at(-1);
-      if (Math.hypot(x - (lastX ?? 0), y - (lastY ?? 0)) > 1.5 / view.scale)
-        appendPenPoints(collab.doc, draw.id, [x, y]);
+      let lastX = (points instanceof Y.Array ? points.get(points.length - 2) : points.at(-2)) ?? 0;
+      let lastY = (points instanceof Y.Array ? points.get(points.length - 1) : points.at(-1)) ?? 0;
+      const moved: number[] = [];
+      const capture = (x: number, y: number) => {
+        x -= draw.start.x;
+        y -= draw.start.y;
+        if (Math.hypot(x - lastX, y - lastY) > 1.5 / view.scale) {
+          moved.push(x, y);
+          lastX = x;
+          lastY = y;
+        }
+      };
+      const samples = event.evt.getCoalescedEvents?.();
+      const content = stage.current?.content;
+      if (content && samples && samples.length > 1) {
+        const box = content.getBoundingClientRect(),
+          current = liveView.current;
+        const scaleX = box.width / content.clientWidth || 1;
+        const scaleY = box.height / content.clientHeight || 1;
+        for (const point of samples)
+          capture(
+            ((point.clientX - box.left) / scaleX - current.x) / current.scale,
+            ((point.clientY - box.top) / scaleY - current.y) / current.scale,
+          );
+      }
+      capture(p.x, p.y);
+      if (moved.length) {
+        appendPenPoints(collab.doc, draw.id, moved);
+        for (let i = 0; i < moved.length; i += 2)
+          collab.preview.pointInk(moved[i] + draw.start.x, moved[i + 1] + draw.start.y);
+      }
     } else {
       const x = snap(Math.min(draw.start.x, p.x));
       const y = snap(Math.min(draw.start.y, p.y));
@@ -1186,7 +1542,21 @@ export function Editor({
     }
   }
   function pointerUp() {
+    if (!editable || sealed.current) {
+      drawing.current = null;
+      edgeDraft.current = null;
+      pendingTouch.current = null;
+      erasing.current = undefined;
+      marking.current = false;
+      return;
+    }
     if (suppressTouch.current) return;
+    if (erasing.current) {
+      eraseAt(erasing.current, world());
+      erasing.current = undefined;
+      collab.undo.stopCapturing();
+      return;
+    }
     const pending = pendingTouch.current;
     pendingTouch.current = null;
     if (pending) {
@@ -1264,6 +1634,7 @@ export function Editor({
         h: Math.max(1, box.h),
         points: points.map((v, i) => v - (i % 2 ? box.y : box.x)),
       });
+      collab.finishInk();
     } else if (o && Math.abs(o.w) < 5 && Math.abs(o.h) < 5)
       patchObject(collab.doc, o.id, { w: 180, h: draw.type === 'ellipse' ? 120 : 100 });
     else if (o && snapToGrid && (o.w === 0 || o.h === 0))
@@ -1272,11 +1643,36 @@ export function Editor({
     collab.undo.stopCapturing();
     if (draw.type !== 'pen') setTool('select');
   }
+  finishGesture.current = () => {
+    pointerUp();
+    textEditor.current?.blur();
+    if (activeObjectDrag.current)
+      stage.current?.findOne('#' + activeObjectDrag.current)?.stopDrag();
+    transformer.current?.stopTransform();
+    collab.undo.stopCapturing();
+  };
   function selectObject(
     o: CanvasObject,
     e: Konva.KonvaEventObject<PointerEvent>,
     released = false,
   ) {
+    if (reaction) {
+      e.cancelBubble = true;
+      const b = objectBounds(o, all),
+        p = world(),
+        emoji = reaction;
+      setReaction(undefined);
+      void api(`/boards/${boardId}/objects/${o.id}/reactions/${emoji}`, {
+        method: 'PUT',
+        body: JSON.stringify({
+          x: Math.max(0, Math.min(1, (p.x - b.x) / Math.max(1, b.w))),
+          y: Math.max(0, Math.min(1, (p.y - b.y) / Math.max(1, b.h))),
+        }),
+      })
+        .then(() => playful.refresh())
+        .catch((err) => setError(err.message));
+      return;
+    }
     if (space || suppressTouch.current || (tool !== 'select' && tool !== 'eraser')) return;
     e.cancelBubble = true;
     if (!released && e.evt.pointerType === 'touch' && tool === 'eraser') {
@@ -1287,10 +1683,8 @@ export function Editor({
       };
       return;
     }
-    if (tool === 'eraser' && editable) {
-      collab.undo.stopCapturing();
-      deleteObjects(collab.doc, groupSelection(all, [o.id]));
-      collab.undo.stopCapturing();
+    if (tool === 'eraser' && editable && objectWritable(o)) {
+      beginDrawing(world(), false);
       return;
     }
     if (tool !== 'select') return;
@@ -1396,7 +1790,11 @@ export function Editor({
     });
   }
   function patchSelected(patch: Partial<CanvasObject>) {
-    if (!editable) return;
+    if (privateRound) {
+      privateDrawing.current?.patch(patch);
+      return;
+    }
+    if (!editable || selectedObjects.some((o) => !objectWritable(o))) return;
     const range = textRange.current;
     if (range && relativeRange.current?.id === editing) {
       const start = Y.createAbsolutePositionFromRelativePosition(
@@ -1507,12 +1905,13 @@ export function Editor({
   async function exportBoard(format: 'png' | 'png-all' | 'svg' | 'json' | 'pdf') {
     setExportOpen(false);
     const name = (board?.title ?? 'SyncTeam').replace(/[^a-z0-9 -]/gi, '');
+    const credited = creditedArtwork(all, playful.data.credits);
     if (format === 'pdf' || format === 'png-all') {
       try {
         const url = URL.createObjectURL(
           await (format === 'pdf'
-            ? canvasPdf(all, boardId, user.id)
-            : canvasPng(all, boardId, user.id)),
+            ? canvasPdf(credited, boardId, user.id)
+            : canvasPng(credited, boardId, user.id)),
         );
         download(url, `${name}.${format === 'pdf' ? 'pdf' : 'png'}`);
         setTimeout(() => URL.revokeObjectURL(url), 1000);
@@ -1523,6 +1922,7 @@ export function Editor({
     }
     if (format === 'png') {
       if (!stage.current) return;
+      const resumePreview = collab.preview.capture?.();
       const overlay = stage.current.find('.export-hide');
       overlay.forEach((node) => node.hide());
       try {
@@ -1530,6 +1930,7 @@ export function Editor({
         download(stage.current.toDataURL({ pixelRatio: 2 }), `${name}.png`);
       } finally {
         overlay.forEach((node) => node.show());
+        resumePreview?.();
         setCacheVersion((value) => value + 1);
       }
     } else {
@@ -1541,6 +1942,7 @@ export function Editor({
                 format: 'syncteam',
                 version: 1,
                 objects: all,
+                credits: relevantCredits(all, playful.data.credits),
                 ...(imageUrls.size ? { images: Object.fromEntries(imageUrls) } : {}),
                 ...(conflictObjects.length
                   ? {
@@ -1554,7 +1956,7 @@ export function Editor({
               null,
               2,
             )
-          : exportSvg(all, measureLabel, imageUrls);
+          : exportSvg(credited, measureLabel, imageUrls);
       const url = URL.createObjectURL(
         new Blob([data], { type: format === 'json' ? 'application/json' : 'image/svg+xml' }),
       );
@@ -1594,6 +1996,31 @@ export function Editor({
   const editMode = useRef({ editable, tool });
   editMode.current = { editable, tool };
   const selectionDragEnabled = editable && (tool === 'select' || tool === 'hand');
+  const previewTransform = (ended = false) => {
+    const ids = selectedObjects.map((o) => o.id);
+    queueMicrotask(() => {
+      if (collab.doc.isDestroyed) return;
+      const poses = ids.flatMap((id) => {
+        const value = objectsMap(collab.doc).get(id),
+          node = stage.current?.findOne(`#${id}`);
+        if (!value || !node) return [];
+        const o = materializeObject(value, id),
+          w = ended ? o.w : o.w * node.scaleX(),
+          h = ended ? o.h : o.h * node.scaleY();
+        return [
+          {
+            id,
+            x: ended ? o.x : node.x() - w / 2,
+            y: ended ? o.y : node.y() - h / 2,
+            w,
+            h,
+            rotation: ended ? o.rotation : node.rotation(),
+          },
+        ];
+      });
+      collab.preview.publish(poses, ended);
+    });
+  };
   const objectNodes = useMemo(
     () =>
       visible.map((o) => (
@@ -1611,10 +2038,18 @@ export function Editor({
             o.textRuns?.some((run) => (run.fontSize ?? o.fontSize) * detailScale >= 8) === true
           }
           hidden={edgePreview?.id === o.id}
-          draggable={selectionDragEnabled && o.type !== 'connector' && !attached(o)}
+          draggable={
+            selectionDragEnabled &&
+            !reaction &&
+            objectWritable(o) &&
+            o.type !== 'connector' &&
+            !attached(o)
+          }
           onSelect={(e) => {
             e.currentTarget.draggable(
               editMode.current.editable &&
+                !reaction &&
+                objectWritable(o) &&
                 editMode.current.tool === 'select' &&
                 o.type !== 'connector' &&
                 !attached(o),
@@ -1624,6 +2059,7 @@ export function Editor({
           onEdit={() => {
             if (
               editMode.current.editable &&
+              objectWritable(o) &&
               editMode.current.tool === 'select' &&
               o.type !== 'pen' &&
               o.type !== 'image'
@@ -1633,6 +2069,7 @@ export function Editor({
             }
           }}
           onDragStart={() => {
+            collab.preview.begin('translate');
             activeObjectDrag.current = o.id;
             collab.undo.stopCapturing();
             dragStarts.current = all.filter(
@@ -1640,7 +2077,8 @@ export function Editor({
             );
             dragBounds.current = selectionBounds(dragStarts.current.map((n) => bounds.get(n.id)!));
           }}
-          onDrag={(node) => {
+          onDrag={(node, ended) => {
+            if (!editMode.current.editable || sealed.current) return;
             let x = snap(node.x() - o.w / 2),
               y = snap(node.y() - o.h / 2);
             const original = dragStarts.current.find((n) => n.id === o.id);
@@ -1668,8 +2106,19 @@ export function Editor({
                       y: other.y + y - original.y,
                     });
             }, LOCAL_ORIGIN);
+            const moving = dragStarts.current.map((original) =>
+              materializeObject(objectsMap(collab.doc).get(original.id)!, original.id),
+            );
+            collab.preview.publish(
+              moving.map(({ id, x, y, w, h, rotation }) => ({ id, x, y, w, h, rotation })),
+              ended,
+            );
+          }}
+          onTransformMove={() => {
+            previewTransform();
           }}
           onTransform={(node) => {
+            if (!editMode.current.editable || sealed.current) return;
             if (o.type === 'line' || o.type === 'arrow') {
               const matrix = node.getTransform();
               const start = matrix.point({ x: 0, y: 0 }),
@@ -1681,6 +2130,7 @@ export function Editor({
               const last = snapEdgeEnd(end, start, nodeAt(end), first.target?.id);
               node.position(midpoint(first, last));
               setEdgeEndpoints(collab.doc, o.id, first, last);
+              previewTransform(true);
               return;
             }
             const sx = node.scaleX(),
@@ -1710,6 +2160,7 @@ export function Editor({
                 ? { points: o.points.map((value, i) => value * (i % 2 ? sy : sx)) }
                 : {}),
             });
+            previewTransform(true);
           }}
         />
       )),
@@ -1721,6 +2172,8 @@ export function Editor({
       edgePreview?.id,
       editable,
       selectionDragEnabled,
+      reaction,
+      playful.game?.revision,
       selected,
       selectedIds,
       lookup,
@@ -1732,21 +2185,31 @@ export function Editor({
     ],
   );
   return (
-    <div className="editor">
+    <div className={'editor' + (stickerEditing ? ' sticker-editor' : '')}>
       <header className="editor-top">
         <div className="editor-breadcrumb">
-          <button className="back-button" onClick={onBack} aria-label="Back to canvases">
+          <button
+            className="back-button"
+            onClick={back}
+            aria-label={stickerEditing ? 'Back to sticker drawer' : 'Back to canvases'}
+          >
             <ArrowLeft size={18} />
           </button>
-          <button className="editor-brand" onClick={onBack} aria-label="Back to dashboard">
+          <button
+            className="editor-brand"
+            onClick={back}
+            aria-label={stickerEditing ? 'Back to sticker drawer' : 'Back to dashboard'}
+          >
             <Logo markOnly />
           </button>
           <span className="slash">/</span>
-          <button className="title-button" onClick={rename}>
+          <button className="title-button" onClick={rename} disabled={stickerEditing}>
             <strong>{board?.title ?? 'Your canvas'}</strong>
-            {board?.role === 'owner' && <ChevronDown size={14} />}
+            {board?.role === 'owner' && !stickerEditing && <ChevronDown size={14} />}
           </button>
-          <span className="board-access">{board && !editable ? 'View only' : 'Team canvas'}</span>
+          <span className="board-access">
+            {stickerEditing ? 'Editing sticker' : board && !editable ? 'View only' : 'Team canvas'}
+          </span>
         </div>
         <div className="editor-connection">
           <div className={`sync-status status-${collab.status}`} role="status">
@@ -1758,7 +2221,7 @@ export function Editor({
               <Loader2 size={13} className="spin" />
             )}
             <span>
-              {statusText}
+              {privateRound ? 'Private round · only you can see your drawing' : statusText}
               {collab.pending > 0 ? ` · ${collab.pending}` : ''}
             </span>
           </div>
@@ -1777,13 +2240,47 @@ export function Editor({
               </span>
             ))}
           </div>
+          {!user.guestBoardId && (
+            <button
+              ref={playControl}
+              className={`play-control${playful.game && ['ended', 'revealed'].includes(playful.game.phase) ? ' completed-round' : playful.game && ['running', 'paused'].includes(playful.game.phase) ? ' playing' : ''}`}
+              onClick={() => openPanel('play')}
+            >
+              <Gamepad2 size={16} />{' '}
+              {playful.game && ['running', 'paused'].includes(playful.game.phase)
+                ? 'Playing'
+                : 'Play'}
+            </button>
+          )}
         </div>
         <div className="editor-actions">
           {!user.guestBoardId && <InvitationsButton iconOnly />}
           <button
             className="icon-button"
+            ref={reactionControl}
+            title="Reactions"
+            aria-label="React to a drawing"
+            disabled={privateRound}
+            onClick={() => openPanel('reactions')}
+          >
+            <Smile size={18} />
+          </button>
+          {!user.guestBoardId && (
+            <button
+              className="icon-button"
+              title="Stickers"
+              aria-label="Your stickers"
+              disabled={privateRound}
+              onClick={() => openPanel('stickers')}
+            >
+              <Sticker size={18} />
+            </button>
+          )}
+          <button
+            className="icon-button"
             title="Version history"
             aria-label="Version history"
+            disabled={privateRound}
             onClick={() => setHistoryOpen(true)}
           >
             <History size={18} />
@@ -1794,6 +2291,7 @@ export function Editor({
               onClick={() => setExportOpen(!exportOpen)}
               title="Export canvas"
               aria-label="Export canvas"
+              disabled={privateRound}
             >
               <Download size={18} />
             </button>
@@ -1817,12 +2315,22 @@ export function Editor({
             )}
           </div>
           {!user.guestBoardId && (
-            <button className="button primary share-button" onClick={() => setShare(true)}>
+            <button className="button primary share-button" onClick={() => openPanel('share')}>
               <Share2 size={15} />
               Share canvas
             </button>
           )}
         </div>
+        {stickerEditing && (
+          <button
+            className="button primary sticker-edit-done"
+            disabled={!!collab.pending || collab.status !== 'synced'}
+            onClick={back}
+          >
+            <Check size={17} />
+            Done editing
+          </button>
+        )}
       </header>
       <div
         className={`canvas-shell cursor-${space ? 'hand' : tool}${showGrid ? ' canvas-grid-visible' : ''}${manipulating ? ' canvas-manipulating' : ''}`}
@@ -1835,11 +2343,23 @@ export function Editor({
           if (e.target instanceof Element && e.target.closest('.konvajs-content')) {
             setLibrary(false);
             setExtraOpen(false);
+            setBrushPickerOpen(false);
             setFollowing('');
           }
           touchStart(e);
         }}
-        onPointerMoveCapture={touchMove}
+        onPointerMoveCapture={(e) => {
+          touchMove(e);
+          if (tool === 'eraser') {
+            const r = container.current!.getBoundingClientRect();
+            setEraserPosition(
+              e.target instanceof Element && e.target.closest('.konvajs-content')
+                ? { x: e.clientX - r.left, y: e.clientY - r.top }
+                : undefined,
+            );
+          }
+        }}
+        onPointerLeave={() => setEraserPosition(undefined)}
         onPointerUpCapture={touchEnd}
         onPointerCancelCapture={(e) => {
           marking.current = false;
@@ -1854,11 +2374,146 @@ export function Editor({
           if (suppressTouch.current) e.stopPropagation();
         }}
         style={{
+          cursor:
+            tool === 'eraser' && eraserPosition
+              ? 'none'
+              : toolCursor(space ? 'hand' : tool, width * view.scale),
           backgroundSize: `${GRID_SIZE * liveView.current.scale}px ${GRID_SIZE * liveView.current.scale}px`,
           backgroundPosition: `${liveView.current.x}px ${liveView.current.y}px`,
         }}
         data-camera-active={cameraActive}
       >
+        {tool === 'eraser' && eraserPosition && (
+          <div
+            className="eraser-outline"
+            aria-hidden="true"
+            style={{
+              left: eraserPosition.x,
+              top: eraserPosition.y,
+              width: width * view.scale,
+              height: width * view.scale,
+            }}
+          />
+        )}
+        {playful.game && !['ended', 'revealed'].includes(playful.game.phase) && (
+          <>
+            <RoundBar
+              game={playful.game}
+              user={user}
+              onOpen={() => openPanel('play')}
+              expanded={panel === 'play'}
+              canPlay={board?.role !== 'viewer' && !board?.archived}
+              finishing={turnSealed}
+            />
+            <div
+              className="game-area-label"
+              style={{
+                left: view.x + playful.game.area.x * view.scale,
+                top: view.y + playful.game.area.y * view.scale,
+                width: playful.game.area.w * view.scale,
+                height: playful.game.area.h * view.scale,
+              }}
+            >
+              {playful.game.prompt}
+            </div>
+          </>
+        )}
+        {playful.game && ['ended', 'revealed'].includes(playful.game.phase) && (
+          <div
+            key={playful.game.id + playful.game.round}
+            className="round-completion-fold"
+            style={
+              {
+                '--round-fold-x':
+                  (playControl.current?.getBoundingClientRect().x ?? 160) +
+                  (playControl.current?.offsetWidth ?? 0) / 2 -
+                  (container.current?.getBoundingClientRect().x ?? 0) -
+                  size.w / 2 +
+                  'px',
+                '--round-fold-y':
+                  (playControl.current?.getBoundingClientRect().y ?? 0) +
+                  (playControl.current?.offsetHeight ?? 0) / 2 -
+                  (container.current?.getBoundingClientRect().y ?? 0) -
+                  34 +
+                  'px',
+              } as React.CSSProperties
+            }
+            aria-hidden="true"
+          >
+            <Gamepad2 size={17} />
+            Round complete
+          </div>
+        )}
+        {privateGame && (
+          <div className="private-round-shield">
+            <PrivateDrawing
+              key={privateGame.id + ':' + privateGame.round}
+              ref={privateDrawing}
+              game={privateGame}
+              user={user}
+              brush={brush}
+              color={stroke}
+              fill={fill}
+              textColor={textColor}
+              onTool={(t) => setTool(t as Tool)}
+              onSelection={setPrivateSelection}
+              onObjects={minimap ? setPrivateObjects : undefined}
+              onPan={(dx, dy) => setView((v) => ({ ...v, x: v.x + dx, y: v.y + dy }))}
+              width={width}
+              opacity={opacity}
+              tool={tool}
+              onHistory={setPrivateHistory}
+              bounds={{
+                left: view.x + privateGame.area.x * view.scale,
+                top: view.y + privateGame.area.y * view.scale,
+                width: privateGame.area.w * view.scale,
+                height: privateGame.area.h * view.scale,
+              }}
+              onReady={async () => {
+                const ready = (revision: number) =>
+                  api(`/game-sessions/${privateGame.id}/actions`, {
+                    method: 'POST',
+                    body: JSON.stringify({
+                      action: 'ready',
+                      revision,
+                      requestId: crypto.randomUUID(),
+                    }),
+                  });
+                let result;
+                try {
+                  result = await ready(privateGame.revision);
+                } catch (e) {
+                  if ((e as { code?: string }).code !== 'ROUND_REVISION') throw e;
+                  const fresh = await api(`/game-sessions/${privateGame.id}`);
+                  if (fresh.session.ready.includes(user.id)) result = fresh;
+                  else result = await ready(fresh.session.revision);
+                }
+                const { session } = result;
+                playful.setGame(session);
+              }}
+            />
+          </div>
+        )}
+        {reaction && (
+          <div className="reaction-armed">
+            Click a drawing to add a {reaction}
+            <button onClick={() => setReaction(undefined)}>Cancel</button>
+          </div>
+        )}
+        <ReactionBadges
+          data={playful.data.reactions}
+          objects={all}
+          user={user}
+          view={view}
+          onWithdraw={(r) => {
+            void api(`/boards/${boardId}/objects/${r.objectId}/reactions/${r.emoji}`, {
+              method: 'DELETE',
+            })
+              .then(() => playful.refresh())
+              .catch((e) => setError(e.message));
+          }}
+        />
+        <PlayfulCredits credits={relevantCredits(all, playful.data.credits)} />
         <Stage
           ref={stage}
           width={size.w}
@@ -1919,6 +2574,31 @@ export function Editor({
               {objectNodes}
             </Group>
           </Layer>
+          <RemotePreviewLayer
+            channel={collab.preview}
+            objects={all}
+            excluded={edgePreview?.id ?? editing ?? undefined}
+            hiddenId={edgePreview?.id}
+            render={(object, composed) => (
+              <CanvasNode
+                key={object.id}
+                object={object}
+                idPrefix="preview-"
+                all={composed}
+                lookup={new Map(composed.map((o) => [o.id, o]))}
+                image={object.imageId ? images.get(object.imageId) : undefined}
+                editing={false}
+                detail
+                hidden={false}
+                draggable={false}
+                onSelect={() => {}}
+                onEdit={() => {}}
+                onDragStart={() => {}}
+                onDrag={() => {}}
+                onTransform={() => {}}
+              />
+            )}
+          />
           <Layer name="export-hide">
             {[...collab.arrivals.keys()].map((id) => {
               const box = bounds.get(id);
@@ -1948,9 +2628,16 @@ export function Editor({
               ))}
             <Transformer
               ref={transformer}
-              visible={editable && tool === 'select' && !editing && !handleEdge}
+              visible={
+                editable &&
+                selectedObjects.every(objectWritable) &&
+                tool === 'select' &&
+                !editing &&
+                !handleEdge
+              }
               rotateEnabled
               onTransformStart={() => {
+                collab.preview.begin('transform');
                 resizeAnchor.current = transformer.current?.getActiveAnchor() ?? null;
                 setManipulating(true);
                 collab.undo.stopCapturing();
@@ -2268,9 +2955,13 @@ export function Editor({
               collab.undo.stopCapturing();
             }}
             onKeyDown={(e) => {
-              if (e.key === 'Escape' || (e.key === 'Enter' && (e.ctrlKey || e.metaKey))) {
+              if (
+                !e.nativeEvent.isComposing &&
+                (e.key === 'Escape' || (e.key === 'Enter' && !e.shiftKey))
+              ) {
                 e.preventDefault();
                 setEditing(null);
+                collab.undo.stopCapturing();
               }
             }}
           />
@@ -2297,10 +2988,17 @@ export function Editor({
                 aria-label={t.label}
                 aria-pressed={tool === t.id}
                 disabled={
+                  (privateRound && !privateTools.includes(t.id)) ||
                   (!editable && !['select', 'hand'].includes(t.id)) ||
-                  (t.id === 'image' && uploadingImage)
+                  (t.id === 'image' &&
+                    (uploadingImage ||
+                      (!!playful.game &&
+                        ['lobby', 'running', 'paused'].includes(playful.game.phase))))
                 }
-                onClick={() => activateTool(t.id)}
+                onClick={() => {
+                  activateTool(t.id);
+                  setBrushPickerOpen(t.id === 'pen' && !brushPickerOpen);
+                }}
               >
                 {'icon' in t ? (
                   <t.icon size={20} aria-hidden="true" />
@@ -2311,6 +3009,9 @@ export function Editor({
                   {t.label}
                   <kbd>{t.key}</kbd>
                 </span>
+                {t.id === 'pen' && (
+                  <ChevronDown size={9} className="pen-picker-caret" aria-hidden="true" />
+                )}
               </button>
             </div>
           ))}
@@ -2319,6 +3020,7 @@ export function Editor({
             className={`tool-button ${library ? 'active' : ''}`}
             title="Flowchart shapes"
             aria-label="Flowchart shapes"
+            disabled={!editable}
             aria-expanded={library}
             onClick={() => {
               setExtraOpen(false);
@@ -2330,6 +3032,7 @@ export function Editor({
           <button
             className={`tool-button ${extraOpen ? 'active' : ''}`}
             aria-label="More canvas tools"
+            disabled={!editable}
             aria-expanded={extraOpen}
             title="More canvas tools"
             onClick={() => {
@@ -2340,6 +3043,15 @@ export function Editor({
             <Ellipsis size={20} />
           </button>
         </div>
+        {brushPickerOpen && (
+          <CanvasToolMenu
+            anchor="Pen"
+            className="brush-menu floating-panel"
+            aria-label="Choose a brush"
+          >
+            <BrushPicker value={brush} color={stroke} onChange={setBrush} />
+          </CanvasToolMenu>
+        )}
         {extraOpen && (
           <CanvasToolMenu
             anchor="More canvas tools"
@@ -2502,23 +3214,38 @@ export function Editor({
                 <span>{current?.stroke ?? stroke}</span>
               </label>
             </div>
-            <div className="property-row">
-              <label htmlFor="stroke-width">Thickness</label>
-              <select
+            <label className="property-label" htmlFor="stroke-width">
+              Thickness<span>{tool === 'eraser' ? width : (current?.strokeWidth ?? width)} px</span>
+            </label>
+            <div
+              className="opacity-control"
+              style={
+                {
+                  '--opacity-fill':
+                    (tool === 'eraser' ? width : (current?.strokeWidth ?? width)) + '%',
+                } as React.CSSProperties
+              }
+            >
+              <span className="opacity-track" aria-hidden="true">
+                <span />
+              </span>
+              <input
                 id="stroke-width"
-                value={current?.strokeWidth ?? width}
+                className="opacity-slider"
+                type="range"
+                aria-label="Thickness"
+                min={tool === 'eraser' ? 1 : 0}
+                max="100"
+                step="1"
+                value={tool === 'eraser' ? width : (current?.strokeWidth ?? width)}
                 disabled={!editable}
+                onPointerDown={() => collab.undo.stopCapturing()}
+                onPointerUp={() => collab.undo.stopCapturing()}
                 onChange={(e) => {
                   setWidth(Number(e.target.value));
-                  patchSelected({ strokeWidth: Number(e.target.value) });
+                  if (tool !== 'eraser') patchSelected({ strokeWidth: Number(e.target.value) });
                 }}
-              >
-                {[0, 1, 1.5, 2, 3, 4, 6, 8, 12].map((n) => (
-                  <option key={n} value={n}>
-                    {n} px
-                  </option>
-                ))}
-              </select>
+              />
             </div>
             <label className="property-label">
               Opacity<span>{Math.round((current?.opacity ?? opacity) * 100)}%</span>
@@ -2724,7 +3451,7 @@ export function Editor({
               <i />
             </button>
           </div>
-          {selected.length > 0 && (
+          {(selected.length > 0 || (privateRound && !!privateSelection)) && (
             <div className="toolkit-group">
               <div className="property-divider" />
               <div className="object-actions">
@@ -2784,7 +3511,9 @@ export function Editor({
                   title="Bring forward one layer"
                   aria-label="Bring forward"
                   disabled={!editable}
-                  onClick={() => reorder(true)}
+                  onClick={() =>
+                    privateRound ? privateDrawing.current?.layer(true) : reorder(true)
+                  }
                 >
                   <ArrowUp size={17} />
                 </button>
@@ -2792,7 +3521,9 @@ export function Editor({
                   title="Send backward one layer"
                   aria-label="Send backward"
                   disabled={!editable}
-                  onClick={() => reorder(false)}
+                  onClick={() =>
+                    privateRound ? privateDrawing.current?.layer(false) : reorder(false)
+                  }
                 >
                   <ArrowDown size={17} />
                 </button>
@@ -2801,7 +3532,8 @@ export function Editor({
                   aria-label="Duplicate"
                   disabled={!editable}
                   onClick={() => {
-                    void paste(copy());
+                    if (privateRound) privateDrawing.current?.duplicate();
+                    else void paste(copy());
                   }}
                 >
                   <Copy size={17} />
@@ -2815,6 +3547,19 @@ export function Editor({
                   <Trash2 size={17} />
                 </button>
               </div>
+              {!user.guestBoardId && (
+                <div className="selection-play-actions">
+                  <button
+                    title="Make sticker"
+                    aria-label="Make sticker"
+                    disabled={!editable || privateRound}
+                    onClick={() => openPanel('stickers')}
+                  >
+                    <Sticker size={17} />
+                    <Plus size={11} />
+                  </button>
+                </div>
+              )}
             </div>
           )}
           {selectedObjects.filter((item) => !isEdge(item.type) && item.type !== 'pen').length >
@@ -2849,7 +3594,7 @@ export function Editor({
             Review conflicts ({conflictObjects.length})
           </button>
         )}
-        {!all.length && (
+        {!all.length && !playful.game && (
           <div className="empty-canvas">
             <span>✳</span>
             <h2>Every great idea starts somewhere.</h2>
@@ -2867,8 +3612,11 @@ export function Editor({
         <div className="canvas-bottom-left floating-panel">
           <button
             className="icon-button"
-            disabled={!editable || collab.undo.undoStack.length === 0}
-            onClick={() => collab.undo.undo()}
+            disabled={
+              !editable ||
+              (privateRound ? !privateHistory.undo : collab.undo.undoStack.length === 0)
+            }
+            onClick={() => (privateRound ? privateDrawing.current?.undo() : collab.undo.undo())}
             aria-label="Undo"
             title="Undo (Ctrl Z)"
           >
@@ -2876,8 +3624,11 @@ export function Editor({
           </button>
           <button
             className="icon-button"
-            disabled={!editable || collab.undo.redoStack.length === 0}
-            onClick={() => collab.undo.redo()}
+            disabled={
+              !editable ||
+              (privateRound ? !privateHistory.redo : collab.undo.redoStack.length === 0)
+            }
+            onClick={() => (privateRound ? privateDrawing.current?.redo() : collab.undo.redo())}
             aria-label="Redo"
             title="Redo (Ctrl Shift Z)"
           >
@@ -2939,8 +3690,8 @@ export function Editor({
         </div>
         {minimap && (
           <CanvasMinimap
-            objects={all}
-            bounds={bounds}
+            objects={minimapObjects}
+            images={images}
             view={view}
             size={size}
             recenter={recenter}
@@ -2964,13 +3715,103 @@ export function Editor({
         {(error || (collab.error && collab.status === 'denied')) && (
           <div className="toast" role="alert">
             {error || collab.error}
+            {collab.roundBlocked && (
+              <button onClick={() => void collab.recoverRound().catch((e) => setError(e.message))}>
+                Keep local recovery and rejoin
+              </button>
+            )}
             <button onClick={() => setError('')} aria-label="Dismiss error">
               <X size={16} />
             </button>
           </div>
         )}
       </div>
-      {share && board && <ShareDialog board={board} user={user} onClose={() => setShare(false)} />}{' '}
+      {board && panel === 'play' && (
+        <PlayPanel
+          board={board}
+          user={user}
+          game={playful.game}
+          onGame={(g) => {
+            playful.setGame(g);
+            void playful.refresh();
+          }}
+          onChoose={openPanel}
+          onNavigate={navigate}
+          onClose={closePanel}
+          requestedResultRound={Number(queryParams.get('resultRound')) || undefined}
+          beforeEnd={async () => {
+            if (!privateRound) finishGesture.current();
+            if (privateRound) await privateDrawing.current?.flush();
+            else if (collab.pending || collab.status !== 'synced')
+              await new Promise<void>((resolve, reject) => {
+                const timer = setTimeout(() => {
+                  unsubscribe();
+                  reject(
+                    new Error(
+                      'Wait for the latest drawing to finish saving before ending the round.',
+                    ),
+                  );
+                }, 10000);
+                const unsubscribe = collab.subscribe(() => {
+                  if (!collab.pending && collab.status === 'synced') {
+                    clearTimeout(timer);
+                    unsubscribe();
+                    resolve();
+                  }
+                });
+              });
+          }}
+          requestedSession={queryParams.get('session') ?? undefined}
+          initialFeature={queryParams.get('feature') ?? undefined}
+        />
+      )}
+      {board && panel === 'stickers' && !user.guestBoardId && (
+        <StickerPanel
+          board={board}
+          user={user}
+          onNavigate={navigate}
+          selected={selected}
+          center={{ x: (size.w / 2 - view.x) / view.scale, y: (size.h / 2 - view.y) / view.scale }}
+          onClose={closePanel}
+          insert={(objects) => {
+            if (!editable) {
+              setError('Only the current player can edit this canvas during a turn.');
+              return;
+            }
+            collab.undo.stopCapturing();
+            collab.doc.transact(
+              () => objects.forEach((o) => addObject(collab.doc, o)),
+              LOCAL_ORIGIN,
+            );
+            collab.undo.stopCapturing();
+            setSelected(objects.map((o) => o.id));
+            void playful.refresh();
+          }}
+        />
+      )}
+      {board && panel === 'reactions' && (
+        <ReactionPicker
+          anchor={reactionControl.current}
+          onClose={closePanel}
+          allowed={board.role !== 'viewer' || playful.data.allowViewerReactions}
+          onChoose={(r) => {
+            setTool('select');
+            setReaction(r);
+          }}
+        />
+      )}
+      {share && board && (
+        <ShareDialog
+          board={board}
+          user={user}
+          game={playful.game}
+          onExport={() => void exportBoard('png-all')}
+          onClose={() => {
+            setShare(false);
+            if (panel === 'share') closePanel();
+          }}
+        />
+      )}{' '}
       {historyOpen && (
         <HistoryDialog
           boardId={boardId}
@@ -3049,181 +3890,6 @@ function MarkOverlay({ mark, scale }: { mark: NonNullable<Presence['mark']>; sca
     />
   );
 }
-function CanvasNodeView({
-  object: o,
-  all,
-  image,
-  editing,
-  detail,
-  hidden,
-  draggable,
-  onSelect,
-  onEdit,
-  onDragStart,
-  onDrag,
-  onTransform,
-}: {
-  object: CanvasObject;
-  all: CanvasObject[];
-  image?: HTMLImageElement;
-  editing: boolean;
-  detail: boolean;
-  hidden: boolean;
-  draggable: boolean;
-  onSelect: (e: Konva.KonvaEventObject<PointerEvent>) => void;
-  onEdit: () => void;
-  onDragStart: () => void;
-  onDrag: (node: Konva.Node) => void;
-  onTransform: (node: Konva.Node) => void;
-}) {
-  const FreeEdge = o.type === 'line' ? Line : Arrow;
-  const common = {
-    fill: o.fill,
-    stroke: o.stroke,
-    strokeWidth: o.strokeWidth,
-    strokeScaleEnabled: false,
-  };
-  if (o.type === 'connector' || attached(o)) {
-    const curved = o.routing === 'curved';
-    const points = connectionPathPoints(o, all);
-    return (
-      <Group
-        id={o.id}
-        visible={!hidden}
-        onPointerDown={onSelect}
-        onDblClick={onEdit}
-        onDblTap={onEdit}
-        opacity={o.opacity}
-      >
-        <FreeEdge
-          points={points}
-          bezier={curved}
-          pointerAtEnding={o.type !== 'line'}
-          stroke={o.stroke}
-          fill={o.stroke}
-          strokeWidth={o.strokeWidth}
-          pointerLength={10}
-          pointerWidth={8}
-          hitStrokeWidth={15}
-          lineCap="round"
-          lineJoin="round"
-        />
-        {o.text && !editing && <RichLabel object={o} all={all} visible={detail} />}
-      </Group>
-    );
-  }
-  return (
-    <Group
-      id={o.id}
-      name="canvas-object"
-      visible={!hidden}
-      x={o.x + o.w / 2}
-      y={o.y + o.h / 2}
-      offsetX={o.w / 2}
-      offsetY={o.h / 2}
-      rotation={o.rotation}
-      opacity={o.opacity}
-      draggable={draggable}
-      onPointerDown={onSelect}
-      onDblClick={onEdit}
-      onDblTap={onEdit}
-      onDragStart={onDragStart}
-      onDragMove={(e) => onDrag(e.target)}
-      onDragEnd={(e) => onDrag(e.target)}
-      onTransformEnd={(e) => onTransform(e.target)}
-    >
-      {o.type === 'line' || o.type === 'arrow' ? (
-        <FreeEdge
-          points={routedPoints({ x: 0, y: 0 }, { x: o.w, y: o.h }, o.routing)}
-          bezier={o.routing === 'curved'}
-          pointerAtEnding={o.type === 'arrow'}
-          pointerLength={10}
-          pointerWidth={8}
-          fill={o.stroke}
-          stroke={o.stroke}
-          strokeWidth={o.strokeWidth}
-          strokeScaleEnabled={false}
-          hitStrokeWidth={15}
-          lineCap="round"
-        />
-      ) : o.type === 'image' ? (
-        <>
-          <Rect width={o.w} height={o.h} {...common} fill={image ? o.fill : '#def2e9'} />
-          {image ? (
-            <CanvasImage width={o.w} height={o.h} image={image} listening={false} />
-          ) : (
-            <Text
-              text="Image unavailable"
-              width={o.w}
-              height={o.h}
-              align="center"
-              verticalAlign="middle"
-              fill="#565650"
-              listening={false}
-            />
-          )}
-        </>
-      ) : o.type === 'pen' ? (
-        <Line
-          points={o.points}
-          stroke={o.stroke}
-          strokeWidth={o.strokeWidth}
-          strokeScaleEnabled={false}
-          lineCap="round"
-          lineJoin="round"
-          tension={0.35}
-          hitStrokeWidth={12}
-        />
-      ) : o.type === 'ellipse' ? (
-        <Ellipse x={o.w / 2} y={o.h / 2} radiusX={o.w / 2} radiusY={o.h / 2} {...common} />
-      ) : o.type === 'diamond' ? (
-        <Line
-          points={[o.w / 2, 0, o.w, o.h / 2, o.w / 2, o.h, 0, o.h / 2]}
-          closed
-          {...common}
-          lineJoin="round"
-        />
-      ) : o.type === 'triangle' ? (
-        <Line points={[o.w / 2, 0, o.w, o.h, 0, o.h]} closed {...common} />
-      ) : shapePath(o) ? (
-        <>
-          <Path data={shapePath(o)} {...common} />
-          {shapeDetailPath(o) && (
-            <Path
-              data={shapeDetailPath(o)}
-              stroke={o.stroke}
-              strokeWidth={o.strokeWidth}
-              strokeScaleEnabled={false}
-            />
-          )}
-        </>
-      ) : (
-        <Rect
-          width={o.w}
-          height={o.h}
-          {...common}
-          fill={o.type === 'text' ? undefined : o.fill}
-          stroke={o.type === 'text' ? undefined : o.stroke}
-          cornerRadius={
-            o.type === 'terminal' ? o.h / 2 : ['rounded', 'sticky'].includes(o.type) ? 8 : 2
-          }
-          shadowColor={o.type === 'sticky' ? '#a29870' : undefined}
-          shadowOpacity={o.type === 'sticky' ? 0.12 : 0}
-          shadowBlur={o.type === 'sticky' ? 12 : 0}
-          shadowOffsetY={o.type === 'sticky' ? 4 : 0}
-        />
-      )}
-      {!editing && o.type !== 'pen' && o.text && (
-        <RichLabel
-          object={o}
-          all={all}
-          localEdge={['line', 'arrow'].includes(o.type)}
-          visible={detail}
-        />
-      )}
-    </Group>
-  );
-}
 const MemoCanvasNode = memo(CanvasNodeView);
 const noDependencies: CanvasObject[] = [];
 function CanvasNode({
@@ -3237,7 +3903,8 @@ function CanvasNode({
       onSelect: (event: Konva.KonvaEventObject<PointerEvent>) => latest.current.onSelect(event),
       onEdit: () => latest.current.onEdit(),
       onDragStart: () => latest.current.onDragStart(),
-      onDrag: (node: Konva.Node) => latest.current.onDrag(node),
+      onDrag: (node: Konva.Node, ended?: boolean) => latest.current.onDrag(node, ended),
+      onTransformMove: (node: Konva.Node) => latest.current.onTransformMove?.(node),
       onTransform: (node: Konva.Node) => latest.current.onTransform(node),
     }),
     [],
@@ -3408,7 +4075,19 @@ function HistoryDialog({
     </Modal>
   );
 }
-function ShareDialog({ board, user, onClose }: { board: Board; user: User; onClose: () => void }) {
+function ShareDialog({
+  board,
+  user,
+  game,
+  onExport,
+  onClose,
+}: {
+  board: Board;
+  user: User;
+  game?: import('@syncteam/shared').GameSession;
+  onExport: () => void;
+  onClose: () => void;
+}) {
   const [changingRole, setChangingRole] = useState(false);
   const [members, setMembers] = useState<any[]>([]),
     [pendingInvitations, setPendingInvitations] = useState<
@@ -3420,6 +4099,40 @@ function ShareDialog({ board, user, onClose }: { board: Board; user: User; onClo
     [copied, setCopied] = useState(false),
     [error, setError] = useState('');
   const [guestLink, setGuestLink] = useState('');
+  const [gameLink, setGameLink] = useState('');
+  const [permissions, setPermissions] = useState({
+    allowRemix: false,
+    allowViewerReactions: false,
+  });
+  const [permissionsLoaded, setPermissionsLoaded] = useState(false),
+    [permissionsBusy, setPermissionsBusy] = useState(false);
+  useEffect(() => {
+    api(`/boards/${board.id}/playful`)
+      .then((data) =>
+        setPermissions({
+          allowRemix: data.allowRemix,
+          allowViewerReactions: data.allowViewerReactions,
+        }),
+      )
+      .then(() => setPermissionsLoaded(true))
+      .catch((e) => setError(e.message));
+  }, [board.id]);
+  async function changeCreationPermission(
+    key: 'allowRemix' | 'allowViewerReactions',
+    value: boolean,
+  ) {
+    const previous = permissions[key];
+    setPermissions((p) => ({ ...p, [key]: value }));
+    setPermissionsBusy(true);
+    try {
+      await api(`/boards/${board.id}`, { method: 'PATCH', body: JSON.stringify({ [key]: value }) });
+    } catch (e) {
+      setPermissions((p) => ({ ...p, [key]: previous }));
+      setError((e as Error).message);
+    } finally {
+      setPermissionsBusy(false);
+    }
+  }
   const load = async () => {
     try {
       const [people, pending] = await Promise.all([
@@ -3530,6 +4243,65 @@ function ShareDialog({ board, user, onClose }: { board: Board; user: User; onClo
         </p>
       )}
       <ErrorNotice>{error}</ErrorNotice>
+      <section className="game-setup" aria-label="Share a creation">
+        <h3>Share a creation</h3>
+        <button className="button secondary" onClick={onExport}>
+          Export canvas image
+        </button>
+        {game && board.role === 'owner' && (
+          <>
+            <h3>Invite to the current game</h3>
+            <p>
+              {game.prompt} · {game.phase}
+            </p>
+            <button
+              onClick={async () => {
+                try {
+                  const result = await api(`/boards/${board.id}/game-invitations`, {
+                    method: 'POST',
+                    body: JSON.stringify({ sessionId: game.id, role: 'editor' }),
+                  });
+                  setGameLink(result.url);
+                  await navigator.clipboard.writeText(result.url);
+                  setMessage(
+                    'Game invitation copied. New members receive editing access after acceptance.',
+                  );
+                } catch (e) {
+                  setError((e as Error).message);
+                }
+              }}
+            >
+              Copy game invitation
+            </button>
+            {gameLink && <input aria-label="Game invitation link" value={gameLink} readOnly />}
+          </>
+        )}
+      </section>
+      {board.role === 'owner' && (
+        <section className="game-setup" aria-label="Creation sharing">
+          <h3>Creation sharing</h3>
+          <label className="check-label">
+            <input
+              type="checkbox"
+              checked={permissions.allowRemix}
+              disabled={!permissionsLoaded || permissionsBusy}
+              onChange={(e) => void changeCreationPermission('allowRemix', e.target.checked)}
+            />{' '}
+            Allow members to save sticker copies with creator credit.
+          </label>
+          <label className="check-label">
+            <input
+              type="checkbox"
+              checked={permissions.allowViewerReactions}
+              disabled={!permissionsLoaded || permissionsBusy}
+              onChange={(e) =>
+                void changeCreationPermission('allowViewerReactions', e.target.checked)
+              }
+            />{' '}
+            Allow viewers to leave reactions.
+          </label>
+        </section>
+      )}
       <div className="member-list">
         {members.map((m) => (
           <div key={m.id}>

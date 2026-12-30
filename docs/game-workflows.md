@@ -1,0 +1,37 @@
+# Three-game workflow review
+
+The [current Pass the Doodle handoff report](doodle-handoff.md) covers live ink during waiting turns, deadline recovery and current latency measurements. Earlier final-result tests did not exercise a held stroke crossing its turn deadline.
+
+See the [current multiplayer playability report](playable-games.md) and [validation record](playable-games-verification.json) for the game-link admission fix, 120 funny prompts and configurable repeated turns. The earlier [saved-results report](round-results.md) describes immutable history and library editing; its validation totals are historical.
+
+The latest flow uses an illustrated game picker and a simplified lobby with an italic prompt, Back, a larger Start round button, Invite to game and Share. End round is available only after starting. Start opens the main round canvas directly. The yellow prompt's arrow opens the options dialog again; separate Find round/Go to round area buttons and the empty-canvas marketing message are gone. Other games and setup forms return through nested Back controls.
+
+Secret drawing occupies the main round, with the existing toolkit controlling brushes, colour, thickness, opacity and text. It shares the object renderer with normal canvases while keeping a separate private document. Shapes, notes, text, connected arrows, selection, resize, region erase and local undo/redo are available. Images and public exports/publication remain unavailable during private drawing. Private annotations stay private until the saved reveal. The scoped IndexedDB store continues to recover private work.
+
+The owner's follow-up replaces the original six-feature Games page. Games is a sidebar popover over the dashboard, containing only Secret Reveal, Draw Together and Pass the Doodle. Reactions and stickers are separate small canvas-header buttons beside history, download and Share. Remix is removed from the UI and API. Pen styles stay in the brush picker; colour and thickness stay in the main toolkit.
+
+All games share one prompt per round. The dashed round area is fitted and centred when opened or when the round, phase, turn or viewport changes. Artwork is not repositioned to achieve this.
+
+Game links automatically join eligible editors. Secret Reveal and Draw Together permit joining a running round before its deadline; late Doodle arrivals wait for the next lobby. Viewers keep their existing role. New lobbies use a prompt from the 120-item funny bank, and any joined editor can choose a custom prompt or shuffle it before starting. A new Draw Together round samples a different prompt.
+
+| Game            | Rules and saved result                                                                                                                                                                                                                                                                                                                                                     |
+| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Secret Reveal   | Players draw privately. Done saves and stops input but cannot reveal early. Timer expiry or the host's explicit End reveals all submitted drawings and automatically opens the saved side-by-side result. Back opens Canvas games and its round history.                                                                                                                   |
+| Draw Together   | Players draw simultaneously with the same prompt. Timer expiry or host End saves a frozen combined result and opens it over the same canvas. The original artwork remains editable afterward.                                                                                                                                                                              |
+| Pass the Doodle | The host selects 1–10 turns per player and seconds per turn. Only the active player can edit. Timers, passes and skips rotate repeatedly through the player order until everyone has their selected number of turns. The final turn or host End opens the combined result. Pausing locks input; disconnects pause the active turn. Ordinary editing returns on completion. |
+
+Running and paused rounds show a yellow **Playing** header button. Completed round boundaries disappear. Results stay available in the right side of Canvas games, including earlier rounds; selecting a result enlarges it in the same dialog and Back returns to the game controls. The archive freezes committed artwork, not another device's unsent marks. Legacy secret results with an existing saved artifact remain accessible; older unsaved shared results cannot be reconstructed.
+
+Private drawing state never enters the shared parent document. Journal acknowledgements, local undo and offline recovery remain in place. A server permission check rejects waiting-player writes even outside the marked rectangle; provisional previews enforce the same policy. Existing artwork, sticker instances and historical attribution remain readable after removal of Remix. The stored legacy `allowRemix` permission field now controls sticker copying only; the product labels it accordingly.
+
+The local review runs `scripts/browser-game-review.mjs` against a compiled compact HTTPS host, an isolated local MongoDB replica set and three authenticated Chromium contexts. It uses native pointer strokes and real 45-second private rounds, 25-second shared rounds and three 14-second doodle turns. No deadline was shortened in the screenshot fixture. No external email was sent or deployment changed.
+
+| Game                                    | Playing                                                               | Timer-driven result                                                  |
+| --------------------------------------- | --------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| Secret Reveal, Alex and Jamie           | ![Private drawing](screenshots/games/secret-reveal-playing.png)       | ![Two drawings compared](screenshots/games/secret-reveal-result.png) |
+| Draw Together, Alex and Jamie           | ![Collaborative drawing](screenshots/games/draw-together-playing.png) | ![Shared garden result](screenshots/games/draw-together-result.png)  |
+| Pass the Doodle, Alex, Jamie and Morgan | ![Active turn](screenshots/games/pass-the-doodle-playing.png)         | ![Combined creature](screenshots/games/pass-the-doodle-result.png)   |
+
+[Waiting player's view](screenshots/games/pass-the-doodle-waiting.png) and [Games popover](screenshots/games/games-popover.png) show the other revised controls. [Machine-readable browser results](screenshots/games/results.json) record assertions and errors. The broader brush/sticker/reaction/offline browser regression remains in `scripts/browser-playful.mjs`. These are local functional results, not a new latency or hosted-capacity test.
+
+[Illustrated picker](screenshots/games/games-popover.png), [simplified lobby](screenshots/games/game-lobby.png) and [expanded game options](screenshots/games/game-options.png) show the final controls.

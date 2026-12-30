@@ -92,6 +92,9 @@ export function checkRenderEnvironment(env, { pendingOrigin = false } = {}) {
   if (env.CANVAS_ASSET_STORE !== 'mongodb' || env.ASSET_BUCKET)
     errors.push('Use CANVAS_ASSET_STORE=mongodb with no ASSET_BUCKET on this free deployment.');
   if (env.REDIS_URL) errors.push('Leave REDIS_URL empty for the single Render host.');
+  const cpuBudget = Number(env.SYNC_CPU_BUDGET ?? 0.08);
+  if (!Number.isFinite(cpuBudget) || cpuBudget <= 0 || cpuBudget > 0.08)
+    errors.push('Keep SYNC_CPU_BUDGET at or below 0.08 cores for Render Free.');
   for (const provider of ['GOOGLE', 'GITHUB'])
     if (Boolean(env[`${provider}_CLIENT_ID`]) !== Boolean(env[`${provider}_CLIENT_SECRET`]))
       errors.push(`Configure both ${provider} client values, or leave both empty.`);

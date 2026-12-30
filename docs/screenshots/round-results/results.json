@@ -1,0 +1,26 @@
+{
+  "checks": [
+    "Manual secret ending reveals both drawings automatically and Playing is yellow",
+    "Round history stays on the canvas, enlarges old results and returns with Back",
+    "A real shared timer opens the complete result for both users and freezes it",
+    "Doodle manual and final-turn endings open results for all three users",
+    "The pencil edits the saved sticker without inserting it, and Done returns to the drawer",
+    "Sharing opens a link panel with an independent permission button and works for a signed-in nonmember",
+    "Reactions use a small anchored popup, animate for one second, settle and attach normally",
+    "Eraser keeps the eraser toolbox icon, square canvas cursor and adjustable size"
+  ],
+  "errors": [],
+  "screenshots": [
+    "secret-manual-result.png",
+    "results-history.png",
+    "shared-timer-result.png",
+    "doodle-manual-result.png",
+    "doodle-all-turns-result.png",
+    "sticker-editor.png",
+    "sticker-share-panel.png",
+    "reaction-popup.png",
+    "eraser-cursor.png"
+  ],
+  "scope": "Three isolated authenticated Chromium users, compiled HTTPS host and local MongoDB replica set. Native input, real shared timer and manual round endings. No deployment or external mail.",
+  "passed": true
+}

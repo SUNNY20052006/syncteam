@@ -18,6 +18,9 @@ import {
 } from 'lucide-react';
 import { api, refresh, setToken, readCache, isUnavailable, type User, type Board } from './api';
 import { Editor } from './Editor';
+import { GamesButton, SharedStickerDialog } from './Playful';
+import { safeDestination } from '@syncteam/shared';
+import { hasCanvasPresence } from './collaboration';
 import { Logo } from './Logo';
 import { Home } from './Home';
 import { Admin } from './Admin';
@@ -96,7 +99,7 @@ function App() {
       JSON.stringify([id, ...opened.filter((item) => item !== id)].slice(0, 100)),
     );
   }, [user, path]);
-  function navigate(url: string) {
+  function navigate(url: string, replace = false) {
     dialogs.dismiss();
     const nextPath = url.split('?')[0];
     const entryPages = ['/', '/signin', '/signup'];
@@ -112,7 +115,14 @@ function App() {
           entryPages.includes(nextPath)) ||
         (!!user && path === '/dashboard' && nextPath.startsWith('/board/'));
     updatePage(() => {
-      history.pushState(null, '', url);
+      const panelTransition =
+        path === nextPath && new URLSearchParams(route.split('?')[1] ?? '').has('panel');
+      const state =
+        path.startsWith('/board/') && path === nextPath && url.includes('?panel=')
+          ? { canvasPanel: !panelTransition || !!history.state?.canvasPanel }
+          : null;
+      if (replace || panelTransition) history.replaceState(state, '', url);
+      else history.pushState(state, '', url);
       setRoute(location.pathname + location.search);
       if (slide) window.scrollTo(0, 0);
     }, slide);
@@ -155,7 +165,9 @@ function App() {
   }, []);
   useEffect(() => {
     if (!user?.id) return;
-    const heartbeat = () => void api('/presence', { method: 'POST' }).catch(() => {});
+    const heartbeat = () => {
+      if (!hasCanvasPresence(user.id)) void api('/presence', { method: 'POST' }).catch(() => {});
+    };
     heartbeat();
     const timer = setInterval(heartbeat, 20_000);
     window.addEventListener('online', heartbeat);
@@ -180,13 +192,11 @@ function App() {
       </div>
     );
   const requested = new URLSearchParams(route.split('?')[1] ?? '').get('next') ?? '/dashboard';
-  const destination =
-    /^\/(?:dashboard|account|create|board\/[a-zA-Z0-9-]+|invite\/[a-zA-Z0-9_-]+)$/.test(requested)
-      ? requested
-      : '/dashboard';
+  const destination = safeDestination(requested);
   const protectedPath =
     path.startsWith('/board/') ||
     path.startsWith('/invite/') ||
+    path.startsWith('/games') ||
     ['/dashboard', '/create', '/account'].includes(path);
   let content: React.ReactNode;
   if (
@@ -241,7 +251,7 @@ function App() {
   else if (path === '/' || (!user && !protectedPath && !['/signup', '/signin'].includes(path)))
     content = <Home user={user} navigate={navigate} />;
   else if (!user) {
-    const next = protectedPath ? path : destination;
+    const next = protectedPath ? safeDestination(route) : destination;
     content = (
       <Auth
         key={`${path}:${next}`}
@@ -279,13 +289,22 @@ function App() {
       />
     );
   else if (path.startsWith('/invite/'))
-    content = <Invite token={path.split('/')[2]} onJoin={(id) => navigate(`/board/${id}`)} />;
+    content = (
+      <Invite
+        token={path.split('/')[2]}
+        onJoin={(id, sessionId) =>
+          navigate(`/board/${id}${sessionId ? `?panel=play&session=${sessionId}` : ''}`)
+        }
+      />
+    );
   else if (path.startsWith('/board/'))
     content = (
       <Editor
         key={path}
         boardId={path.split('/')[2]}
         user={user}
+        query={route.split('?')[1] ?? ''}
+        onNavigate={navigate}
         onBack={() => navigate('/dashboard')}
       />
     );
@@ -296,11 +315,21 @@ function App() {
         onOpen={(id) => navigate(`/board/${id}`)}
         onLogout={logout}
         onAccount={() => navigate('/account')}
+        onNavigate={navigate}
+        initialGameFeature={path.startsWith('/games') ? (path.split('/')[2] ?? '') : undefined}
       />
     );
   return (
     <InvitationsProvider key={user?.id ?? 'anonymous'} user={user} navigate={navigate}>
       {content}
+      {user &&
+        path === '/dashboard' &&
+        new URLSearchParams(route.split('?')[1] ?? '').get('sticker') && (
+          <SharedStickerDialog
+            id={new URLSearchParams(route.split('?')[1] ?? '').get('sticker')!}
+            onClose={() => navigate('/dashboard', true)}
+          />
+        )}
     </InvitationsProvider>
   );
 }
@@ -512,11 +541,17 @@ function Auth({
     </main>
   );
 }
-function Invite({ token, onJoin }: { token: string; onJoin: (id: string) => void }) {
+function Invite({
+  token,
+  onJoin,
+}: {
+  token: string;
+  onJoin: (id: string, sessionId?: string) => void;
+}) {
   const [error, setError] = useState('');
   useEffect(() => {
     api(`/invites/${token}/accept`, { method: 'POST' })
-      .then((data) => onJoin(data.boardId))
+      .then((data) => onJoin(data.boardId, data.sessionId))
       .catch((e) => setError(e.message));
   }, [token]);
   return (
@@ -538,11 +573,15 @@ function Dashboard({
   onOpen,
   onLogout,
   onAccount,
+  onNavigate,
+  initialGameFeature,
 }: {
   user: User;
   onOpen: (id: string) => void;
   onLogout: () => Promise<void>;
   onAccount: () => void;
+  onNavigate: (url: string) => void;
+  initialGameFeature?: string;
 }) {
   const dialogs = useDialogs();
   const canvasArea = useRef<HTMLElement>(null);
@@ -808,8 +847,11 @@ function Dashboard({
             <Archive size={18} />
             Archived
           </button>
-          <InvitationsButton placement="sidebar" />
+          <GamesButton user={user} navigate={onNavigate} initialFeature={initialGameFeature} />
         </nav>
+        <div className="dashboard-invitation-section">
+          <InvitationsButton placement="sidebar" />
+        </div>
         <div className="dashboard-workspace-actions">
           <button
             className="dashboard-new-workspace"

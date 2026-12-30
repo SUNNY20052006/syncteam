@@ -18,6 +18,7 @@ import {
 } from 'node:crypto';
 import type { PasswordService } from './passwords.js';
 import { z } from 'zod';
+import { safeDestination } from '@syncteam/shared';
 import {
   authorizeSession,
   hash,
@@ -34,6 +35,7 @@ import rateLimit from 'express-rate-limit';
 import { MongoRateLimitStore } from './rate-limit-store';
 import { invitationTransport } from './invitation-mail';
 import { AccountMailRelay } from './account-mail';
+import { previewBarrier } from './preview-barrier';
 import { asyncRoute as run } from './http';
 import { emailSchema, passwordSchema } from './credentials';
 
@@ -228,6 +230,7 @@ export function accountAuth(
     '/verification/confirm',
     limit,
     verifyAttempts,
+    previewBarrier(db, true),
     run(async (req, res) => {
       const { email, code, signIn, password } = z
         .object({
@@ -305,6 +308,7 @@ export function accountAuth(
     '/password/reset',
     limit,
     verifyAttempts,
+    previewBarrier(db, true),
     run(async (req, res) => {
       const input = z
         .union([
@@ -434,13 +438,7 @@ export function accountAuth(
     const state = secretToken(),
       browser = secretToken(),
       verifier = secretToken();
-    const next =
-      typeof req.query.next === 'string' &&
-      /^\/(?:dashboard|account|create|board\/[a-zA-Z0-9-]+|invite\/[a-zA-Z0-9_-]+)$/.test(
-        req.query.next,
-      )
-        ? req.query.next
-        : '/dashboard';
+    const next = safeDestination(req.query.next);
     await db.collection('oauth_states').insertOne({
       stateHash: hash(state),
       browserHash: hash(browser),

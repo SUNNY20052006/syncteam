@@ -12,12 +12,16 @@ import {
   FrameAssembler,
   MAX_FRAME,
   MAX_DOCUMENT,
+  INK_PREVIEW_CAPABILITY,
   presenceSchema,
   validateDocument,
+  assertGameChanges,
+  gameAreaWritable,
   deletedEdgeReferences,
   objectsMap,
   REMOTE_ORIGIN,
   type Presence,
+  type PreviewCoverage,
 } from '@syncteam/shared';
 import {
   hash,
@@ -25,6 +29,7 @@ import {
   logger,
   membership,
   presenceCollection,
+  pauseDoodle,
   PRESENCE_LEASE_MS,
   redisConnection,
   settings,
@@ -45,14 +50,17 @@ import {
   registerWorker,
   type ServingOwner,
   OWNER_LEASE_MS,
+  ownerDeadline,
 } from './ownership';
 import { WorkScheduler } from './scheduler';
 import { ValidationPool } from './validation-pool';
-import { BatchController } from './batch-controller';
+import { BatchController, PoseBatch } from './batch-controller';
 import { AuthorityBatcher } from './authorization';
 import { commentFeed } from './comment-feed';
+import { PreviewRelay } from './previews';
 type Peer = {
   ws: WebSocket;
+  socket: import('node:stream').Duplex;
   user: Identity;
   presence: Presence;
   writable: boolean;
@@ -81,12 +89,14 @@ type Room = {
   batching: boolean;
   isolateBatches?: boolean;
   batchTimer?: ReturnType<typeof setTimeout>;
+  poseBatch?: PoseBatch;
+  flushPoses?: () => void;
   joining: number;
   presenceTimer?: ReturnType<typeof setTimeout>;
 };
 type Pending = {
   peer: Peer;
-  message: { kind: number; id: number; payload: Uint8Array };
+  message: { kind: number; id: number; payload: Uint8Array; coverage?: PreviewCoverage };
   enqueued: number;
   attempts: number;
   resolve: () => void;
@@ -105,20 +115,64 @@ export async function createSyncServer(
   const ownedMode = process.env.SYNC_COORDINATOR !== '0';
   const liveWork = new WorkScheduler(Number(process.env.SYNC_COMMIT_CONCURRENCY ?? 16));
   const validationWork = new ValidationPool();
+  if (process.env.SYNC_VALIDATION_PREWARM === '1') await validationWork.warm();
   const authority = new AuthorityBatcher(db, config.production);
   const recoveryWork = new WorkScheduler(2);
   const maintenanceWork = new WorkScheduler(1);
+  const cpuBudget = Number(process.env.SYNC_CPU_BUDGET ?? (config.production ? 0.08 : 0.25));
   const batchDelay = Number(process.env.SYNC_BATCH_DELAY_MS ?? 0);
+  const batchesPerSecond = Number(process.env.SYNC_DURABLE_BATCH_RATE ?? 0);
+  if (!Number.isInteger(batchesPerSecond) || batchesPerSecond < 0 || batchesPerSecond > 64)
+    throw new Error('SYNC_DURABLE_BATCH_RATE must be between 0 and 64');
+  const dispatchQueue: { dispatch: () => void; deadline: () => number }[] = [];
+  let dispatchRate = batchesPerSecond,
+    dispatchTokens = 2,
+    dispatchAt = performance.now();
+  let dispatchTimer: ReturnType<typeof setTimeout> | undefined;
+  function grantDurableBatches() {
+    dispatchTimer = undefined;
+    const now = performance.now();
+    const burst = dispatchRate < batchesPerSecond ? 1 : 2;
+    dispatchTokens = Math.min(burst, dispatchTokens + ((now - dispatchAt) * dispatchRate) / 1000);
+    dispatchAt = now;
+    while (dispatchTokens >= 1 && dispatchQueue.length) {
+      dispatchTokens--;
+      const urgent = dispatchQueue.findIndex(({ deadline }) => {
+        const remaining = deadline() - Date.now();
+        return remaining > 0 && remaining <= 500;
+      });
+      dispatchQueue.splice(Math.max(0, urgent), 1)[0].dispatch();
+    }
+    if (dispatchQueue.length)
+      dispatchTimer = setTimeout(
+        grantDurableBatches,
+        Math.ceil(((1 - dispatchTokens) * 1000) / dispatchRate),
+      );
+  }
+  function scheduleDurableBatch(dispatch: () => void, deadline: () => number) {
+    dispatchQueue.push({ dispatch, deadline });
+    if (!dispatchTimer) grantDurableBatches();
+  }
   if (!Number.isInteger(batchDelay) || batchDelay < 0 || batchDelay > 250)
     throw new Error('SYNC_BATCH_DELAY_MS must be between 0 and 250');
   const collection = new BatchController(
-    process.env.SYNC_ADAPTIVE_BATCHING === '1',
+    process.env.SYNC_ADAPTIVE_BATCHING === '1' || process.env.SYNC_LATENCY_BATCHING === '1',
     batchDelay,
-    Number(process.env.SYNC_BATCH_NORMAL_MS ?? 100),
+    Number(
+      process.env.SYNC_LATENCY_BATCHING === '1' ? 5 : (process.env.SYNC_BATCH_NORMAL_MS ?? 100),
+    ),
+    process.env.SYNC_LATENCY_BATCHING === '1',
+    cpuBudget,
   );
   const rssLimit = Number(process.env.SYNC_RSS_SOFT_MB ?? 0) * 1024 * 1024;
   if (!Number.isSafeInteger(rssLimit) || rssLimit < 0) throw new Error('Invalid SYNC_RSS_SOFT_MB');
   const maxClientInflight = Number(process.env.SYNC_CLIENT_INFLIGHT ?? 0);
+  const poolPoses =
+    collection.lowLatency &&
+    maxClientInflight === 1 &&
+    Number(process.env.SYNC_BATCH_MESSAGES ?? 32) >= 3 &&
+    process.env.SYNC_PREVIEW_AUTH_CACHE === '1' &&
+    process.env.SYNC_BATCHING !== '0';
   if (!Number.isInteger(maxClientInflight) || maxClientInflight < 0 || maxClientInflight > 32)
     throw new Error('SYNC_CLIENT_INFLIGHT must be between 0 and 32');
   const peerRooms = new WeakMap<WebSocket, Room>();
@@ -185,6 +239,16 @@ export async function createSyncServer(
     );
   }
   const registry = new Registry();
+  const previews = new PreviewRelay(db, authority, registry);
+  await previews.start(nodeId);
+  new Gauge({
+    name: 'syncteam_process_peak_rss_bytes',
+    help: 'OS high-water mark for resident memory of the whole Node process, including workers',
+    registers: [registry],
+    collect() {
+      this.set(process.resourceUsage().maxRSS * 1024);
+    },
+  });
   collectDefaultMetrics({
     register: registry,
     eventLoopMonitoringPrecision: Number(process.env.SYNC_EVENT_LOOP_RESOLUTION_MS ?? 10),
@@ -286,6 +350,17 @@ export async function createSyncServer(
     previousAt = performance.now(),
     previousUnits = databaseUnits;
   const pressureHistory: { cpu: number; units: number; seconds: number }[] = [];
+  const dispatchRateGauge = new Gauge({
+    name: 'syncteam_durable_dispatch_rate',
+    help: 'Durable batch grants per second after CPU pressure control',
+    registers: [registry],
+  });
+  dispatchRateGauge.set(dispatchRate);
+  let durablePressure = 0;
+  let durableQuiet = 0;
+  let previewPressure = 0,
+    previewHealthy = 0;
+  let cpuBurst = false;
   const pressureTimer = setInterval(() => {
     const now = performance.now(),
       cpu = process.cpuUsage(),
@@ -309,6 +384,39 @@ export async function createSyncServer(
       ),
     );
     const lag = Math.max(0, (seconds - 1) * 1000);
+    // An editing burst can be hidden by nine idle seconds in the rolling
+    // average. This short signal only allows covered edits to share work.
+    cpuBurst = pressureHistory.at(-1)!.cpu > cpuBudget * seconds;
+    if (batchesPerSecond > 1 && pressureHistory.length >= 6) {
+      // Reserve CPU for live geometry before quota throttling can stall the
+      // whole process. The journal still drains queued edits in FIFO order.
+      durablePressure = cores > cpuBudget * 0.9 ? durablePressure + 1 : 0;
+      durableQuiet = cores < cpuBudget * 0.7 ? durableQuiet + 1 : 0;
+      if (durablePressure >= 3) {
+        dispatchRate = Math.max(1, batchesPerSecond / 2);
+        dispatchTokens = Math.min(1, dispatchTokens);
+      } else if (durableQuiet >= 8) dispatchRate = batchesPerSecond;
+      dispatchRateGauge.set(dispatchRate);
+    }
+    if (!batchesPerSecond && (cores > cpuBudget || units > 65 || lag > 50 || age > 500)) {
+      previewHealthy = 0;
+      const canBackOffFirst =
+        process.env.SYNC_PREVIEW_AUTH_CACHE === '1' &&
+        collection.enabled &&
+        collection.windowMs < 250 &&
+        lag <= 50 &&
+        age <= 500;
+      if (++previewPressure >= 3 && !canBackOffFirst) {
+        // Dropping all previews on CPU pressure alone also stops sharing
+        // saves, increasing validation and commit work. Keep a reduced
+        // stream while queues, database and event loop are healthy.
+        const limited = poolPoses && units <= 65 && lag <= 50 && age <= 500;
+        previews.pressure(limited ? 'limited' : 'paused');
+      }
+    } else if (!batchesPerSecond) {
+      previewPressure = 0;
+      if (++previewHealthy >= 15) previews.pressure('normal');
+    }
     if (pressureHistory.length >= 10)
       collection.sample({
         cpuCores: cores,
@@ -401,13 +509,13 @@ export async function createSyncServer(
       boardId,
       [...room.peers].map((peer) => peer.user),
     );
-    return (peer: Peer) => check(peer.user);
+    return Object.assign((peer: Peer) => check(peer.user), { gamePolicy: check.gamePolicy });
   }
   async function processBatch(boardId: string, room: Room, jobs: Pending[]) {
     const stageStart = performance.now();
     const allowed = await writerAccess(boardId, room);
     stages.observe({ stage: 'authorization' }, (performance.now() - stageStart) / 1000);
-    const eligible = jobs.filter((job) => {
+    let eligible = jobs.filter((job) => {
       try {
         if (!canServe(room.owner)) throw new HttpError(409, 'OWNER_FENCED', 'Coordinator expired.');
         if (job.peer.writable !== allowed(job.peer))
@@ -419,6 +527,37 @@ export async function createSyncServer(
         return false;
       }
     });
+    if (
+      allowed.gamePolicy &&
+      eligible.some((job) => !gameAreaWritable(allowed.gamePolicy!, job.peer.user.id))
+    ) {
+      let state = Y.encodeStateAsUpdateV2(room.doc);
+      eligible = eligible.filter((job) => {
+        const before = new Y.Doc(),
+          after = new Y.Doc();
+        try {
+          Y.applyUpdateV2(before, state);
+          Y.applyUpdateV2(after, state);
+          Y.applyUpdateV2(after, job.message.payload);
+          validateDocument(after);
+          assertGameChanges(before, after, allowed.gamePolicy!, job.peer.user.id);
+          state = Y.encodeStateAsUpdateV2(after);
+          return true;
+        } catch (error) {
+          job.reject(
+            new HttpError(
+              409,
+              'GAME_AREA_LOCKED',
+              error instanceof Error ? error.message : 'This round area is not writable.',
+            ),
+          );
+          return false;
+        } finally {
+          before.destroy();
+          after.destroy();
+        }
+      });
+    }
     if (!eligible.length) return;
     const encodingStart = performance.now();
     const validateStart = performance.now();
@@ -450,12 +589,23 @@ export async function createSyncServer(
       stages.observe({ stage: 'validation_cpu' }, prepared.cpuMs / 1000);
       const update = prepared.update;
       const commitStart = performance.now();
+      const owner = room.owner;
       let seq: number;
       try {
         seq = await persistUpdate(db, boardId, update, 'batch', {
           imageIds: prepared.imageIds,
-          owner: room.owner,
+          deletedIds: prepared.deletedIds,
+          owner,
           expectedSeq: room.seq,
+          game: allowed.gamePolicy
+            ? {
+                id: allowed.gamePolicy.id,
+                revision: allowed.gamePolicy.revision,
+                ...(allowed.gamePolicy.phase === 'running' && allowed.gamePolicy.endAt
+                  ? { endAt: allowed.gamePolicy.endAt }
+                  : {}),
+              }
+            : {},
           sources: accepted.map((job) => ({
             userId: job.peer.user.id,
             clientId: job.peer.presence.clientId,
@@ -476,10 +626,12 @@ export async function createSyncServer(
         }
         if (
           error instanceof HttpError &&
-          error.code === 'REVISION_CONFLICT' &&
+          ['REVISION_CONFLICT', 'GAME_CHANGED'].includes(error.code) &&
           accepted.every((job) => job.attempts < 4)
         ) {
-          failures.inc({ cause: 'REVISION_CONFLICT' });
+          failures.inc({ cause: error.code });
+          // A round can change between authorization and commit. Re-read its
+          // permissions and revalidate the queued update; never ACK a stale policy.
           await reconcileRoom(boardId, room);
           for (const job of accepted) {
             job.attempts++;
@@ -516,11 +668,33 @@ export async function createSyncServer(
         if (!(error instanceof HttpError)) await reconcileRoom(boardId, room);
         throw error;
       }
+      // A successful fenced journal transaction also renewed the owner.
+      // Count from request start, never revive an expired or replaced owner.
+      if (owner && room.owner === owner && canServe(owner))
+        owner.deadline = Math.max(owner.deadline, ownerDeadline(commitStart));
       stages.observe({ stage: 'commit' }, (performance.now() - commitStart) / 1000);
-      Y.applyUpdateV2(room.doc, update);
+      const affected = new Set<string>();
+      const collect = (events: Y.YEvent<any>[]) => {
+        const objects = objectsMap(room.doc);
+        for (const event of events) {
+          if (event.target === objects)
+            for (const id of event.changes.keys.keys()) affected.add(id);
+          else if (typeof event.path[0] === 'string') affected.add(event.path[0]);
+        }
+      };
+      objectsMap(room.doc).observeDeep(collect);
+      try {
+        Y.applyUpdateV2(room.doc, update);
+      } finally {
+        objectsMap(room.doc).unobserveDeep(collect);
+      }
       room.seq = seq;
       room.lastCommit = performance.now();
-      await validationWork.commit(ticket.key, seq);
+      // The journal transaction is already durable. Worker promotion only
+      // prepares disposable validation state for the next batch. Overlap it
+      // with fresh fanout authorization; the room chain still waits for both
+      // before admitting another prepare at this sequence.
+      const confirmation = validationWork.commit(ticket.key, seq);
       committed = true;
       const fanoutStart = performance.now();
       const offlineSenders = [
@@ -530,16 +704,20 @@ export async function createSyncServer(
             .map((job) => job.peer.ws),
         ),
       ];
-      await broadcastUpdate(
-        boardId,
-        room,
-        update,
-        undefined,
-        [...new Set(arrivals)].slice(0, 100),
-        offlineSenders.length === 1 ? offlineSenders[0] : undefined,
-      );
+      await Promise.all([
+        confirmation,
+        broadcastUpdate(boardId, room, update, {
+          committed: accepted,
+          arrivals: [...new Set(arrivals)].slice(0, 100),
+          arrivalSender: offlineSenders.length === 1 ? offlineSenders[0] : undefined,
+          settled: accepted.flatMap((job) => {
+            const covered = previews.settled(job.peer, job.message.coverage, affected, room.doc);
+            return covered ? [covered] : [];
+          }),
+        }),
+      ]);
       for (const job of accepted) {
-        send(job.peer.ws, frame(Frame.Ack, new Uint8Array(), job.message.id));
+        previews.finished(job.peer);
         job.resolve();
         updates.inc();
       }
@@ -561,7 +739,9 @@ export async function createSyncServer(
           );
       stages.observe({ stage: 'fanout' }, (performance.now() - fanoutStart) / 1000);
       batches.observe(accepted.length);
-      latency.observe((performance.now() - stageStart) / 1000);
+      const elapsed = performance.now() - stageStart;
+      room.poseBatch?.committed(elapsed);
+      latency.observe(elapsed / 1000);
       void publishUpdate(boardId, seq, [...new Set(arrivals)].slice(0, 100));
     } finally {
       if (!committed) await validationWork.discard(ticket.key);
@@ -571,6 +751,7 @@ export async function createSyncServer(
     if (room.batching || !room.pending.length) return;
     room.batching = true;
     const dispatch = () => {
+      room.flushPoses = undefined;
       room.batchTimer = undefined;
       if (closing) {
         room.batching = false;
@@ -611,9 +792,65 @@ export async function createSyncServer(
           drain(boardId, room);
         });
     };
-    const wait = collection.deadline(room.pending[0].enqueued);
+    const now = performance.now();
+    if (
+      !batchesPerSecond &&
+      (cpuBurst || collection.windowMs > 33 || previewPressure >= 3) &&
+      room.poseBatch &&
+      !room.isolateBatches &&
+      room.pending.every((job) => canPoolPose(room, job))
+    ) {
+      const wait = room.poseBatch.collect(
+        room.pending[0].enqueued,
+        now,
+        cpuBurst || collection.windowMs >= 50,
+      );
+      if (wait !== undefined) {
+        if (!wait || room.poseBatch.full(room.pending.length)) {
+          setImmediate(dispatch);
+          return;
+        }
+        room.flushPoses = () => {
+          clearTimeout(room.batchTimer);
+          dispatch();
+        };
+        room.batchTimer = setTimeout(dispatch, wait);
+        return;
+      }
+    }
+    if (batchesPerSecond) {
+      // Each room keeps one pending grant. FIFO grants rotate between rooms
+      // when several are ready; existing per-room commits remain serial.
+      const wait = Math.max(0, Math.min(25, 25 - (now - room.pending[0].enqueued)));
+      const requestGrant = () => {
+        room.batchTimer = undefined;
+        scheduleDurableBatch(dispatch, () => previews.turnDeadline(room));
+      };
+      if (wait) room.batchTimer = setTimeout(requestGrant, wait);
+      else requestGrant();
+      return;
+    }
+    const wait = collection.deadline(room.pending[0].enqueued, now, {
+      messages: room.pending.length,
+      continuous: room.pending.some(
+        (job) =>
+          previews.phase(job.peer, job.message.coverage) === 'move' ||
+          job.message.payload.length > 2048,
+      ),
+      ending: room.pending.every((job) => previews.phase(job.peer, job.message.coverage) === 'end'),
+    });
     if (wait) room.batchTimer = setTimeout(dispatch, wait);
     else setImmediate(dispatch);
+  }
+  function canPoolPose(room: Room, job: Pending) {
+    return (
+      poolPoses &&
+      !job.attempts &&
+      job.message.kind === Frame.Update &&
+      job.message.payload.length <= 2048 &&
+      previews.phase(job.peer, job.message.coverage) !== undefined &&
+      [...room.peers].every((peer) => previews.supports(peer))
+    );
   }
   function submit(
     boardId: string,
@@ -623,7 +860,14 @@ export async function createSyncServer(
     enqueued: number,
   ) {
     return new Promise<void>((resolve, reject) => {
-      room.pending.push({ peer, message, enqueued, attempts: 0, resolve, reject });
+      const job = { peer, message, enqueued, attempts: 0, resolve, reject };
+      const visible = canPoolPose(room, job);
+      if (visible) (room.poseBatch ??= new PoseBatch()).observe(peer.presence.clientId, enqueued);
+      room.pending.push(job);
+      if (room.flushPoses && (!visible || room.poseBatch?.full(room.pending.length))) {
+        room.flushPoses();
+        return;
+      }
       drain(boardId, room);
     });
   }
@@ -631,12 +875,34 @@ export async function createSyncServer(
     boardId: string,
     room: Room,
     update: Uint8Array,
-    except?: WebSocket,
-    arrivals: string[] = [],
-    arrivalSender?: WebSocket,
+    batch?: {
+      committed: Pending[];
+      arrivals: string[];
+      arrivalSender?: WebSocket;
+      settled: { source: string; generation: number; gesture: number; sample: number }[];
+    },
   ) {
     const allowed = await writerAccess(boardId, room);
     const parts = frames(Frame.Update, update);
+    const settlement = batch?.settled.length
+      ? JSON.stringify({
+          type: 'settled',
+          v: 1,
+          revision: room.seq,
+          epoch: room.owner?.epoch,
+          coverage: batch.settled,
+        })
+      : undefined;
+    const arrivals = batch?.arrivals.length
+      ? JSON.stringify({ type: 'arrivals', ids: batch.arrivals })
+      : undefined;
+    // Only a committed batch supplies ACKs. Journal replay has no senders.
+    const acknowledgements = new Map<Peer, number[]>();
+    for (const job of batch?.committed ?? []) {
+      const ids = acknowledgements.get(job.peer);
+      if (ids) ids.push(job.message.id);
+      else acknowledgements.set(job.peer, [job.message.id]);
+    }
     for (const peer of room.peers) {
       try {
         if (peer.writable !== allowed(peer)) {
@@ -650,15 +916,25 @@ export async function createSyncServer(
         );
         continue;
       }
-      if (peer.ws !== except) for (const part of parts) send(peer.ws, part);
-      if (arrivals.length && peer.ws !== arrivalSender)
-        send(peer.ws, JSON.stringify({ type: 'arrivals', ids: arrivals }));
+      // Preserve individual WebSocket frames and order, but flush the
+      // document, settlement and sender ACK together without another timer.
+      const ids = acknowledgements.get(peer);
+      const coalesce = !!(settlement || arrivals || ids);
+      if (coalesce) peer.socket.cork();
+      try {
+        for (const part of parts) send(peer.ws, part);
+        if (settlement && previews.supports(peer)) send(peer.ws, settlement);
+        if (arrivals && peer.ws !== batch?.arrivalSender) send(peer.ws, arrivals);
+        if (ids) for (const id of ids) send(peer.ws, frame(Frame.Ack, new Uint8Array(), id));
+      } finally {
+        if (coalesce) peer.socket.uncork();
+      }
     }
   }
   const comments = commentFeed(
     db,
     () => [...rooms.keys()],
-    async (boardId) => {
+    async (boardId, kind) => {
       const room = rooms.get(boardId);
       if (!room) return;
       const notification = room.chain.then(async () => {
@@ -666,7 +942,20 @@ export async function createSyncServer(
         for (const peer of room.peers) {
           try {
             if (peer.writable !== allowed(peer)) peer.ws.close(4410, 'Canvas permissions changed');
-            else send(peer.ws, JSON.stringify({ type: 'comments-changed' }));
+            else
+              send(
+                peer.ws,
+                JSON.stringify({
+                  type: kind === 'playful' ? 'playful-changed' : 'comments-changed',
+                  v: 1,
+                  ...(kind === 'playful'
+                    ? {
+                        gameId: allowed.gamePolicy?.id ?? '',
+                        gameRevision: allowed.gamePolicy?.revision ?? 0,
+                      }
+                    : {}),
+                }),
+              );
           } catch (error) {
             if (error instanceof HttpError && [401, 403].includes(error.status))
               peer.ws.close(error.status === 401 ? 4401 : 4403, 'Board access ended');
@@ -742,7 +1031,7 @@ export async function createSyncServer(
           peers: [...room.peers].map((p) => p.presence).concat(room.remote),
         }),
       );
-    }, 50);
+    }, previews.inkEnabled ? 75 : 50);
     room.presenceTimer.unref();
   }
   async function publishPresence(boardId: string, room: Room) {
@@ -887,6 +1176,16 @@ export async function createSyncServer(
       } catch (error) {
         room.doc.destroy();
         throw error;
+      }
+      if (owner && validationWork.cached) {
+        // Snapshot catch-up and every new batch already await room.chain.
+        // Load the disposable validator before that catch-up completes, while
+        // the visible room remains eligible for owner heartbeat renewal.
+        room.chain = validationWork
+          .prime({ boardId: id, ownerEpoch: owner.epoch, committedSequence: room.seq }, () =>
+            Y.encodeStateAsUpdateV2(room.doc),
+          )
+          .catch((error) => logger.warn({ error, boardId: id }, 'Validator preload deferred'));
       }
       rooms.set(id, room);
       roomCount.set(rooms.size);
@@ -1052,6 +1351,7 @@ export async function createSyncServer(
         }
         const peer: Peer = {
           ws,
+          socket,
           user,
           writable,
           presence: {
@@ -1085,6 +1385,14 @@ export async function createSyncServer(
             writable,
             clientId,
             nodeId,
+            ...(previews.enabled
+              ? {
+                  capabilities: [
+                    'preview-v1',
+                    ...(previews.inkEnabled ? [INK_PREVIEW_CAPABILITY] : []),
+                  ],
+                }
+              : {}),
             ...(maxClientInflight ? { maxInflightUpdates: maxClientInflight } : {}),
           }),
         );
@@ -1118,17 +1426,31 @@ export async function createSyncServer(
         ws.on('error', (error) => logger.warn({ error, boardId }, 'Socket error'));
         ws.on('message', (raw, binary) => {
           const receivedAt = performance.now();
+          const bytes = Array.isArray(raw)
+            ? Buffer.concat(raw)
+            : raw instanceof ArrayBuffer
+              ? Buffer.from(raw)
+              : raw;
+          // Disposable controls bind coverage at ingress and bypass binary work,
+          // durable slots, and both awareness timers.
+          if (
+            !binary &&
+            previews.handle(
+              boardId,
+              room,
+              peer,
+              bytes.toString(),
+              !!reservedChunkBytes || chunkInFlight,
+            )
+          )
+            return;
+          if (binary) previews.bind(peer, bytes);
           if (peer.queued >= 64) {
             ws.close(1008, 'Too many pending messages');
             return;
           }
           peer.queued++;
           queue.inc();
-          const bytes = Array.isArray(raw)
-            ? Buffer.concat(raw)
-            : raw instanceof ArrayBuffer
-              ? Buffer.from(raw)
-              : raw;
           if (
             queuedBytes + bytes.byteLength >
             Number(process.env.MAX_QUEUED_SOCKET_BYTES ?? 64 * 1024 * 1024)
@@ -1270,6 +1592,7 @@ export async function createSyncServer(
                   Y.encodeStateAsUpdateV2(room.doc, message.payload),
                 ))
                   send(ws, part);
+                previews.caughtUp(peer);
                 return;
               }
               if (message.kind !== Frame.Update && message.kind !== Frame.OfflineUpdate) return;
@@ -1279,7 +1602,13 @@ export async function createSyncServer(
                   'READ_ONLY',
                   'You no longer have edit access. Export your local copy.',
                 );
-              await submit(boardId, room, peer, message, receivedAt);
+              await submit(
+                boardId,
+                room,
+                peer,
+                { ...message, coverage: previews.coverage(peer, message.id) },
+                receivedAt,
+              );
             })
             .catch((error) => {
               // Independent awareness handlers do not own an in-flight binary reservation.
@@ -1323,10 +1652,15 @@ export async function createSyncServer(
           if (binary) peer.chain = handled;
         });
         ws.on('close', () => {
+          previews.remove(peer);
           if (!chunkInFlight) releaseChunks();
           clearTimeout(tokenExpiry);
           clearTimeout(renewalNotice);
           room.peers.delete(peer);
+          if (![...room.peers].some((p) => p.user.id === peer.user.id))
+            void pauseDoodle(db, boardId, peer.user.id).catch(() =>
+              logger.warn('Doodle pause deferred'),
+            );
           trackPresence(() => liveCanvas.deleteOne({ _id: presenceId(clientId) }));
           sockets.dec();
           room.lastActive = Date.now();
@@ -1353,6 +1687,9 @@ export async function createSyncServer(
   const timer = setInterval(() => {
     const active: { clientId: string; userId: string; boardId: string }[] = [];
     for (const [id, room] of rooms) {
+      // Keep a bounded active room warm during lobbies/quiet editing. Idle
+      // rooms and memory-pressure eviction retain their existing limits.
+      if (room.peers.size) void validationWork.keepActive(id).catch(() => {});
       for (const peer of room.peers) {
         if (!peer.alive) {
           peer.ws.terminate();
@@ -1460,7 +1797,18 @@ export async function createSyncServer(
         .filter(([, room]) => room.owner)
         .map(([id, room]) => ({ id, owner: room.owner! }));
       void (ownedMode ? registerWorker(db, nodeId, endpoint()) : Promise.resolve())
-        .then(() => renewOwners(db, targets))
+        .then(() => {
+          // Skip a redundant board write when a journal transaction just
+          // renewed this lease. Registration failures still fence all rooms.
+          const cutoff = ownerDeadline(performance.now() - Math.floor(OWNER_LEASE_MS / 5));
+          const due: typeof targets = [],
+            fresh: typeof targets = [];
+          for (const target of targets) (target.owner.deadline > cutoff ? fresh : due).push(target);
+          return renewOwners(db, due).then((valid) => {
+            for (const target of fresh) if (canServe(target.owner)) valid.add(target.id);
+            return valid;
+          });
+        })
         .catch((error) => {
           logger.warn({ error }, 'Coordinator renewal failed');
           return new Set<string>();
@@ -1532,6 +1880,9 @@ export async function createSyncServer(
   journalPoll.unref();
   async function close() {
     closing = true;
+    clearTimeout(dispatchTimer);
+    dispatchQueue.length = 0;
+    await previews.close(nodeId);
     await comments.close();
     clearInterval(timer);
     clearInterval(journalPoll);
@@ -1567,5 +1918,14 @@ export async function createSyncServer(
     }
     await new Promise<void>((resolve) => http.close(() => resolve()));
   }
-  return { http, close, rooms };
+  return {
+    http,
+    close,
+    rooms,
+    committedObject(boardId: string, objectId: string) {
+      const room = rooms.get(boardId);
+      if (closing || !room?.owner || !canServe(room.owner) || room.reconciling) return;
+      return { seq: room.seq, exists: objectsMap(room.doc).has(objectId) };
+    },
+  };
 }

@@ -30,8 +30,10 @@ async function revision(db: Db, boardId: string, after: number, session?: Client
 export function readBoardUpdates(db: Db, boardId: string, after: number) {
   return snapshotRead(db, (session) => revision(db, boardId, after, session));
 }
-export async function loadBoardRevision(db: Db, boardId: string) {
-  const state = await readBoardUpdates(db, boardId, -1);
+export async function loadBoardRevision(db: Db, boardId: string, session?: ClientSession) {
+  const state = session
+    ? await revision(db, boardId, -1, session)
+    : await readBoardUpdates(db, boardId, -1);
   async function* updates() {
     yield* state.updates;
   }

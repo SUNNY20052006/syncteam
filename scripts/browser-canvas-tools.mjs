@@ -282,7 +282,9 @@ try {
       await drag(475, 350, 820, 440, async () => {
         await expect
           .poll(() =>
-            page.evaluate(() => window.Konva.stages[0].getLayers()[1].find('Circle').length),
+            page.evaluate(
+              () => window.Konva.stages[0].findOne('Transformer').getLayer().find('Circle').length,
+            ),
           )
           .toBe(2);
       });
@@ -355,8 +357,9 @@ try {
     await btn('Redo').click();
     expect((await objects()).find((o) => o.id === arrow.id).toId).toBe(b.id);
     const before = await edgePoints(arrow.id);
-    await tool('Object eraser').click();
+    await tool('Select').click();
     await page.mouse.click(855, 478);
+    await page.keyboard.press('Delete');
     expect(await edgePoints(arrow.id)).toEqual(before);
     expect((await objects()).find((o) => o.id === arrow.id).toId).toBeUndefined();
     await btn('Undo').click();

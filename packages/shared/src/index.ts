@@ -1,5 +1,12 @@
 import * as Y from 'yjs';
 import { z } from 'zod';
+export * from './preview';
+export * from './brushes';
+export * from './playful';
+export * from './destinations';
+export * from './game-policy';
+export * from './erasing';
+import { brushStyleSchema, brushStrokePadding, type BrushStyle } from './brushes';
 import { clearChoices, recordChoice, validateChoices } from './field-conflicts';
 export { CONFLICT_FIELDS, fieldConflicts } from './field-conflicts';
 export type Role = 'owner' | 'editor' | 'viewer';
@@ -57,6 +64,7 @@ export interface CanvasObject {
   italic: boolean;
   align: 'left' | 'center' | 'right';
   points: number[];
+  brush?: BrushStyle;
   fromId?: string;
   toId?: string;
   fromAnchor?: Anchor;
@@ -65,6 +73,7 @@ export interface CanvasObject {
   groupId?: string;
   imageId?: string;
   textRuns?: TextRun[];
+  erasures?: Record<string, number[]>;
 }
 export type TextStyle = { bold?: boolean; italic?: boolean; fontSize?: number; color?: string };
 export type TextRun = TextStyle & { text: string };
@@ -74,8 +83,16 @@ export function materializeObject(object: Y.Map<any>, id: string): CanvasObject 
     .toDelta()
     .filter((d: any) => typeof d.insert === 'string')
     .map((d: any) => ({ text: d.insert, ...d.attributes }));
+  const data = object.toJSON();
+  const erasures: Record<string, number[]> = {};
+  for (const key of Object.keys(data))
+    if (key.startsWith('erase:')) {
+      erasures[key.slice(6)] = data[key];
+      delete data[key];
+    }
   return {
-    ...object.toJSON(),
+    ...data,
+    ...(Object.keys(erasures).length ? { erasures } : {}),
     id,
     ...(runs.some((r: any) => Object.keys(r).length > 1) ? { textRuns: runs } : {}),
   } as CanvasObject;
@@ -299,10 +316,19 @@ export function addObject(
       ...data,
     };
     for (const [key, value] of Object.entries(defaults)) {
+      if (key === 'erasures') {
+        for (const [id, path] of Object.entries(value as Record<string, number[]>))
+          object.set('erase:' + id, path);
+        continue;
+      }
       if (key !== 'text' && key !== 'textRuns' && value !== undefined)
         object.set(
           key,
-          key === 'points' && data.type === 'pen' ? Y.Array.from(value as number[]) : value,
+          key === 'erasures'
+            ? new Y.Map(Object.entries(value as Record<string, number[]>))
+            : key === 'points' && data.type === 'pen'
+              ? Y.Array.from(value as number[])
+              : value,
         );
     }
     object.set('text', new Y.Text(data.text ?? ''));
@@ -322,6 +348,13 @@ export function patchObject(doc: Y.Doc, id: string, patch: Partial<CanvasObject>
     const object = objectsMap(doc).get(id);
     if (!object) return;
     for (const [key, value] of Object.entries(patch)) {
+      if (key === 'erasures') {
+        const next = value as Record<string, number[]>;
+        for (const field of object.keys())
+          if (field.startsWith('erase:') && !next[field.slice(6)]) object.delete(field);
+        for (const [id, path] of Object.entries(next)) object.set('erase:' + id, path);
+        continue;
+      }
       if (key !== 'text' && key !== 'textRuns' && key !== 'id' && value !== undefined) {
         const previous = object.get(key);
         if (key === 'points' && previous instanceof Y.Array && Array.isArray(value)) {
@@ -409,6 +442,8 @@ export function restoreCanvasObjects(doc: Y.Doc, snapshot: CanvasObject[]) {
         'imageId',
       ] as const)
         if (object[key] === undefined) stored.delete(key);
+      for (const field of stored.keys())
+        if (field.startsWith('erase:') && !object.erasures?.[field.slice(6)]) stored.delete(field);
       patchObject(doc, object.id, object);
       editText(doc, object.id, object.text);
       const text = stored.get('text') as Y.Text;
@@ -612,7 +647,7 @@ export function objectBounds(
   }
   const box = pointBounds(points);
   const pad =
-    Math.max(0, object.strokeWidth / 2) +
+    Math.max(0, object.type === 'pen' ? brushStrokePadding(object) : object.strokeWidth / 2) +
     (object.type === 'connector' || object.type === 'arrow' ? 10 : 0);
   let x = box.x - pad,
     y = box.y - pad;
@@ -713,7 +748,11 @@ export function simplify(points: number[], tolerance = 1.5): number[] {
       ]
     : [points[0], points[1], points[end], points[end + 1]];
 }
-export function validateDocument(doc: Y.Doc, changedObjectIds?: ReadonlySet<string>) {
+export function validateDocument(
+  doc: Y.Doc,
+  changedObjectIds?: ReadonlySet<string>,
+  changedChoiceKeys?: ReadonlySet<string>,
+) {
   if (doc.store.pendingStructs || doc.store.pendingDs)
     throw new Error('Missing update dependencies');
   for (const key of doc.share.keys()) {
@@ -721,11 +760,16 @@ export function validateDocument(doc: Y.Doc, changedObjectIds?: ReadonlySet<stri
       throw new Error('Invalid document field');
   }
   const map = objectsMap(doc);
-  validateChoices(doc, MAX_OBJECTS * 64);
+  validateChoices(doc, MAX_OBJECTS * 64, changedChoiceKeys);
   if (map.size > MAX_OBJECTS) throw new Error('Board object limit exceeded');
   if (doc.getArray('order').length > MAX_OBJECTS * 3) throw new Error('Board order limit exceeded');
-  for (const [id, object] of map) {
-    if (changedObjectIds && !changedObjectIds.has(id)) continue;
+  // A retained, previously validated document only needs object-level checks
+  // for changed IDs. Global structure, choices and encoded-size checks below
+  // still run even when the update did not touch an object.
+  const entries = changedObjectIds
+    ? [...changedObjectIds].flatMap((id) => (map.has(id) ? [[id, map.get(id)!] as const] : []))
+    : map;
+  for (const [id, object] of entries) {
     if (!(object instanceof Y.Map) || id.length > 64) throw new Error('Invalid object');
     for (const key of ['x', 'y', 'w', 'h', 'rotation', 'fontSize', 'strokeWidth', 'opacity']) {
       const n = object.get(key);
@@ -767,6 +811,21 @@ export function validateDocument(doc: Y.Doc, changedObjectIds?: ReadonlySet<stri
     )
       throw new Error('Invalid drawing style');
     const storedPoints = object.get('points');
+    const cuts = [...object].filter(([key]) => key.startsWith('erase:'));
+    if (
+      object.has('erasures') ||
+      cuts.length > 4000 ||
+      cuts.some(
+        ([id, p]) =>
+          id.length > 70 ||
+          !Array.isArray(p) ||
+          p.length < 8 ||
+          p.length > 16 ||
+          p.length % 2 !== 0 ||
+          !p.every((v) => typeof v === 'number' && Number.isFinite(v) && Math.abs(v) <= 1e8),
+      )
+    )
+      throw new Error('Invalid eraser mask');
     const points = storedPoints instanceof Y.Array ? storedPoints.toArray() : storedPoints;
     if (
       !Array.isArray(points) ||
@@ -776,6 +835,12 @@ export function validateDocument(doc: Y.Doc, changedObjectIds?: ReadonlySet<stri
     )
       throw new Error('Invalid points');
     if (!objectKinds.has(object.get('type'))) throw new Error('Invalid object type');
+    const brush = object.get('brush');
+    if (
+      brush !== undefined &&
+      (object.get('type') !== 'pen' || !brushStyleSchema.safeParse(brush).success)
+    )
+      throw new Error('Invalid brush style');
     for (const key of ['fromId', 'toId']) {
       const value = object.get(key);
       if (value !== undefined && (typeof value !== 'string' || !value || value.length > 64))
@@ -807,3 +872,4 @@ export function validateDocument(doc: Y.Doc, changedObjectIds?: ReadonlySet<stri
   if (Y.encodeStateAsUpdateV2(doc).byteLength > MAX_DOCUMENT)
     throw new Error('Board document limit exceeded');
 }
+export * from './game-prompts';
