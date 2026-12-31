@@ -1,5 +1,11 @@
 # Verification record
 
+## Dependency audit and round-results CI rerun
+
+The full and production-only `npm audit --audit-level=high` checks report zero vulnerabilities after the dependency updates. The failing GitHub HTTPS job logged six `503 SERVER_BUSY` admissions as the sticker editor tried to open its own room. The local baseline also hit the room limit and recovered on a later retry. The suite now starts its sticker checks on a fresh compact host, with the original room limit and sync assertions.
+
+An isolated clean `npm ci` passed with the updated lockfile. The workspace build, typecheck, lint, 13 deployment checks, 222 source tests and all eight round-results browser checks passed locally. The round-results rerun completed without any `SERVER_BUSY` entries in the fixture host log.
+
 ## CPU headroom retest
 
 The [headroom retest](collaboration-headroom-retest.md) measures each receiving browser separately under the same Windows CPU and memory job limits. It retains a matched 200-object, three-editor busy trial at six gestures per second with reactions, and tests native dense ink, timed turns, and four large rooms separately. Completed positions, durable acknowledgements, browser input cadence, rolling CPU and peak memory have independent checks. Older trial results stay recorded below.

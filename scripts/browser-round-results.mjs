@@ -4,7 +4,7 @@ import { resolve } from 'node:path';
 import { chromium, expect } from '@playwright/test';
 import { productionFixture } from './production-fixture.mjs';
 import { browserArgs } from './browser-options.mjs';
-const out = resolve('docs/screenshots/round-results');
+const out = resolve(process.env.BROWSER_ARTIFACTS ?? 'docs/screenshots/round-results');
 await mkdir(out, { recursive: true });
 const report = {
   checks: [],
@@ -271,6 +271,10 @@ try {
   await check(
     'The pencil edits the saved sticker without inserting it, and Done returns to the drawer',
     async () => {
+      // The game checks leave rooms cached on the compact host. Start the
+      // sticker checks with an empty room cache, keeping the same room limit.
+      await Promise.all(users.map((u) => u.page.goto(fixture.origin + '/dashboard')));
+      await fixture.restartHost();
       boardId = (await api('/boards', { title: 'Sticker edit review' })).board.id;
       await p.goto(fixture.origin + '/board/' + boardId);
       await synced(p);

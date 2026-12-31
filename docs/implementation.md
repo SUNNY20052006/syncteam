@@ -1,5 +1,11 @@
 # Initial implementation status
 
+## CI dependency and browser regression fixes
+
+The dependency lockfile picks up patched versions of `ws`, `js-yaml`, `minimatch` and `@isaacs/nonrecursive-glob-match`. The sync workspace requires `ws` 8.23.4 or later within major version 8.
+
+The round-results browser suite restarts its compact fixture host between the game and sticker scenarios. The fixture keeps the same database and room limit, and the sticker scenarios begin with an empty room cache.
+
 ## CPU headroom follow-up for live drawing
 
 The opt-in ink profile sends the first available point immediately, groups closely spaced points, and journals active ordinary strokes at intervals of up to 1.5 seconds or immediately on release. The local Yjs document and IndexedDB are still updated as input arrives. Timed Pass the Doodle turns retain the shorter save cadence. Coalesced browser pointer samples are included in the stroke. The save status still requires a journal acknowledgement.
